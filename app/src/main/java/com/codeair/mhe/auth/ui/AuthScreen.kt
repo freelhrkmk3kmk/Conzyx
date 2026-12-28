@@ -74,6 +74,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.codeair.mhe.R
+import com.codeair.mhe.auth.GOOGLE_SIGN_IN_FAILED_MESSAGE
 import com.codeair.mhe.auth.GoogleSignInCancelledException
 import com.codeair.mhe.auth.GoogleSignInProvider
 import com.codeair.mhe.ui.theme.PocketOrange
@@ -365,7 +366,8 @@ fun AuthScreen(
                                             }.onFailure { throwable ->
                                                 viewModel.setGoogleLoading(false)
                                                 if (throwable !is GoogleSignInCancelledException) {
-                                                    viewModel.setErrorMessage(throwable.message ?: "Google sign-in failed")
+                                                    // Never show raw provider errors.
+                                                    viewModel.setErrorMessage(GOOGLE_SIGN_IN_FAILED_MESSAGE)
                                                 }
                                             }
                                         }

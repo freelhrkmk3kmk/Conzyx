@@ -5,6 +5,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.codeair.mhe.AppCrashLogger
 import com.codeair.mhe.auth.AuthRepositoryProvider
+import com.codeair.mhe.auth.GOOGLE_SIGN_IN_FAILED_MESSAGE
 import com.codeair.mhe.auth.model.AppUser
 import com.codeair.mhe.auth.model.AuthState
 import com.codeair.mhe.auth.repository.AuthRepository
@@ -154,8 +155,9 @@ class AuthViewModel @JvmOverloads constructor(
                 .onSuccess {
                     _uiState.update { it.copy(isGoogleLoading = false, errorMessage = null) }
                 }
-                .onFailure { error ->
-                    _uiState.update { it.copy(isGoogleLoading = false, errorMessage = error.message ?: "Google sign-in failed") }
+                .onFailure {
+                    // Never show raw provider errors.
+                    _uiState.update { it.copy(isGoogleLoading = false, errorMessage = GOOGLE_SIGN_IN_FAILED_MESSAGE) }
                 }
         }
     }

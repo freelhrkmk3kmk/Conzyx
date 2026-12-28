@@ -16,6 +16,7 @@ import com.google.firebase.auth.GoogleAuthProvider
 import com.google.firebase.auth.OAuthProvider
 import com.google.firebase.auth.UserProfileChangeRequest
 import com.codeair.mhe.AppCrashLogger
+import com.codeair.mhe.auth.GoogleSignInFailedException
 import com.codeair.mhe.auth.model.AppUser
 import com.codeair.mhe.auth.model.AuthProviderType
 import com.codeair.mhe.auth.model.AuthState
@@ -104,7 +105,12 @@ class FirebaseAuthRepository(
             val user = result.user ?: error("Google sign in succeeded but user was null")
             mapFirebaseUser(user)
         }.recoverCatching { throwable ->
-            throw Exception(mapFirebaseError(throwable))
+            // Raw Firebase detail goes to the log only. The user sees the
+            // one clean Google sign in message.
+            AppCrashLogger.log(
+                "GoogleSignIn Firebase failed: ${throwable.javaClass.simpleName}: ${throwable.message}",
+            )
+            throw GoogleSignInFailedException()
         }
     }
 
