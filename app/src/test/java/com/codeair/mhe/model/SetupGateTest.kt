@@ -25,6 +25,32 @@ class SetupGateTest {
         assertEquals(5, resumeOnboardingStep(9, false))
     }
 
+    @Test fun noEntryOrProjectBeforeSetupComplete() {
+        assertFalse(canEnterApp(false))
+        assertFalse(canCreateProject(false))
+        assertTrue(canEnterApp(true))
+        assertTrue(canCreateProject(true))
+    }
+
+    @Test fun swipeAndSkipCannotBypassOnboarding() {
+        fun source(path: String): String {
+            val candidates = listOf(java.io.File(path), java.io.File("app/$path"))
+            return candidates.firstOrNull { it.isFile }?.readText().orEmpty()
+        }
+        val tour = source("src/main/java/com/codeair/mhe/ui/ProductOnboardingScreen.kt")
+        val pocket = source("src/main/java/com/codeair/mhe/ui/PocketDevApp.kt")
+        assertTrue(tour.contains("userScrollEnabled = false"))
+        assertFalse(tour.contains("Skip for now"))
+        assertFalse(pocket.contains("skipAiSetup"))
+        assertFalse(pocket.contains("Text(\"Skip\""))
+    }
+
+    @Test fun incompleteSetupResumesSameStep() {
+        assertEquals(3, resumeOnboardingStep(3, false))
+        assertEquals(4, resumeOnboardingStep(4, false))
+        assertEquals(5, resumeOnboardingStep(5, false))
+    }
+
     @Test fun allNineProvidersListed() {
         assertEquals(9, allProviderChoices().size)
         assertEquals(ProviderKind.entries.toSet(), allProviderChoices().toSet())

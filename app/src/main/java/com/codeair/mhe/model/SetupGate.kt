@@ -14,3 +14,9 @@ fun shouldSkipSetup(
 /** Internal setup steps: 1 is Connect your AI, 2 is provider details. */
 fun resumeOnboardingStep(savedStep: Int, onboardingComplete: Boolean): Int =
     if (onboardingComplete) 1 else savedStep.coerceIn(1, 5)
+
+/** App entry gate: no dashboard, chat, terminal or project before setup. */
+fun canEnterApp(onboardingComplete: Boolean): Boolean = onboardingComplete
+
+/** Project creation gate: blocked until setup is complete. */
+fun canCreateProject(onboardingComplete: Boolean): Boolean = onboardingComplete

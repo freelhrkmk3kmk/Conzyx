@@ -219,6 +219,7 @@ fun ProductOnboardingScreen(
             // setup-complete status rows with real state.
             HorizontalPager(
                 state = pagerState,
+                userScrollEnabled = false,
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth()
@@ -308,14 +309,6 @@ fun ProductOnboardingScreen(
                             ),
                         ) {
                             Text("Continue", fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
-                        }
-                        Button(
-                            onClick = onComplete,
-                            modifier = Modifier.fillMaxWidth().height(52.dp),
-                            shape = RoundedCornerShape(12.dp),
-                            colors = darkButtonColors(),
-                        ) {
-                            Text("Skip for now", fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
                         }
                     }
                     else -> {

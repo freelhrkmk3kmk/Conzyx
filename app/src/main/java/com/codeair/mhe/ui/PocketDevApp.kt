@@ -670,7 +670,6 @@ fun PocketDevApp(
                 onStartLogin = viewModel::startAntigravityLogin,
                 onSubmitCode = viewModel::submitAntigravityCode,
                 onContinue = viewModel::finishAntigravityOnboarding,
-                onSkip = viewModel::skipAiSetup,
                 onSelectAgent = viewModel::chooseOnboardingAgent,
                 onBack = viewModel::backToProviderSetup,
                 onToggleTheme = viewModel::toggleTheme,
@@ -684,7 +683,6 @@ fun PocketDevApp(
             initialAgentKind = state.onboardingAgentKind,
             onProgress = viewModel::saveOnboardingProgress,
             onSave = viewModel::finishOnboarding,
-            onSkip = viewModel::skipAiSetup,
             onDiscover = viewModel::discoverModels,
             onValidate = viewModel::validateProvider,
             onSelectAgent = viewModel::chooseOnboardingAgent,
@@ -890,7 +888,6 @@ private fun AntigravityOnboardingScreen(
     onStartLogin: () -> Unit,
     onSubmitCode: (String) -> Unit,
     onContinue: () -> Unit,
-    onSkip: () -> Unit = {},
     onSelectAgent: (AgentKind) -> Unit,
     onBack: () -> Unit,
     onToggleTheme: () -> Unit,
@@ -980,12 +977,6 @@ private fun AntigravityOnboardingScreen(
                 modifier = Modifier.align(Alignment.CenterHorizontally),
             ) {
                 Text("Back", fontSize = 12.sp)
-            }
-            TextButton(
-                onClick = onSkip,
-                modifier = Modifier.align(Alignment.CenterHorizontally),
-            ) {
-                Text("Skip", fontSize = 12.sp)
             }
             Surface(color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.6f), shape = RoundedCornerShape(14.dp)) {
                 Text(
@@ -1240,14 +1231,6 @@ private fun BackgroundTaskSetupScreen(
                             modifier = Modifier.align(Alignment.CenterHorizontally),
                         ) {
                             Text("Open settings", fontSize = 12.sp)
-                        }
-                    }
-                    if (currentStep < 2 && !currentGranted && !(currentStep == 1 && batterySettingsOpened)) {
-                        TextButton(
-                            onClick = { currentStep += 1 },
-                            modifier = Modifier.align(Alignment.CenterHorizontally),
-                        ) {
-                            Text("Skip", fontSize = 12.sp)
                         }
                     }
                 }
@@ -3290,7 +3273,6 @@ private fun ProviderSetupScreen(
     onProgress: (Int, ProviderKind, AgentKind) -> Unit = { _, _, _ -> },
     onBack: (() -> Unit)? = null,
     onSave: (ProviderProfile, String) -> Unit,
-    onSkip: () -> Unit = {},
     onDiscover: suspend (ProviderProfile, String) -> ModelDiscoveryResult,
     onValidate: suspend (ProviderProfile, String, List<DiscoveredModel>) -> ConnectionValidation,
     onSelectAgent: (AgentKind) -> Unit,

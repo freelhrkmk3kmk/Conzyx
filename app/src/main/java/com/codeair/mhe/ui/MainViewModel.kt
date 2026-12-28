@@ -1598,7 +1598,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         runtimeCoordinator.finishAntigravityOnboarding()
 
     /** Lets first-run users escape a provider/login failure without losing saved credentials. */
-    fun skipAiSetup() = runtimeCoordinator.skipAiSetup()
 
     fun chooseOnboardingAgent(kind: AgentKind) =
         runtimeCoordinator.chooseOnboardingAgent(kind)
@@ -2657,8 +2656,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         autoCheckpoints: Boolean = true,
         skillTemplate: String = "",
     ) {
-
-
+        if (!com.codeair.mhe.model.canCreateProject(_state.value.onboardingComplete)) return
         if (name.isBlank() && folderUri == null) return
         if (folderUri != null) {
             _state.update { it.copy(projectImporting = true, projectImportMessage = "Creating project and binding folder…") }
@@ -2794,8 +2792,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     // ---- Milestone 1: project lifecycle moved to ProjectsCoordinator. ----
-    fun createQuickProject() =
+    fun createQuickProject() {
+        if (!com.codeair.mhe.model.canCreateProject(_state.value.onboardingComplete)) return
         projectsCoordinator.createQuickProject()
+    }
 
     /** Home screen: start a quick project with the typed prompt already in
      * its composer (the share-prefill path applies it when the project opens). */
