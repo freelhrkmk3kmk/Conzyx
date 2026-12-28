@@ -900,7 +900,13 @@ private fun AntigravityOnboardingScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Set up Antigravity") },
+                title = {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        BrandMark(compact = true)
+                        Spacer(Modifier.width(9.dp))
+                        Text("Set up Antigravity", fontWeight = FontWeight.Bold)
+                    }
+                },
                 actions = { IconButton(onClick = onToggleTheme) { Icon(Icons.Default.DarkMode, "Toggle theme") } },
             )
         },
@@ -909,6 +915,7 @@ private fun AntigravityOnboardingScreen(
             Modifier.fillMaxSize().padding(padding).padding(24.dp).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
+            OnboardingLogo()
             Text("Connect your Google account", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
             Text(
                 "Conzyx runs Google's official agy CLI inside its private Linux environment. Google handles authentication and agy owns the saved session.",
@@ -1386,7 +1393,7 @@ private fun RuntimeSetupPromptScreen(
         Column(
             Modifier.fillMaxSize().padding(padding).padding(horizontal = 20.dp).verticalScroll(scrollState),
         ) {
-            Spacer(Modifier.height(8.dp))
+            OnboardingLogo()
             Text("STEP $step OF 4", color = PocketOrange, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
             Spacer(Modifier.height(8.dp))
             when (step) {
@@ -1744,13 +1751,6 @@ private fun AgentChoiceRow(
         AgentKind.CODEX -> Color(0xFF7C3AED)
         AgentKind.CUSTOM -> Color(0xFF9C6BFF)
     }
-    val mark = when (agent) {
-        AgentKind.CLAUDE_CODE -> "CC"
-        AgentKind.DEEPSEEK_HARNESS -> "DS"
-        AgentKind.ANTIGRAVITY -> "AG"
-        AgentKind.CODEX -> "CX"
-        AgentKind.CUSTOM -> "CU"
-    }
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -1766,7 +1766,23 @@ private fun AgentChoiceRow(
                 .border(1.dp, accent.copy(alpha = 0.28f), RoundedCornerShape(10.dp)),
             contentAlignment = Alignment.Center,
         ) {
-            Text(mark, color = accent, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+            val agentIcon = when (agent) {
+                AgentKind.CLAUDE_CODE -> R.drawable.ic_agent_claude
+                AgentKind.DEEPSEEK_HARNESS -> R.drawable.ic_agent_deepseek
+                AgentKind.ANTIGRAVITY -> R.drawable.ic_agent_antigravity
+                AgentKind.CODEX -> R.drawable.ic_agent_codex
+                AgentKind.CUSTOM -> null
+            }
+            if (agentIcon != null) {
+                androidx.compose.foundation.Image(
+                    painter = painterResource(id = agentIcon),
+                    contentDescription = agent.title,
+                    modifier = Modifier.size(24.dp),
+                    contentScale = androidx.compose.ui.layout.ContentScale.Fit,
+                )
+            } else {
+                Icon(Icons.Default.Code, agent.title, tint = accent, modifier = Modifier.size(20.dp))
+            }
         }
         Spacer(Modifier.width(11.dp))
         Column(Modifier.weight(1f)) {
@@ -3335,7 +3351,13 @@ private fun ProviderSetupScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(if (onboarding) "Set up Conzyx" else "AI Provider & Settings") },
+                title = {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        BrandMark(compact = true)
+                        Spacer(Modifier.width(9.dp))
+                        Text(if (onboarding) "Set up Conzyx" else "AI Provider & Settings", fontWeight = FontWeight.Bold)
+                    }
+                },
                 actions = {
                     if (onToggleTheme != null) {
                         IconButton(onClick = onToggleTheme) {
@@ -3360,7 +3382,10 @@ private fun ProviderSetupScreen(
             // keyboard also covered the API-key field.
             modifier = Modifier.fillMaxSize().padding(padding).padding(horizontal = 20.dp).verticalScroll(rememberScrollState()).imePadding(),
         ) {
-            if (onboarding) StepDots(step)
+            if (onboarding) {
+                OnboardingLogo()
+                StepDots(step)
+            }
             Spacer(Modifier.height(16.dp))
             when (step) {
                 1 -> AgentChoiceStep(
@@ -3665,17 +3690,6 @@ private fun ProviderChoiceRow(
         ProviderKind.OPENAI -> Color(0xFF10A37F)
         ProviderKind.CUSTOM -> PocketOrange
     }
-    val mark = when (provider) {
-        ProviderKind.CLAUDE -> "C"
-        ProviderKind.ANTHROPIC -> "A"
-        ProviderKind.LLM_ROUTER -> "OR"
-        ProviderKind.DEEPSEEK -> "DS"
-        ProviderKind.KIMI -> "K"
-        ProviderKind.OPENCODE_ZEN -> "Z"
-        ProviderKind.NVIDIA_NIM -> "NV"
-        ProviderKind.OPENAI -> "AI"
-        ProviderKind.CUSTOM -> "<>"
-    }
 
     Row(
         modifier = Modifier
@@ -3692,7 +3706,18 @@ private fun ProviderChoiceRow(
                 .border(1.dp, accent.copy(alpha = 0.28f), RoundedCornerShape(9.dp)),
             contentAlignment = Alignment.Center,
         ) {
-            Text(mark, color = accent, fontSize = if (mark.length > 1) 9.sp else 13.sp, fontWeight = FontWeight.Bold)
+            Icon(
+                when (provider) {
+                    ProviderKind.CUSTOM -> Icons.Default.Code
+                    ProviderKind.LLM_ROUTER -> Icons.Default.Hub
+                    ProviderKind.NVIDIA_NIM -> Icons.Default.Memory
+                    ProviderKind.OPENCODE_ZEN -> Icons.Default.Terminal
+                    else -> Icons.Default.AutoAwesome
+                },
+                provider.title,
+                tint = accent,
+                modifier = Modifier.size(19.dp),
+            )
         }
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f)) {
@@ -4299,15 +4324,12 @@ private fun HomeScreen(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Spacer(Modifier.height(20.dp))
-                Surface(
-                    shape = RoundedCornerShape(18.dp),
-                    color = MaterialTheme.colorScheme.surfaceVariant,
+                androidx.compose.foundation.Image(
+                    painter = painterResource(id = R.drawable.conzyx_logo),
+                    contentDescription = "Conzyx logo",
                     modifier = Modifier.size(58.dp),
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Text("C", fontWeight = FontWeight.Bold, fontSize = 22.sp, color = MaterialTheme.colorScheme.onSurface)
-                    }
-                }
+                    contentScale = androidx.compose.ui.layout.ContentScale.Fit,
+                )
                 Text(
                     "What can I help build?",
                     style = MaterialTheme.typography.headlineSmall,
@@ -10062,6 +10084,23 @@ private fun EmptyState(icon: ImageVector, title: String, body: String) {
             Text(title, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
             Text(body, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
         }
+    }
+}
+
+@Composable
+private fun OnboardingLogo() {
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Spacer(Modifier.height(12.dp))
+        androidx.compose.foundation.Image(
+            painter = painterResource(id = R.drawable.conzyx_logo),
+            contentDescription = "Conzyx logo",
+            modifier = Modifier.size(72.dp),
+            contentScale = androidx.compose.ui.layout.ContentScale.Fit,
+        )
+        Spacer(Modifier.height(12.dp))
     }
 }
 

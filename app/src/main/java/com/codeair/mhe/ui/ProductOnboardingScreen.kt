@@ -9,6 +9,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -45,6 +46,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import com.codeair.mhe.R
 import androidx.compose.runtime.Composable
@@ -343,16 +346,12 @@ private fun WelcomeSlide(slide: OnboardingTourSlide) {
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Spacer(Modifier.height(8.dp))
-        Surface(
-            shape = RoundedCornerShape(18.dp),
-            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
+        Image(
+            painter = painterResource(id = R.drawable.conzyx_logo),
+            contentDescription = "Conzyx logo",
             modifier = Modifier.size(76.dp),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        ) {
-            Box(contentAlignment = Alignment.Center) {
-                Text("C", fontWeight = FontWeight.Bold, fontSize = 32.sp, color = MaterialTheme.colorScheme.onSurface)
-            }
-        }
+            contentScale = ContentScale.Fit,
+        )
         Text(
             text = slide.title,
             style = MaterialTheme.typography.headlineSmall,
@@ -388,6 +387,12 @@ private fun PermissionsSlide(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Spacer(Modifier.height(8.dp))
+        Image(
+            painter = painterResource(id = R.drawable.conzyx_logo),
+            contentDescription = "Conzyx logo",
+            modifier = Modifier.size(64.dp),
+            contentScale = ContentScale.Fit,
+        )
         Text(
             text = "Allow what Conzyx needs. You can change any of this later in Settings.",
             style = MaterialTheme.typography.bodyMedium,
@@ -489,21 +494,12 @@ private fun SetupCompleteSlide(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Spacer(Modifier.height(8.dp))
-        Surface(
-            shape = CircleShape,
-            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
+        Image(
+            painter = painterResource(id = R.drawable.conzyx_logo),
+            contentDescription = "Conzyx logo",
             modifier = Modifier.size(76.dp),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        ) {
-            Box(contentAlignment = Alignment.Center) {
-                Icon(
-                    imageVector = Icons.Default.CheckCircle,
-                    contentDescription = null,
-                    modifier = Modifier.size(38.dp),
-                    tint = PocketOrange,
-                )
-            }
-        }
+            contentScale = ContentScale.Fit,
+        )
         Text(
             text = "Setup complete",
             style = MaterialTheme.typography.headlineSmall,
