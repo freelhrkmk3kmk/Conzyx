@@ -1,0 +1,44 @@
+package com.codeair.mhe.model
+
+/** One question per setup screen, in order. */
+enum class SetupStep(val title: String) {
+    AGENT("Choose agent"),
+    PROVIDER("Connect AI"),
+    TOOLS("Choose tools"),
+    SUMMARY("Review setup"),
+    LOGIN("Finish login"),
+}
+
+fun setupSteps(needsInstall: Boolean): List<SetupStep> =
+    if (needsInstall) SetupStep.entries else listOf(SetupStep.AGENT, SetupStep.PROVIDER, SetupStep.LOGIN)
+
+fun resumeSetupStep(saved: Int, needsInstall: Boolean): Int =
+    saved.coerceIn(1, setupSteps(needsInstall).size)
+
+/** Optional tools never start checked. Web is part of Core, not optional. */
+fun defaultOptionalTools(): Set<DevStack> = emptySet()
+
+fun agentDownloadMb(agent: AgentKind): Int = when (agent) {
+    AgentKind.CLAUDE_CODE -> 72
+    AgentKind.DEEPSEEK_HARNESS -> 27
+    AgentKind.ANTIGRAVITY -> 40
+    AgentKind.CODEX -> 150
+    AgentKind.CUSTOM -> 0
+}
+
+fun toolDownloadMb(tool: DevStack): Int = when (tool) {
+    DevStack.PYTHON -> 55
+    DevStack.ANDROID -> 570
+    DevStack.CPP -> 86
+    DevStack.PHP -> 26
+    DevStack.WEB, DevStack.BROWSER -> 0
+}
+
+fun setupDownloadMb(agent: AgentKind, tools: Set<DevStack>): Int =
+    69 + agentDownloadMb(agent) + tools.sumOf(::toolDownloadMb)
+
+/** Every button label used in setup. Audit test keeps each at 1 or 2 words. */
+val SETUP_BUTTON_LABELS = listOf(
+    "Back", "Continue", "Install Conzyx", "Not supported", "Skip", "Google sign-in",
+    "Copy URL", "Complete sign-in", "Models", "Checking", "Allow", "Open settings",
+)

@@ -157,7 +157,35 @@ fun providerProtocolForAgent(profile: ProviderProfile, agent: AgentKind): Provid
     }
 }
 
-/** Provider choices shown for the selected coding agent. */
+/** Every provider name shown on Connect your AI. No provider is hidden. */
+fun allProviderChoices(): List<ProviderKind> = listOf(
+    ProviderKind.CUSTOM,
+    ProviderKind.ANTHROPIC,
+    ProviderKind.LLM_ROUTER,
+    ProviderKind.CLAUDE,
+    ProviderKind.DEEPSEEK,
+    ProviderKind.KIMI,
+    ProviderKind.OPENCODE_ZEN,
+    ProviderKind.NVIDIA_NIM,
+    ProviderKind.OPENAI,
+)
+
+/** Every coding agent name shown in the same Connect your AI list. */
+fun allAgentChoices(): List<AgentKind> = AgentKind.entries
+
+/** All names in the single Connect your AI list, agents first. */
+fun connectListNames(): List<String> =
+    allAgentChoices().map { it.title } + allProviderChoices().map { it.title }
+
+/** Agent that can run [provider]; current agent stays when it already can. */
+fun agentForProvider(provider: ProviderKind, current: AgentKind): AgentKind =
+    if (provider in providersForAgent(current)) current else when (provider) {
+        ProviderKind.OPENAI -> AgentKind.CODEX
+        ProviderKind.OPENCODE_ZEN -> AgentKind.DEEPSEEK_HARNESS
+        else -> AgentKind.CLAUDE_CODE
+    }
+
+/** Provider choices usable with the selected coding agent. */
 fun providersForAgent(agent: AgentKind): List<ProviderKind> = when (agent) {
     AgentKind.DEEPSEEK_HARNESS -> ProviderKind.entries.filter { it in DEEPSEEK_HARNESS_PROVIDERS }
     AgentKind.CLAUDE_CODE -> ProviderKind.entries.filterNot { it == ProviderKind.OPENCODE_ZEN || it == ProviderKind.OPENAI }

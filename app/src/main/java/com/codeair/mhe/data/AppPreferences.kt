@@ -18,6 +18,8 @@ import com.codeair.mhe.model.StepStatus
 import com.codeair.mhe.model.defaultDshApiForProvider
 import com.codeair.mhe.model.projectSlug
 import com.codeair.mhe.model.providersForAgent
+import com.codeair.mhe.model.resumeOnboardingStep
+import com.codeair.mhe.model.shouldSkipSetup
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
@@ -26,9 +28,93 @@ import java.time.Instant
 class AppPreferences(private val context: Context) {
     private val preferences = context.getSharedPreferences("pocket_preferences", Context.MODE_PRIVATE)
 
+    // Only non secret setup state lives here. This file alone is backed up,
+    // so reinstall can remember setup without ever backing up API keys,
+    // custom headers, tokens, chats, projects, or the secret vault.
+    private val setupState = context.getSharedPreferences("setup_state", Context.MODE_PRIVATE)
+
     var onboardingComplete: Boolean
-        get() = preferences.getBoolean("onboarding_complete", false)
-        set(value) { preferences.edit().putBoolean("onboarding_complete", value).commit() }
+        get() = preferences.getBoolean("onboarding_complete", false) ||
+            setupState.getBoolean("onboarding_complete", false)
+        set(value) {
+            preferences.edit().putBoolean("onboarding_complete", value).commit()
+            setupState.edit().putBoolean("onboarding_complete", value).apply {
+                if (value) remove("onboarding_step")
+            }.commit()
+        }
+
+    var onboardingStep: Int
+        get() = resumeOnboardingStep(setupState.getInt("onboarding_step", 1), onboardingComplete)
+        set(value) {
+            setupState.edit()
+                .putInt("onboarding_step", resumeOnboardingStep(value, onboardingComplete))
+                .commit()
+        }
+
+    var onboardingProviderKind: ProviderKind?
+        get() = runCatching {
+            ProviderKind.valueOf(setupState.getString("onboarding_provider_kind", null).orEmpty())
+        }.getOrNull()
+        set(value) {
+            setupState.edit().apply {
+                if (value == null) remove("onboarding_provider_kind")
+                else putString("onboarding_provider_kind", value.name)
+            }.commit()
+        }
+
+    var onboardingAgentKind: AgentKind?
+        get() = setupState.getString("onboarding_agent_kind", null)?.let(AgentKind::fromStored)
+        set(value) {
+            setupState.edit().apply {
+                if (value == null) remove("onboarding_agent_kind")
+                else putString("onboarding_agent_kind", value.stableId)
+            }.commit()
+        }
+
+    fun saveOnboardingProgress(step: Int, provider: ProviderKind, agent: AgentKind) {
+        if (onboardingComplete) return
+        setupState.edit()
+            .putInt("onboarding_step", resumeOnboardingStep(step, false))
+            .putString("onboarding_provider_kind", provider.name)
+            .putString("onboarding_agent_kind", agent.stableId)
+            .commit()
+    }
+
+    fun hasSavedProviderProfile(): Boolean {
+        val pocketKinds = preferences.all.entries
+            .filter { (key, _) -> key == "provider_kind" || (key.startsWith("provider_") && key.endsWith("_kind")) }
+            .mapNotNull { (_, value) -> value as? String }
+        val setupKind = setupState.getString("provider_kind", null)
+        return (pocketKinds + listOfNotNull(setupKind)).any { stored ->
+            runCatching { ProviderKind.valueOf(stored) }.isSuccess
+        }
+    }
+
+    /**
+     * Setup runs once. Any proof the user already set up or used the app
+     * repairs a missing flag instead of asking setup again after an update.
+     */
+    /** New step flow starts with optional tools unchecked, once. */
+    fun prepareStepSetup() {
+        if (onboardingComplete) return
+        if (setupState.getBoolean("step_setup_v2", false)) return
+        selectedDevStacks = emptySet()
+        setupState.edit().putBoolean("step_setup_v2", true).commit()
+    }
+
+    fun reconcileOnboardingComplete(): Boolean {
+        val projectsJson = preferences.getString("projects_json", null)
+        val complete = shouldSkipSetup(
+            onboardingComplete = onboardingComplete,
+            hasSavedProvider = hasSavedProviderProfile(),
+            antigravitySignedIn = antigravitySignedIn,
+            appTourCompleted = appTourCompleted,
+            backgroundSetupComplete = backgroundSetupComplete,
+            hasProjects = !projectsJson.isNullOrBlank() && projectsJson != "[]",
+        )
+        if (complete && !onboardingComplete) onboardingComplete = true
+        return complete
+    }
 
     var appTourCompleted: Boolean
         get() = preferences.getBoolean("app_tour_completed_v3", false)
@@ -44,8 +130,13 @@ class AppPreferences(private val context: Context) {
 
     /** Coding agent engine the user picked during setup. Absent = pre-agent-choice install → Claude. */
     var agentKind: String
-        get() = preferences.getString("agent_kind", AgentKind.CLAUDE_CODE.stableId) ?: AgentKind.CLAUDE_CODE.stableId
-        set(value) { preferences.edit().putString("agent_kind", value).commit() }
+        get() = preferences.getString("agent_kind", null)
+            ?: setupState.getString("agent_kind", null)
+            ?: AgentKind.CLAUDE_CODE.stableId
+        set(value) {
+            preferences.edit().putString("agent_kind", value).commit()
+            setupState.edit().putString("agent_kind", value).commit()
+        }
 
     /** User-added role agents (JSON array, see RoleAgents.kt); built-ins are code, not stored. */
     var customRoleAgentsJson: String
@@ -281,7 +372,11 @@ class AppPreferences(private val context: Context) {
         get() = preferences.getLong("offline_report_at_millis", 0L)
         set(value) { preferences.edit().putLong("offline_report_at_millis", value).commit() }
 
-    fun saveProvider(profile: ProviderProfile, agent: AgentKind? = null) {
+    fun saveProvider(
+        profile: ProviderProfile,
+        agent: AgentKind? = null,
+        markOnboardingComplete: Boolean = true,
+    ) {
         val editor = preferences.edit()
             .putString("provider_kind", profile.kind.name)
             .putString("provider_base_url", profile.baseUrl)
@@ -290,6 +385,7 @@ class AppPreferences(private val context: Context) {
             .putString("provider_openrouter_order", profile.openRouterProviderOrder)
             .putBoolean("provider_openrouter_allow_fallbacks", profile.openRouterAllowFallbacks)
             .putString("provider_custom_headers", profile.customHeaders)
+        if (markOnboardingComplete) editor.putBoolean("onboarding_complete", true)
         if (agent != null) {
             val prefix = providerPrefix(agent)
             editor
@@ -302,20 +398,40 @@ class AppPreferences(private val context: Context) {
                 .putString("${prefix}custom_headers", profile.customHeaders)
         }
         editor.commit()
+        if (markOnboardingComplete) {
+            // Same save, non secret mirror only. No key or custom headers.
+            setupState.edit()
+                .putBoolean("onboarding_complete", true)
+                .remove("onboarding_step")
+                .putString("onboarding_provider_kind", profile.kind.name)
+                .putString("provider_kind", profile.kind.name)
+                .putString("provider_base_url", profile.baseUrl)
+                .putString("provider_model", profile.model)
+                .putString("provider_dsh_api", profile.dshApi)
+                .apply { if (agent != null) putString("agent_kind", agent.stableId) }
+                .commit()
+        }
     }
 
     fun loadProvider(vault: ApiKeyVault, agent: AgentKind? = null): ProviderProfile {
         val prefix = agent?.let(::providerPrefix)
         val hasAgentProfile = prefix != null && preferences.contains("${prefix}kind")
         val sourcePrefix = if (hasAgentProfile) prefix.orEmpty() else "provider_"
+        val restoredKind = runCatching {
+            ProviderKind.valueOf(setupState.getString("provider_kind", null).orEmpty())
+        }.getOrNull()
         val storedKind = runCatching {
             ProviderKind.valueOf(preferences.getString("${sourcePrefix}kind", null).orEmpty())
-        }.getOrNull()
+        }.getOrNull() ?: restoredKind
         val storedBaseUrl = storedKind?.let {
-            preferences.getString("${sourcePrefix}base_url", it.defaultBaseUrl) ?: it.defaultBaseUrl
+            preferences.getString("${sourcePrefix}base_url", null)
+                ?: setupState.getString("provider_base_url", null)
+                ?: it.defaultBaseUrl
         }.orEmpty()
         val storedModel = storedKind?.let {
-            preferences.getString("${sourcePrefix}model", it.defaultModel) ?: it.defaultModel
+            preferences.getString("${sourcePrefix}model", null)
+                ?: setupState.getString("provider_model", null)
+                ?: it.defaultModel
         }.orEmpty()
         // Older builds copied the global Claude/Anthropic default into a new
         // DeepSeek Harness profile. Treat that untouched, keyless placeholder
@@ -340,7 +456,7 @@ class AppPreferences(private val context: Context) {
         }
         val useStoredValues = storedKind == kind
         val savedModel = if (useStoredValues) {
-            preferences.getString("${sourcePrefix}model", kind.defaultModel) ?: kind.defaultModel
+            preferences.getString("${sourcePrefix}model", null) ?: setupState.getString("provider_model", null) ?: kind.defaultModel
         } else {
             kind.defaultModel
         }
@@ -359,14 +475,15 @@ class AppPreferences(private val context: Context) {
         return ProviderProfile(
             kind = kind,
             baseUrl = if (useStoredValues) {
-                preferences.getString("${sourcePrefix}base_url", kind.defaultBaseUrl) ?: kind.defaultBaseUrl
+                preferences.getString("${sourcePrefix}base_url", null) ?: setupState.getString("provider_base_url", null) ?: kind.defaultBaseUrl
             } else {
                 kind.defaultBaseUrl
             },
             model = model,
             hasSecret = runCatching { vault.contains(kind.name) }.getOrDefault(false),
             dshApi = if (useStoredValues) {
-                preferences.getString("${sourcePrefix}dsh_api", defaultDshApiForProvider(kind))
+                preferences.getString("${sourcePrefix}dsh_api", null)
+                    ?: setupState.getString("provider_dsh_api", null)
                     ?: defaultDshApiForProvider(kind)
             } else {
                 defaultDshApiForProvider(kind)

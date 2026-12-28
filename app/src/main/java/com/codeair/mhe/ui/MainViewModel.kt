@@ -273,6 +273,9 @@ data class AppUiState(
     val startupMissingChecks: List<String> = emptyList(),
     val showDetailedSetupProgress: Boolean = false,
     val onboardingComplete: Boolean = false,
+    val onboardingStep: Int = 1,
+    val onboardingProviderKind: ProviderKind? = null,
+    val onboardingAgentKind: AgentKind? = null,
     val backgroundSetupComplete: Boolean = false,
     val appTourCompleted: Boolean = false,
     val showAppTour: Boolean = false,
@@ -484,6 +487,9 @@ data class AppUiState(
 class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val vault = ApiKeyVault(application)
     private val preferences = AppPreferences(application)
+    private val reconciledOnboardingComplete = preferences.reconcileOnboardingComplete().also {
+        preferences.prepareStepSetup()
+    }
     private val geminiApiStore = com.codeair.mhe.data.GeminiApiStore(application)
     // One shared policy engine: the Settings toggles/kill switch and the
     // agent bridges must observe the same in-memory state. (Previously the
@@ -718,7 +724,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         preferences.antigravityAccountEmail = email.orEmpty()
         if (!signedIn) preferences.clearAgentConversations(AgentKind.ANTIGRAVITY)
     }
-    private val isWarmReady = preferences.runtimeSetupComplete && preferences.onboardingComplete
+    private val isWarmReady = preferences.runtimeSetupComplete && reconciledOnboardingComplete
     private val initialProjects = preferences.loadProjects()
     private val initialActiveProject = if (isWarmReady) {
         preferences.lastActiveProjectId?.let { lastId -> initialProjects.firstOrNull { it.id == lastId } }
@@ -750,7 +756,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         AppUiState(
             startupStage = if (isWarmReady) StartupStage.READY else StartupStage.CHECKING,
             startupProgress = if (isWarmReady) 1f else 0f,
-            onboardingComplete = preferences.onboardingComplete,
+            onboardingComplete = reconciledOnboardingComplete,
+            onboardingStep = preferences.onboardingStep,
+            onboardingProviderKind = preferences.onboardingProviderKind,
+            onboardingAgentKind = preferences.onboardingAgentKind,
             backgroundSetupComplete = preferences.backgroundSetupComplete,
             appTourCompleted = preferences.appTourCompleted,
             showAppTour = isWarmReady && !preferences.appTourCompleted,
@@ -971,7 +980,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 hasSecret = true,
             )
             vault.put(ProviderKind.CUSTOM.name, BuildConfig.TEST_OPENROUTER_API_KEY)
-            preferences.saveProvider(testProvider, _state.value.agentKind)
+            preferences.saveProvider(testProvider, _state.value.agentKind, markOnboardingComplete = false)
             preferences.testProviderDefaultsVersion = TEST_PROVIDER_DEFAULTS_VERSION
             _state.update { it.copy(provider = testProvider) }
         }
@@ -1594,6 +1603,19 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun chooseOnboardingAgent(kind: AgentKind) =
         runtimeCoordinator.chooseOnboardingAgent(kind)
 
+    fun saveOnboardingProgress(step: Int, provider: ProviderKind, agent: AgentKind) {
+        preferences.saveOnboardingProgress(step, provider, agent)
+        _state.update {
+            it.copy(
+                onboardingStep = preferences.onboardingStep,
+                onboardingProviderKind = provider,
+                onboardingAgentKind = agent,
+            )
+        }
+    }
+
+    fun backToProviderSetup() = runtimeCoordinator.backToProviderSetup()
+
     fun updateProvider(profile: ProviderProfile, secret: String) =
         runtimeCoordinator.updateProvider(profile, secret)
 
@@ -1626,7 +1648,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         preferences.agentKind = kind.stableId
         if (selectingInitialAgent) preferences.primaryAgentKind = kind.stableId
         _state.update { current ->
-            preferences.saveProvider(current.provider, current.agentKind)
+            if (preferences.hasSavedProviderProfile()) {
+                preferences.saveProvider(current.provider, current.agentKind, markOnboardingComplete = false)
+            }
             // The provider reload must never kill the agent switch: it
             // reads the secure vault on the UI thread, and a keystore
             // throw here used to force-stop the app on the agent tap

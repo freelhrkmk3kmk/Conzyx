@@ -297,6 +297,9 @@ import com.codeair.mhe.model.ProviderKind
 import com.codeair.mhe.model.ProviderProfile
 import com.codeair.mhe.model.inferredDshApiForUrl
 import com.codeair.mhe.model.providersForAgent
+import com.codeair.mhe.model.agentForProvider
+import com.codeair.mhe.model.allAgentChoices
+import com.codeair.mhe.model.allProviderChoices
 import com.codeair.mhe.model.ToolRequest
 import com.codeair.mhe.model.WorkspaceEntry
 import com.codeair.mhe.model.projectSlug
@@ -628,12 +631,15 @@ fun PocketDevApp(
             )
         state.startupStage == StartupStage.SETUP_REQUIRED -> RuntimeSetupPromptScreen(
             selectedStacks = state.selectedDevStacks,
-            selectedAgent = state.agentKind,
+            selectedAgent = state.onboardingAgentKind ?: state.agentKind,
+            selectedProvider = state.onboardingProviderKind ?: state.provider.kind,
+            initialStep = state.onboardingStep,
             missingCoreChecks = state.startupMissingChecks,
             themeMode = state.themeMode,
             onToggleTheme = viewModel::toggleTheme,
             onToggleStack = viewModel::toggleDevStack,
             onSelectAgent = viewModel::selectAgent,
+            onProgress = viewModel::saveOnboardingProgress,
             onDownload = viewModel::startRuntimeSetup,
         )
         state.startupStage == StartupStage.INSTALLING && state.showDetailedSetupProgress ->
@@ -666,13 +672,17 @@ fun PocketDevApp(
                 onContinue = viewModel::finishAntigravityOnboarding,
                 onSkip = viewModel::skipAiSetup,
                 onSelectAgent = viewModel::chooseOnboardingAgent,
+                onBack = viewModel::backToProviderSetup,
                 onToggleTheme = viewModel::toggleTheme,
             )
         state.startupStage == StartupStage.MODEL_SETUP -> ProviderSetupScreen(
             initial = state.provider,
             onboarding = true,
             agentKind = state.agentKind,
-            initialStep = 1,
+            initialStep = state.onboardingStep,
+            initialProviderKind = state.onboardingProviderKind,
+            initialAgentKind = state.onboardingAgentKind,
+            onProgress = viewModel::saveOnboardingProgress,
             onSave = viewModel::finishOnboarding,
             onSkip = viewModel::skipAiSetup,
             onDiscover = viewModel::discoverModels,
@@ -882,21 +892,11 @@ private fun AntigravityOnboardingScreen(
     onContinue: () -> Unit,
     onSkip: () -> Unit = {},
     onSelectAgent: (AgentKind) -> Unit,
+    onBack: () -> Unit,
     onToggleTheme: () -> Unit,
 ) {
     val clipboard = LocalClipboardManager.current
     var code by rememberSaveable { mutableStateOf("") }
-    var showAgentPicker by rememberSaveable { mutableStateOf(false) }
-    if (showAgentPicker) {
-        AgentSwitchSheet(
-            selected = AgentKind.ANTIGRAVITY,
-            onSelect = { agent ->
-                showAgentPicker = false
-                onSelectAgent(agent)
-            },
-            onDismiss = { showAgentPicker = false },
-        )
-    }
     Scaffold(
         topBar = {
             TopAppBar(
@@ -918,7 +918,7 @@ private fun AntigravityOnboardingScreen(
                 AntigravityAuthStatus.SIGNED_OUT, AntigravityAuthStatus.ERROR -> {
                     state.antigravityAuth.message?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                     Button(onClick = onStartLogin, modifier = Modifier.fillMaxWidth().height(52.dp)) {
-                        Text("Sign in with Google")
+                        Text("Google sign-in")
                     }
                 }
                 AntigravityAuthStatus.STARTING -> {
@@ -938,7 +938,7 @@ private fun AntigravityOnboardingScreen(
                         ) {
                             Icon(Icons.Default.ContentCopy, null, Modifier.size(18.dp))
                             Spacer(Modifier.width(8.dp))
-                            Text("Copy sign-in URL")
+                            Text("Copy URL")
                         }
                     }
                     OutlinedTextField(
@@ -969,16 +969,16 @@ private fun AntigravityOnboardingScreen(
                 }
             }
             TextButton(
-                onClick = { showAgentPicker = true },
+                onClick = onBack,
                 modifier = Modifier.align(Alignment.CenterHorizontally),
             ) {
-                Text("Use another coding agent", fontSize = 12.sp)
+                Text("Back", fontSize = 12.sp)
             }
             TextButton(
                 onClick = onSkip,
                 modifier = Modifier.align(Alignment.CenterHorizontally),
             ) {
-                Text("I will do it later", fontSize = 12.sp)
+                Text("Skip", fontSize = 12.sp)
             }
             Surface(color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.6f), shape = RoundedCornerShape(14.dp)) {
                 Text(
@@ -1218,9 +1218,9 @@ private fun BackgroundTaskSetupScreen(
                     ) {
                         Text(
                             when (currentStep) {
-                                0 -> if (notificationGranted) "Next" else if (notificationDenied) "Open notification settings" else "Allow notifications"
-                                1 -> if (batterySettingsOpened) "Continue" else "Open battery settings"
-                                else -> "Enable and finish"
+                                0 -> if (notificationGranted) "Next" else if (notificationDenied) "Open settings" else "Allow"
+                                1 -> if (batterySettingsOpened) "Continue" else "Open settings"
+                                else -> "Finish"
                             },
                             fontWeight = FontWeight.Bold,
                         )
@@ -1232,7 +1232,7 @@ private fun BackgroundTaskSetupScreen(
                             onClick = { BackgroundProtectionHelper.openOemBackgroundSettings(context) },
                             modifier = Modifier.align(Alignment.CenterHorizontally),
                         ) {
-                            Text("Open Autostart settings", fontSize = 12.sp)
+                            Text("Open settings", fontSize = 12.sp)
                         }
                     }
                     if (currentStep < 2 && !currentGranted && !(currentStep == 1 && batterySettingsOpened)) {
@@ -1240,7 +1240,7 @@ private fun BackgroundTaskSetupScreen(
                             onClick = { currentStep += 1 },
                             modifier = Modifier.align(Alignment.CenterHorizontally),
                         ) {
-                            Text("Skip for now", fontSize = 12.sp)
+                            Text("Skip", fontSize = 12.sp)
                         }
                     }
                 }
@@ -1342,33 +1342,23 @@ private fun getDevStackVisuals(stack: DevStack): DevStackVisuals = when (stack) 
 private fun RuntimeSetupPromptScreen(
     selectedStacks: Set<DevStack>,
     selectedAgent: AgentKind = AgentKind.CLAUDE_CODE,
+    selectedProvider: ProviderKind = ProviderKind.CUSTOM,
+    initialStep: Int = 1,
     missingCoreChecks: List<String> = emptyList(),
     themeMode: AppThemeMode = AppThemeMode.DARK,
     onToggleTheme: () -> Unit = {},
     onToggleStack: (DevStack) -> Unit,
     onSelectAgent: (AgentKind) -> Unit = {},
+    onProgress: (Int, ProviderKind, AgentKind) -> Unit = { _, _, _ -> },
     onDownload: () -> Unit,
 ) {
-    val context = LocalContext.current
-    val activityManager = context.getSystemService(ActivityManager::class.java)
-    val memoryInfo = remember { ActivityManager.MemoryInfo().also(activityManager::getMemoryInfo) }
-    val totalRamGb = memoryInfo.totalMem.toDouble() / 1_073_741_824.0
-    val totalRamLabel = String.format(java.util.Locale.US, "%.1f", totalRamGb)
     val arm64 = supportsArm64Runtime(Build.SUPPORTED_ABIS, System.getProperty("os.arch"))
-    // Android reports usable physical memory after hardware/GPU reservations.
-    // RAM is therefore informational; it must not reject nominal 4 GB phones.
-    val compatible = arm64
-
-    var currentStep by remember { mutableIntStateOf(0) }
-    val setupScrollState = rememberScrollState()
-
-    LaunchedEffect(currentStep) {
-        setupScrollState.scrollTo(0)
-    }
-
-    if (currentStep > 0) {
-        BackHandler { currentStep = 0 }
-    }
+    var step by rememberSaveable { mutableIntStateOf(initialStep.coerceIn(1, 4)) }
+    var provider by rememberSaveable(selectedProvider) { mutableStateOf(selectedProvider) }
+    val scrollState = rememberScrollState()
+    LaunchedEffect(step) { scrollState.scrollTo(0) }
+    LaunchedEffect(step, provider, selectedAgent) { onProgress(step, provider, selectedAgent) }
+    if (step > 1) BackHandler { step -= 1 }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -1378,7 +1368,7 @@ private fun RuntimeSetupPromptScreen(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         BrandMark(compact = true)
                         Spacer(Modifier.width(9.dp))
-                        Text("Conzyx", fontWeight = FontWeight.Bold)
+                        Text("Set up Conzyx", fontWeight = FontWeight.Bold)
                     }
                 },
                 actions = {
@@ -1388,367 +1378,214 @@ private fun RuntimeSetupPromptScreen(
                             contentDescription = "Toggle theme",
                         )
                     }
-                    if (currentStep > 0) {
-                        IconButton(onClick = { currentStep = 0 }) {
-                            Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back")
-                        }
-                    }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
             )
         },
     ) { padding ->
         Column(
-            Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .padding(horizontal = 22.dp)
-                .verticalScroll(setupScrollState),
+            Modifier.fillMaxSize().padding(padding).padding(horizontal = 20.dp).verticalScroll(scrollState),
         ) {
             Spacer(Modifier.height(8.dp))
-
-            if (currentStep == 0) {
-                // Device Compatibility & Verification
-                Text(
-                    text = "DEVICE CHECK",
-                    color = MaterialTheme.colorScheme.primary,
-                    fontSize = 10.sp,
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = 1.sp,
-                )
-                Spacer(Modifier.height(8.dp))
-                Text(
-                    text = "Ready to build on this phone",
-                    style = MaterialTheme.typography.headlineMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onBackground,
-                )
-                Spacer(Modifier.height(8.dp))
-                Text(
-                    text = "Your phone meets the requirements. Choose your coding tools next and Conzyx will handle the setup.",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontSize = 13.5.sp,
-                    lineHeight = 19.sp,
-                )
-
-                // Loop diagnosis: when a previous setup "succeeded" yet the
-                // app lands back here, name the failing core check(s)
-                // instead of showing the same generic prompt again.
-                if (missingCoreChecks.isNotEmpty()) {
-                    Spacer(Modifier.height(12.dp))
-                    Text(
-                        text = "Setup check found:",
-                        color = MaterialTheme.colorScheme.primary,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Bold,
-                    )
-                    Spacer(Modifier.height(4.dp))
-                    missingCoreChecks.forEach { check ->
-                        Text(
-                            text = "• $check",
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            fontSize = 13.sp,
-                            lineHeight = 18.sp,
-                        )
-                    }
-                }
-
-                Spacer(Modifier.height(20.dp))
-
-                // Hardware & Compatibility Specs Card
-                Surface(
-                    shape = RoundedCornerShape(16.dp),
-                    color = MaterialTheme.colorScheme.surface,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            modifier = Modifier.fillMaxWidth(),
-                        ) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(
-                                    Icons.Default.Speed,
-                                    null,
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.size(18.dp),
+            Text("STEP $step OF 4", color = PocketOrange, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+            Spacer(Modifier.height(8.dp))
+            when (step) {
+                1 -> {
+                    Text("Choose agent", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+                    Spacer(Modifier.height(6.dp))
+                    Text("Pick one coding agent.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
+                    Spacer(Modifier.height(16.dp))
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(18.dp),
+                        color = MaterialTheme.colorScheme.surface,
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                    ) {
+                        Column {
+                            allAgentChoices().forEachIndexed { index, agent ->
+                                AgentChoiceRow(
+                                    agent = agent,
+                                    selected = selectedAgent == agent,
+                                    onClick = {
+                                        if (agent != AgentKind.ANTIGRAVITY && provider !in providersForAgent(agent)) {
+                                            provider = when (agent) {
+                                                AgentKind.CODEX -> ProviderKind.OPENAI
+                                                AgentKind.CUSTOM -> ProviderKind.CUSTOM
+                                                AgentKind.DEEPSEEK_HARNESS -> ProviderKind.DEEPSEEK
+                                                else -> ProviderKind.CLAUDE
+                                            }
+                                        }
+                                        onSelectAgent(agent)
+                                    },
                                 )
-                                Spacer(Modifier.width(8.dp))
-                                Column {
-                                    Text(
-                                        "System compatibility",
-                                        fontWeight = FontWeight.Bold,
-                                        fontSize = 14.sp,
-                                        color = MaterialTheme.colorScheme.onSurface,
-                                    )
-                                    Text(
-                                        if (compatible) "Your device is ready" else "This device is unsupported",
-                                        fontSize = 10.5.sp,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
+                                if (index != allAgentChoices().lastIndex) {
+                                    HorizontalDivider(modifier = Modifier.padding(start = 62.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                                 }
                             }
-                            Surface(
-                                shape = RoundedCornerShape(6.dp),
-                                color = if (compatible) MaterialTheme.colorScheme.primary.copy(alpha = 0.15f) else MaterialTheme.colorScheme.error.copy(alpha = 0.15f),
-                                border = BorderStroke(0.5.dp, if (compatible) MaterialTheme.colorScheme.primary.copy(alpha = 0.35f) else MaterialTheme.colorScheme.error.copy(alpha = 0.35f)),
-                            ) {
-                                Text(
-                                    text = if (compatible) "Ready" else "Unsupported",
-                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
-                                    fontSize = 11.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = if (compatible) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
-                                )
-                            }
-                        }
-
-                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f), thickness = 1.dp)
-
-                        SpecRow(
-                            icon = Icons.Default.Memory,
-                            label = "Memory (RAM)",
-                            value = "$totalRamLabel GB usable",
-                            statusOk = true,
-                        )
-
-                        SpecRow(
-                            icon = Icons.Default.Code,
-                            label = "Processor",
-                            value = Build.SUPPORTED_ABIS.firstOrNull() ?: "arm64-v8a",
-                            statusOk = arm64,
-                        )
-
-                        SpecRow(
-                            icon = Icons.Default.Storage,
-                            label = "Required download",
-                            value = "149–774 MB",
-                            statusOk = true,
-                        )
-                        Text(
-                            "Based on the tools you select",
-                            modifier = Modifier.padding(start = 26.dp),
-                            fontSize = 10.5.sp,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                }
-
-                Spacer(Modifier.height(28.dp))
-
-                Button(
-                    onClick = { currentStep = 1 },
-                    enabled = compatible,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(54.dp),
-                    shape = RoundedCornerShape(14.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.primary,
-                        contentColor = MaterialTheme.colorScheme.onPrimary,
-                        disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-                        disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                    ),
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.Center,
-                    ) {
-                        Text(
-                            text = if (compatible) "Continue to tool setup" else "Device not supported",
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 15.sp,
-                        )
-                        Spacer(Modifier.width(8.dp))
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp),
-                        )
-                    }
-                }
-                Spacer(Modifier.height(10.dp))
-                Text(
-                    "You can change tools later",
-                    modifier = Modifier.fillMaxWidth(),
-                    textAlign = TextAlign.Center,
-                    fontSize = 11.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            } else {
-                Text(
-                    "TOOLCHAIN SETUP",
-                    color = MaterialTheme.colorScheme.primary,
-                    fontSize = 10.sp,
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = 1.sp,
-                )
-                Spacer(Modifier.height(6.dp))
-                Text(
-                    text = "Choose your tools",
-                    style = MaterialTheme.typography.headlineMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onBackground,
-                )
-                Spacer(Modifier.height(6.dp))
-                Text(
-                    text = "Start lightweight. You can install more toolchains later from Settings.",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontSize = 13.sp,
-                    lineHeight = 18.sp,
-                )
-
-                Spacer(Modifier.height(18.dp))
-                Surface(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp),
-                    color = MaterialTheme.colorScheme.surface,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Box(
-                            modifier = Modifier.size(36.dp).background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(10.dp)),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Icon(Icons.Default.Terminal, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(19.dp))
-                        }
-                        Spacer(Modifier.width(11.dp))
-                        Column(Modifier.weight(1f)) {
-                            Text(
-                                if (BuildConfig.OFFLINE_RUNTIME_BUNDLES) "Core runtime · 68.8 MB" else "Core runtime · 68.8 MB download",
-                                color = MaterialTheme.colorScheme.onSurface,
-                                fontWeight = FontWeight.SemiBold,
-                                fontSize = 13.5.sp,
-                            )
-                            Text("Ubuntu  ·  Node.js  ·  npm  ·  Git", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
-                        }
-                        Icon(Icons.Default.Check, "Included", tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
-                    }
-                }
-
-                Spacer(Modifier.height(18.dp))
-                Text("CODING AGENT", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.9.sp)
-                Spacer(Modifier.height(8.dp))
-
-                Surface(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(18.dp),
-                    color = MaterialTheme.colorScheme.surface,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                ) {
-                    Column {
-                        AgentKind.entries.forEachIndexed { index, agent ->
-                            AgentChoiceRow(
-                                agent = agent,
-                                selected = selectedAgent == agent,
-                                onClick = { onSelectAgent(agent) },
-                            )
-                            if (index != AgentKind.entries.lastIndex) {
-                                HorizontalDivider(
-                                    modifier = Modifier.padding(start = 62.dp),
-                                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
-                                )
-                            }
                         }
                     }
                 }
-                Text(
-                    "Only the selected optional agent is downloaded. You can install or switch agents later from Settings.",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontSize = 11.sp,
-                    modifier = Modifier.padding(top = 8.dp, start = 2.dp, end = 2.dp),
-                )
-
-                Spacer(Modifier.height(18.dp))
-                Text("OPTIONAL TOOLCHAINS", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.9.sp)
-                Spacer(Modifier.height(8.dp))
-
-                Surface(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(18.dp),
-                    color = MaterialTheme.colorScheme.surface,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                ) {
-                    Column {
-                        // Browser Automation is not offered here: it is
-                        // managed separately from the installer stacks.
-                        // Existing installs are untouched and keep working
-                        // through update/remove.
-                        val installerStacks = DevStack.entries.filter { it != DevStack.BROWSER }
-                        installerStacks.forEachIndexed { index, stack ->
-                            DevStackChoiceRow(
-                                stack = stack,
-                                selected = stack == DevStack.WEB || stack in selectedStacks,
-                                locked = stack == DevStack.WEB,
-                                lockedReason = when {
-                                    stack == DevStack.WEB -> "Web is included with the Core runtime — no separate download needed."
-                                    else -> null
-                                },
-                                onClick = { onToggleStack(stack) },
-                            )
-                            if (index != installerStacks.lastIndex) {
-                                HorizontalDivider(modifier = Modifier.padding(start = 62.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-                            }
-                        }
-                    }
-                }
-
-                Spacer(Modifier.height(14.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.Storage, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(15.dp))
-                    Spacer(Modifier.width(7.dp))
+                2 -> {
+                    Text("Connect AI", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+                    Spacer(Modifier.height(6.dp))
                     Text(
-                        toolchainDownloadSummary(selectedStacks, selectedAgent),
+                        if (selectedAgent == AgentKind.ANTIGRAVITY) "Google login happens after install." else "Pick one AI provider.",
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        fontSize = 11.sp,
+                        fontSize = 13.sp,
                     )
-                }
-                Spacer(Modifier.height(12.dp))
-
-                Button(
-                    onClick = onDownload,
-                    enabled = compatible,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(54.dp),
-                    shape = RoundedCornerShape(14.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.primary,
-                        contentColor = MaterialTheme.colorScheme.onPrimary,
-                        disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-                        disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                    ),
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.Center,
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Download,
-                            contentDescription = null,
-                            modifier = Modifier.size(20.dp),
-                        )
-                        Spacer(Modifier.width(10.dp))
-                        Text(
-                            text = if (compatible) "Install Conzyx" else "Device not supported",
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 15.sp,
-                        )
-                        if (compatible) {
-                            Spacer(Modifier.width(8.dp))
-                            Icon(Icons.AutoMirrored.Filled.ArrowForward, null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.height(16.dp))
+                    if (selectedAgent == AgentKind.ANTIGRAVITY) {
+                        Surface(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(18.dp),
+                            color = MaterialTheme.colorScheme.surface,
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                        ) {
+                            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Text("Google account", fontWeight = FontWeight.SemiBold)
+                                Text(
+                                    "Antigravity uses your Google account. No API key is needed.",
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    fontSize = 13.sp,
+                                    lineHeight = 18.sp,
+                                )
+                            }
                         }
+                    } else {
+                        Surface(
+                            modifier = Modifier.fillMaxWidth().height(420.dp),
+                            shape = RoundedCornerShape(18.dp),
+                            color = MaterialTheme.colorScheme.surface,
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                        ) {
+                            LazyColumn(Modifier.fillMaxSize()) {
+                                itemsIndexed(allProviderChoices()) { index, item ->
+                                    ProviderChoiceRow(
+                                        provider = item,
+                                        selected = provider == item,
+                                        note = if (item !in providersForAgent(selectedAgent)) {
+                                            "Uses ${agentForProvider(item, selectedAgent).title}"
+                                        } else null,
+                                        onClick = {
+                                            provider = item
+                                            onSelectAgent(agentForProvider(item, selectedAgent))
+                                        },
+                                    )
+                                    if (index != allProviderChoices().lastIndex) {
+                                        HorizontalDivider(modifier = Modifier.padding(start = 54.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                3 -> {
+                    Text("Choose tools", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+                    Spacer(Modifier.height(6.dp))
+                    Text("Optional tools start off. Pick only what you need.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp, lineHeight = 18.sp)
+                    Spacer(Modifier.height(16.dp))
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(18.dp),
+                        color = MaterialTheme.colorScheme.surface,
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                    ) {
+                        Column {
+                            val tools = DevStack.entries.filter { it != DevStack.BROWSER }
+                            tools.forEachIndexed { index, stack ->
+                                DevStackChoiceRow(
+                                    stack = stack,
+                                    selected = stack == DevStack.WEB || stack in selectedStacks,
+                                    locked = stack == DevStack.WEB,
+                                    lockedReason = if (stack == DevStack.WEB) "Web is included with Core runtime." else null,
+                                    onClick = { onToggleStack(stack) },
+                                )
+                                if (index != tools.lastIndex) {
+                                    HorizontalDivider(modifier = Modifier.padding(start = 62.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                                }
+                            }
+                        }
+                    }
+                }
+                else -> {
+                    val optionalTools = selectedStacks.filter { it != DevStack.WEB && it != DevStack.BROWSER }.toSet()
+                    val totalMb = com.codeair.mhe.model.setupDownloadMb(selectedAgent, optionalTools)
+                    Text("Review setup", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+                    Spacer(Modifier.height(6.dp))
+                    Text("Only this will download.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
+                    Spacer(Modifier.height(16.dp))
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(18.dp),
+                        color = MaterialTheme.colorScheme.surface,
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                    ) {
+                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            SummaryRow("Core runtime", "69 MB")
+                            SummaryRow(selectedAgent.title, if (selectedAgent == AgentKind.CUSTOM) "Included" else "${com.codeair.mhe.model.agentDownloadMb(selectedAgent)} MB")
+                            SummaryRow(
+                                if (selectedAgent == AgentKind.ANTIGRAVITY) "Google account" else provider.title,
+                                "After install",
+                            )
+                            optionalTools.forEach { tool ->
+                                SummaryRow(tool.label, "${com.codeair.mhe.model.toolDownloadMb(tool)} MB")
+                            }
+                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                            SummaryRow("Total download", "$totalMb MB", bold = true)
+                            SummaryRow("Estimated time", setupTimeEstimate(optionalTools))
+                        }
+                    }
+                    if (missingCoreChecks.isNotEmpty()) {
+                        Spacer(Modifier.height(12.dp))
+                        Text("Setup check found:", color = PocketOrange, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                        missingCoreChecks.forEach { check ->
+                            Text("• $check", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp, lineHeight = 18.sp)
+                        }
+                    }
+                    if (!arm64) {
+                        Spacer(Modifier.height(12.dp))
+                        Text("This device is not supported.", color = MaterialTheme.colorScheme.error, fontSize = 13.sp)
                     }
                 }
             }
-
+            Spacer(Modifier.height(20.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                if (step > 1) {
+                    OutlinedButton(onClick = { step -= 1 }, modifier = Modifier.weight(1f).height(52.dp)) {
+                        Text("Back")
+                    }
+                }
+                Button(
+                    onClick = {
+                        if (step < 4) step += 1 else {
+                            onProgress(5, provider, selectedAgent)
+                            onDownload()
+                        }
+                    },
+                    enabled = step < 4 || arm64,
+                    modifier = Modifier.weight(1f).height(52.dp),
+                    shape = RoundedCornerShape(14.dp),
+                ) {
+                    Text(if (step < 4) "Continue" else if (arm64) "Install Conzyx" else "Not supported", fontWeight = FontWeight.Bold)
+                }
+            }
             Spacer(Modifier.height(28.dp))
         }
+    }
+}
+
+@Composable
+private fun SummaryRow(label: String, value: String, bold: Boolean = false) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            label,
+            modifier = Modifier.weight(1f),
+            fontWeight = if (bold) FontWeight.Bold else FontWeight.Medium,
+            fontSize = 14.sp,
+            lineHeight = 18.sp,
+        )
+        Spacer(Modifier.width(12.dp))
+        Text(value, fontWeight = if (bold) FontWeight.Bold else FontWeight.Normal, fontSize = 14.sp)
     }
 }
 
@@ -1873,7 +1710,7 @@ private fun DevStackChoiceRow(
                 fontSize = 13.sp,
             )
             Spacer(Modifier.height(1.dp))
-            Text(conciseDescription, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(conciseDescription, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, lineHeight = 15.sp)
         }
         Spacer(Modifier.width(10.dp))
         Box(
@@ -1933,7 +1770,7 @@ private fun AgentChoiceRow(
         }
         Spacer(Modifier.width(11.dp))
         Column(Modifier.weight(1f)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Column {
                 Text(
                     agent.title,
                     color = MaterialTheme.colorScheme.onSurface,
@@ -1941,7 +1778,7 @@ private fun AgentChoiceRow(
                     fontSize = 13.sp,
                 )
                 if (agent == AgentKind.DEEPSEEK_HARNESS) {
-                    Spacer(Modifier.width(7.dp))
+                    Spacer(Modifier.height(4.dp))
                     Surface(
                         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
                         shape = RoundedCornerShape(50),
@@ -1952,16 +1789,14 @@ private fun AgentChoiceRow(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             fontSize = 10.sp,
                             fontWeight = FontWeight.Bold,
-                            maxLines = 1,
-                            softWrap = false,
                         )
                     }
                 }
             }
+            Spacer(Modifier.height(2.dp))
+            Text(agent.subtitle, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, lineHeight = 15.sp)
             Spacer(Modifier.height(1.dp))
-            Text(agent.subtitle, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Spacer(Modifier.height(1.dp))
-            Text(agent.downloadNote, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (agent.downloadNote.isNotBlank()) Text(agent.downloadNote, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, lineHeight = 15.sp)
         }
         Spacer(Modifier.width(10.dp))
         Box(
@@ -3434,6 +3269,9 @@ private fun ProviderSetupScreen(
     onboarding: Boolean,
     agentKind: AgentKind = AgentKind.CLAUDE_CODE,
     initialStep: Int = if (onboarding) 0 else 1,
+    initialProviderKind: ProviderKind? = null,
+    initialAgentKind: AgentKind? = null,
+    onProgress: (Int, ProviderKind, AgentKind) -> Unit = { _, _, _ -> },
     onBack: (() -> Unit)? = null,
     onSave: (ProviderProfile, String) -> Unit,
     onSkip: () -> Unit = {},
@@ -3444,32 +3282,48 @@ private fun ProviderSetupScreen(
     themeMode: AppThemeMode = AppThemeMode.DARK,
 ) {
     val context = LocalContext.current
-    // All step state is keyed on the agent: switching agents ("Use another
-    // coding agent") re-renders this screen for the new agent WITHOUT
-    // recreating it, so unkeyed state used to keep the previous agent's
-    // provider, URL, model, and typed key — and Continue could advance
-    // with a provider that the new agent does not offer at all.
-    var step by rememberSaveable(agentKind) { mutableIntStateOf(initialStep) }
-    var selected by rememberSaveable(agentKind) { mutableStateOf(initial.kind) }
-    var baseUrl by rememberSaveable(agentKind) { mutableStateOf(initial.baseUrl.ifBlank { initial.kind.defaultBaseUrl }) }
-    var model by rememberSaveable(agentKind) { mutableStateOf(initial.model.ifBlank { initial.kind.defaultModel }) }
-    var dshApi by rememberSaveable(agentKind) { mutableStateOf(initial.dshApi.ifBlank { "anthropic-messages" }) }
-    var apiKey by rememberSaveable(agentKind) { mutableStateOf("") }
-    var showAgentPicker by rememberSaveable { mutableStateOf(false) }
-
-    if (showAgentPicker) {
-        AgentSwitchSheet(
-            selected = agentKind,
-            onSelect = { agent ->
-                showAgentPicker = false
-                onSelectAgent(agent)
+    // One question per screen: agent, then provider, then login details.
+    // Step, provider and agent persist, so reopening resumes in place.
+    var step by rememberSaveable(agentKind) {
+        mutableIntStateOf(
+            when {
+                !onboarding -> 2
+                initialStep <= 1 -> 1
+                initialStep == 2 -> 2
+                else -> 3
             },
-            onDismiss = { showAgentPicker = false },
         )
+    }
+    var selectedAgent by rememberSaveable(agentKind, initialAgentKind) {
+        mutableStateOf(initialAgentKind ?: agentKind)
+    }
+    var selected by rememberSaveable(agentKind, initialProviderKind) {
+        mutableStateOf(initialProviderKind ?: initial.kind)
+    }
+    var baseUrl by rememberSaveable(agentKind, selected) {
+        mutableStateOf(
+            if (initial.kind == selected) initial.baseUrl.ifBlank { selected.defaultBaseUrl }
+            else selected.defaultBaseUrl,
+        )
+    }
+    var model by rememberSaveable(agentKind, selected) {
+        mutableStateOf(
+            if (initial.kind == selected) initial.model.ifBlank { selected.defaultModel }
+            else selected.defaultModel,
+        )
+    }
+    var dshApi by rememberSaveable(agentKind, selected) {
+        mutableStateOf(if (initial.kind == selected) initial.dshApi.ifBlank { "anthropic-messages" } else "anthropic-messages")
+    }
+    var apiKey by rememberSaveable(agentKind) { mutableStateOf("") }
+
+    LaunchedEffect(step, selected, selectedAgent) {
+        if (onboarding) onProgress(if (step == 3) 5 else step, selected, selectedAgent)
     }
 
     val handleBack: (() -> Unit)? = when {
-        step > 1 -> { { step = 1 } }
+        onboarding && step > 1 -> { { step -= 1 } }
+        !onboarding && step > 2 -> { { step = 2 } }
         !onboarding && onBack != null -> onBack
         else -> null
     }
@@ -3509,20 +3363,48 @@ private fun ProviderSetupScreen(
             if (onboarding) StepDots(step)
             Spacer(Modifier.height(16.dp))
             when (step) {
-                0 -> DeviceCheckStep(context, onContinue = { step = 1 })
-                1 -> ProviderChoiceStep(
+                1 -> AgentChoiceStep(
+                    selectedAgent = selectedAgent,
+                    onAgentSelected = { agent ->
+                        selectedAgent = agent
+                        if (agent != AgentKind.ANTIGRAVITY && selected !in providersForAgent(agent)) {
+                            selected = when (agent) {
+                                AgentKind.CODEX -> ProviderKind.OPENAI
+                                AgentKind.CUSTOM -> ProviderKind.CUSTOM
+                                AgentKind.DEEPSEEK_HARNESS -> ProviderKind.DEEPSEEK
+                                else -> ProviderKind.CLAUDE
+                            }
+                            baseUrl = selected.defaultBaseUrl
+                            model = selected.defaultModel
+                            apiKey = ""
+                        }
+                    },
+                    onContinue = { step = 2 },
+                )
+                2 -> ProviderChoiceStep(
                     selected = selected,
-                    agentKind = agentKind,
+                    selectedAgent = selectedAgent,
                     onSelected = {
                         if (selected != it) {
                             selected = it
+                            selectedAgent = agentForProvider(it, selectedAgent)
                             baseUrl = it.defaultBaseUrl
                             model = it.defaultModel
                             apiKey = ""
                         }
                     },
-                    onContinue = { step = 2 },
-                    onChangeAgent = { showAgentPicker = true },
+                    onBack = if (onboarding) ({ step = 1 }) else null,
+                    onContinue = {
+                        val targetAgent = if (selectedAgent == AgentKind.ANTIGRAVITY) {
+                            AgentKind.ANTIGRAVITY
+                        } else {
+                            agentForProvider(selected, selectedAgent)
+                        }
+                        selectedAgent = targetAgent
+                        if (onboarding) onProgress(5, selected, targetAgent)
+                        step = 3
+                        if (targetAgent != agentKind) onSelectAgent(targetAgent)
+                    },
                 )
                 else -> ProviderCredentialsStep(
                     provider = selected,
@@ -3557,7 +3439,6 @@ private fun ProviderSetupScreen(
                         val url = if (selected.fixedBaseUrl) selected.defaultBaseUrl else baseUrl.trim()
                         onSave(ProviderProfile(selected, url, model.trim(), dshApi = dshApi), apiKey)
                     },
-                    onChangeAgent = { showAgentPicker = true },
                 )
             }
         }
@@ -3658,126 +3539,111 @@ private fun CheckRow(icon: ImageVector, title: String, value: String, passed: Bo
 }
 
 @Composable
-private fun ProviderChoiceStep(
-    selected: ProviderKind,
-    agentKind: AgentKind,
-    onSelected: (ProviderKind) -> Unit,
+private fun AgentChoiceStep(
+    selectedAgent: AgentKind,
+    onAgentSelected: (AgentKind) -> Unit,
     onContinue: () -> Unit,
-    onChangeAgent: () -> Unit,
 ) {
-    val visibleProviders = remember(agentKind) { providersForAgent(agentKind) }
-    Column(Modifier.fillMaxHeight()) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                "STEP 2 OF 3",
-                fontSize = 10.sp,
-                fontWeight = FontWeight.Bold,
-                color = PocketOrange,
-                letterSpacing = 1.1.sp,
-            )
-            Spacer(Modifier.weight(1f))
-            Surface(
-                color = MaterialTheme.colorScheme.surfaceVariant,
-                shape = RoundedCornerShape(50),
-            ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Icon(Icons.Default.Shield, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(12.dp))
-                    Spacer(Modifier.width(5.dp))
-                    Text("Secure setup", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
-                }
-            }
-        }
+    Column {
+        Text("STEP 1 OF 3", color = PocketOrange, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
         Spacer(Modifier.height(10.dp))
-        Text("Connect your AI", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-        Spacer(Modifier.height(4.dp))
-        Text(
-            "Choose how Conzyx should access your coding model.",
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            fontSize = 13.sp,
-        )
-        Spacer(Modifier.height(12.dp))
-
+        Text("Choose agent", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+        Spacer(Modifier.height(6.dp))
+        Text("Pick one coding agent.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
+        Spacer(Modifier.height(16.dp))
         Surface(
-            // Bounded by content, never by weight: this step lives inside
-            // the screen's scrolling Column, where a weight(1f) list has
-            // no bounded space to distribute and can collapse to nothing
-            // (the empty provider box in the bug report). At most seven
-            // providers exist, so the cap never clips a real list.
-            modifier = Modifier.fillMaxWidth().heightIn(min = 120.dp, max = 420.dp),
+            modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(18.dp),
             color = MaterialTheme.colorScheme.surface,
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         ) {
-            if (visibleProviders.isEmpty()) {
-                Box(
-                    modifier = Modifier.fillMaxWidth().padding(16.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
+            Column {
+                allAgentChoices().forEachIndexed { index, agent ->
+                    AgentChoiceRow(agent = agent, selected = selectedAgent == agent, onClick = { onAgentSelected(agent) })
+                    if (index != allAgentChoices().lastIndex) {
+                        HorizontalDivider(modifier = Modifier.padding(start = 62.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                    }
+                }
+            }
+        }
+        Spacer(Modifier.height(20.dp))
+        Button(onClick = onContinue, modifier = Modifier.fillMaxWidth().height(52.dp), shape = RoundedCornerShape(14.dp)) {
+            Text("Continue", fontWeight = FontWeight.Bold)
+        }
+        Spacer(Modifier.height(24.dp))
+    }
+}
+
+@Composable
+private fun ProviderChoiceStep(
+    selected: ProviderKind,
+    selectedAgent: AgentKind,
+    onSelected: (ProviderKind) -> Unit,
+    onBack: (() -> Unit)? = null,
+    onContinue: () -> Unit,
+) {
+    Column {
+        Text("STEP 2 OF 3", color = PocketOrange, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+        Spacer(Modifier.height(10.dp))
+        Text("Connect AI", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+        Spacer(Modifier.height(6.dp))
+        Text(
+            if (selectedAgent == AgentKind.ANTIGRAVITY) "Google login happens next." else "Pick one AI provider.",
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            fontSize = 13.sp,
+        )
+        Spacer(Modifier.height(16.dp))
+        if (selectedAgent == AgentKind.ANTIGRAVITY) {
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(18.dp),
+                color = MaterialTheme.colorScheme.surface,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            ) {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Google account", fontWeight = FontWeight.SemiBold)
                     Text(
-                        "No providers available for this agent.",
+                        "Antigravity uses your Google account. No API key is needed.",
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = 13.sp,
+                        lineHeight = 18.sp,
                     )
                 }
-            } else {
-                LazyColumn(modifier = Modifier.fillMaxSize()) {
-                    itemsIndexed(visibleProviders) { index, provider ->
+            }
+        } else {
+            Surface(
+                modifier = Modifier.fillMaxWidth().height(420.dp),
+                shape = RoundedCornerShape(18.dp),
+                color = MaterialTheme.colorScheme.surface,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            ) {
+                LazyColumn(Modifier.fillMaxSize()) {
+                    itemsIndexed(allProviderChoices()) { index, provider ->
                         ProviderChoiceRow(
                             provider = provider,
                             selected = selected == provider,
+                            note = if (provider !in providersForAgent(selectedAgent)) {
+                                "Uses ${agentForProvider(provider, selectedAgent).title}"
+                            } else null,
                             onClick = { onSelected(provider) },
                         )
-                        if (index != visibleProviders.lastIndex) {
-                            HorizontalDivider(
-                                modifier = Modifier.padding(start = 68.dp),
-                                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
-                            )
+                        if (index != allProviderChoices().lastIndex) {
+                            HorizontalDivider(modifier = Modifier.padding(start = 54.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                         }
                     }
                 }
             }
         }
-
-        Row(
-            modifier = Modifier.padding(top = 12.dp, start = 2.dp, end = 2.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Icon(Icons.Default.Key, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(14.dp))
-            Spacer(Modifier.width(7.dp))
-            Text(
-                "API keys are encrypted in Android secure storage.",
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                fontSize = 11.sp,
-            )
+        Spacer(Modifier.height(20.dp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            if (onBack != null) {
+                OutlinedButton(onClick = onBack, modifier = Modifier.weight(1f).height(52.dp)) { Text("Back") }
+            }
+            Button(onClick = onContinue, modifier = Modifier.weight(1f).height(52.dp), shape = RoundedCornerShape(14.dp)) {
+                Text("Continue", fontWeight = FontWeight.Bold)
+            }
         }
-        Button(
-            onClick = onContinue,
-            // Continue used to fire unconditionally, even when the
-            // selection did not belong to this agent's list (stale
-            // selection after an agent switch, or an empty list): it
-            // advanced to credentials for a provider the agent does not
-            // offer. The user must pick a listed provider first.
-            enabled = selected in visibleProviders,
-            modifier = Modifier.fillMaxWidth().padding(top = 12.dp).height(52.dp),
-            shape = RoundedCornerShape(14.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary,
-            ),
-        ) {
-            Text("Continue", fontWeight = FontWeight.Bold)
-            Spacer(Modifier.width(8.dp))
-            Icon(Icons.AutoMirrored.Filled.ArrowForward, null, modifier = Modifier.size(18.dp))
-        }
-        TextButton(
-            onClick = onChangeAgent,
-            modifier = Modifier.align(Alignment.CenterHorizontally).padding(bottom = 6.dp),
-        ) {
-            Text("Use another coding agent", fontSize = 12.sp)
-        }
+        Spacer(Modifier.height(24.dp))
     }
 }
 
@@ -3785,6 +3651,7 @@ private fun ProviderChoiceStep(
 private fun ProviderChoiceRow(
     provider: ProviderKind,
     selected: Boolean,
+    note: String? = null,
     onClick: () -> Unit,
 ) {
     val accent = when (provider) {
@@ -3854,11 +3721,10 @@ private fun ProviderChoiceRow(
             }
             Spacer(Modifier.height(1.dp))
             Text(
-                provider.subtitle,
+                note ?: provider.subtitle,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                fontSize = 10.5.sp,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+                fontSize = 11.sp,
+                lineHeight = 15.sp,
             )
         }
         Spacer(Modifier.width(8.dp))
@@ -3894,7 +3760,6 @@ private fun ProviderCredentialsStep(
     onDiscover: suspend () -> ModelDiscoveryResult,
     onValidate: suspend (List<DiscoveredModel>) -> ConnectionValidation,
     onSave: () -> Unit,
-    onChangeAgent: () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
     var models by remember(baseUrl) { mutableStateOf(emptyList<DiscoveredModel>()) }
@@ -3925,7 +3790,6 @@ private fun ProviderCredentialsStep(
             hasStoredToken = hasStoredSecret,
             onToken = onApiKey,
             onSave = onSave,
-            onChangeAgent = onChangeAgent,
         )
         return
     }
@@ -4231,7 +4095,6 @@ private fun ClaudeSubscriptionCredentialsStep(
     hasStoredToken: Boolean,
     onToken: (String) -> Unit,
     onSave: () -> Unit,
-    onChangeAgent: () -> Unit,
 ) {
     var tokenVisible by rememberSaveable { mutableStateOf(false) }
     val hasToken = token.isNotBlank() || hasStoredToken

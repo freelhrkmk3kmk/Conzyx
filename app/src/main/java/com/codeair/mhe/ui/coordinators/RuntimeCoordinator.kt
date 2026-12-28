@@ -110,7 +110,8 @@ class RuntimeCoordinator(
             resumeRuntimeSetupService()
             return
         }
-        val isWarmBoot = preferences.runtimeSetupComplete && preferences.onboardingComplete
+        val onboardingComplete = preferences.reconcileOnboardingComplete()
+        val isWarmBoot = preferences.runtimeSetupComplete && onboardingComplete
         val installed = withContext(Dispatchers.IO) {
             // Upgrades from the old single-bundle layout keep every already-installed tool.
             installer.migrateLegacyToolMarkers()
@@ -135,7 +136,7 @@ class RuntimeCoordinator(
         when {
             !installed && setupSnapshot.status == RuntimeSetupStatus.ERROR -> onSetupSnapshot(setupSnapshot)
             !installed -> host.updateState { it.copy(startupStage = StartupStage.SETUP_REQUIRED, startupProgress = 0f, startupMissingChecks = missingChecks) }
-            !preferences.onboardingComplete -> {
+            !onboardingComplete -> {
                 preferences.runtimeSetupComplete = true
                 host.updateState { it.copy(startupStage = StartupStage.MODEL_SETUP, startupProgress = 1f) }
             }
@@ -238,7 +239,7 @@ class RuntimeCoordinator(
                 host.scope.launch {
                     val installedStacks = withContext(Dispatchers.IO) { installer.installedStacks() }
                     host.updateState { it.copy(installedDevStacks = installedStacks) }
-                    if (preferences.onboardingComplete) {
+                    if (preferences.reconcileOnboardingComplete()) {
                         initializeRuntime()
                     } else {
                         host.updateState {
@@ -582,7 +583,6 @@ class RuntimeCoordinator(
             return
         }
         preferences.saveProvider(saved, host.state().agentKind)
-        preferences.onboardingComplete = true
         host.updateState { it.copy(onboardingComplete = true, provider = saved, startupStage = StartupStage.READY) }
         // A stale vault read after a successful save must not crash setup.
         runCatching { refreshActiveApiKey(profile.kind) }
@@ -625,6 +625,11 @@ class RuntimeCoordinator(
                 startupErrorIsOffline = false,
             )
         }
+    }
+
+    fun backToProviderSetup() {
+        selectAgent(com.codeair.mhe.model.AgentKind.CUSTOM)
+        host.updateState { it.copy(startupStage = StartupStage.MODEL_SETUP, startupError = null) }
     }
 
     fun updateProvider(profile: ProviderProfile, secret: String) = finishOnboarding(profile, secret)
