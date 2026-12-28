@@ -35,6 +35,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.BatterySaver
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.Mic
@@ -95,16 +96,13 @@ data class OnboardingTourSlide(
  * Product Onboarding: 3 slides.
  * Slide 1 (welcome) sells the outcome. Slide 2 (permissions) has REAL
  * per-permission Allow/Connect buttons. Slide 3 (setup complete) shows
- * the REAL GitHub and auto-checkpoint state.
+ * the REAL battery and auto-checkpoint state.
  */
 @Composable
 fun ProductOnboardingScreen(
     onComplete: () -> Unit,
     onTryNow: () -> Unit = onComplete,
     onSignIn: () -> Unit = {},
-    onConnectGitHub: () -> Unit = {},
-    githubConnected: Boolean = false,
-    githubLogin: String? = null,
     onCreateFirstProject: () -> Unit = onComplete,
 ) {
     val context = LocalContext.current
@@ -136,7 +134,7 @@ fun ProductOnboardingScreen(
                 "Preview real apps instantly in the built-in browser",
                 "Commit, push, and open pull requests from your phone",
             ),
-            badges = listOf("On-device", "Live preview", "GitHub ready"),
+            badges = listOf("On-device", "Live preview", "Battery ready"),
             quote = "Your pocket pair programmer, available 24/7.",
         ),
         OnboardingTourSlide(
@@ -236,14 +234,8 @@ fun ProductOnboardingScreen(
                                 notificationsLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
                             }
                         },
-                        githubConnected = githubConnected,
-                        githubLogin = githubLogin,
-                        onConnectGitHub = onConnectGitHub,
                     )
-                    2 -> SetupCompleteSlide(
-                        githubConnected = githubConnected,
-                        githubLogin = githubLogin,
-                    )
+                    2 -> SetupCompleteSlide()
                     else -> WelcomeSlide(slide = slides[0])
                 }
             }
@@ -368,9 +360,6 @@ private fun PermissionsSlide(
     notificationsGranted: Boolean,
     notificationsNeedRequest: Boolean,
     onAllowNotifications: () -> Unit,
-    githubConnected: Boolean,
-    githubLogin: String?,
-    onConnectGitHub: () -> Unit,
 ) {
     Column(
         modifier = Modifier
@@ -408,14 +397,23 @@ private fun PermissionsSlide(
             actionLabel = if (notificationsNeedRequest) "Allow" else "Allowed",
             onAction = onAllowNotifications,
         )
+        val context = LocalContext.current
+        val batteryUnrestricted = remember {
+            context.getSystemService(android.os.PowerManager::class.java)
+                .isIgnoringBatteryOptimizations(context.packageName)
+        }
         OnboardingPermissionRow(
-            icon = Icons.Default.Code,
-            title = "GitHub",
-            subtitle = "Connect to import repos and run workflows",
-            granted = githubConnected,
-            grantedLabel = githubLogin?.let { "Connected · @$it" } ?: "Connected",
-            actionLabel = "Connect",
-            onAction = onConnectGitHub,
+            icon = Icons.Default.BatterySaver,
+            title = "Battery",
+            subtitle = "Set app battery usage to Unrestricted",
+            granted = batteryUnrestricted,
+            grantedLabel = "Unrestricted",
+            actionLabel = "Open",
+            onAction = {
+                context.startActivity(
+                    android.content.Intent(android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
+                )
+            },
         )
         Text(
             text = "Nothing is required to look around. Each feature asks again at the moment it needs access.",
@@ -475,10 +473,7 @@ private fun OnboardingPermissionRow(
 }
 
 @Composable
-private fun SetupCompleteSlide(
-    githubConnected: Boolean,
-    githubLogin: String?,
-) {
+private fun SetupCompleteSlide() {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -505,43 +500,6 @@ private fun SetupCompleteSlide(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
         )
-        // GitHub (14.12): the real connection state.
-        Surface(
-            shape = RoundedCornerShape(14.dp),
-            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Row(
-                Modifier.padding(14.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                Column(Modifier.weight(1f).padding(end = 8.dp)) {
-                    Text("GitHub", fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1)
-                    Text(
-                        if (githubConnected) "Connected" + (githubLogin?.let { " · @$it" } ?: "") else "Not connected",
-                        fontSize = 12.sp,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                    )
-                }
-                Surface(
-                    shape = RoundedCornerShape(10.dp),
-                    color = if (githubConnected) PocketGreen else MaterialTheme.colorScheme.surfaceVariant,
-                ) {
-                    Text(
-                        if (githubConnected) "Live" else "Off",
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = if (githubConnected) Color(0xFF061400) else MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
-                        maxLines = 1,
-                        softWrap = false,
-                    )
-                }
-            }
-        }
         // First checkpoint (14.13): auto-checkpoints are always on before
         // agent tasks, so "On" is the real state, not a setting.
         Surface(

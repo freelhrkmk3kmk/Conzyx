@@ -37,4 +37,20 @@ class OnboardingLogoTest {
         assertFalse(pocket.contains("Text(\"C\""))
         assertFalse(tour.contains("Text(\"C\""))
     }
+
+    @Test
+    fun `onboarding has battery and tools and no github connect`() {
+        val tour = source("app/src/main/java/com/codeair/mhe/ui/ProductOnboardingScreen.kt")
+        val pocket = source("app/src/main/java/com/codeair/mhe/ui/PocketDevApp.kt")
+        assertFalse(tour.contains("GitHub"))
+        assertTrue(tour.contains("Battery"))
+        assertTrue(tour.contains("Unrestricted"))
+        assertFalse(tour.contains("Skip for now"))
+        assertTrue(tour.contains("userScrollEnabled = false"))
+        // Tools step stays in setup, optional tools listed.
+        assertTrue(pocket.contains("Choose tools"))
+        assertTrue(pocket.contains("Optional tools start off"))
+        assertTrue(pocket.contains("Review setup"))
+        assertTrue(pocket.contains("Total download"))
+    }
 }

@@ -699,9 +699,6 @@ fun PocketDevApp(
             ProductOnboardingScreen(
                 onComplete = viewModel::finishAppTour,
                 onSignIn = { showAuthModal = true },
-                onConnectGitHub = viewModel::startGitHubLogin,
-                githubConnected = state.githubAuthStatus == GitHubAuthStatus.CONNECTED,
-                githubLogin = state.githubLogin,
                 onCreateFirstProject = {
                     viewModel.finishAppTour()
                     viewModel.createQuickProject()
