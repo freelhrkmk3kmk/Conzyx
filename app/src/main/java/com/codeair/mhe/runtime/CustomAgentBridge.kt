@@ -437,10 +437,11 @@ class CustomAgentBridge(
         projectSlug: String,
         chatId: String?,
     ): String {
-        eventBus.emit(RuntimeEvent.ToolStarted(sessionId, "bash", command.lineSequence().firstOrNull().orEmpty()))
+        eventBus.emit(RuntimeEvent.ToolStarted(sessionId, "bash", command))
         val output = runCatching {
             shellRunner?.invoke(command) ?: runGuestShell(command, sessionId, projectId, projectSlug, chatId)
         }.getOrElse { "Error: ${it.message.orEmpty().ifBlank { "command failed" }}" }
+        eventBus.emit(RuntimeEvent.ToolOutput(sessionId, "bash", command, output))
         eventBus.emit(RuntimeEvent.ToolCompleted(sessionId, "bash", output.lineSequence().firstOrNull().orEmpty()))
         return output
     }

@@ -6190,6 +6190,25 @@ private fun WorkspaceScreen(
 
     var selectedTab by rememberSaveable { mutableStateOf(WorkspaceTab.CHAT) }
     LaunchedEffect(selectedTab) { onSelectedTabChanged(selectedTab) }
+    // Agent terminal sync: bash in this project jumps to its terminal,
+    // completion returns focus to chat. Other projects only badge.
+    LaunchedEffect(state.terminalNavProjectId) {
+        if (state.terminalNavProjectId != null &&
+            state.terminalNavProjectId == state.activeProject?.id
+        ) {
+            selectedTab = WorkspaceTab.TERMINAL
+            viewModel?.consumeTerminalNav()
+        }
+    }
+    LaunchedEffect(state.chatReturnProjectId) {
+        if (state.chatReturnProjectId != null &&
+            state.chatReturnProjectId == state.activeProject?.id &&
+            selectedTab == WorkspaceTab.TERMINAL
+        ) {
+            selectedTab = WorkspaceTab.CHAT
+            viewModel?.consumeChatReturn()
+        }
+    }
     // Gap fix (drawer 2.10): land on the requested tab (GitHub Studio)
     // once, then clear the request so later opens land on Chat.
     LaunchedEffect(initialWorkspaceTab) {
@@ -6499,7 +6518,11 @@ private fun WorkspaceScreen(
                             HeaderMenuItem("Browser") { selectedTab = WorkspaceTab.PREVIEW },
                             HeaderMenuItem("Command") { selectedTab = WorkspaceTab.COMMAND },
                             HeaderMenuItem("Changes") { selectedTab = WorkspaceTab.CHANGES },
-                            HeaderMenuItem("Terminal") { selectedTab = WorkspaceTab.TERMINAL },
+                            HeaderMenuItem(
+                                if (state.agentTerminalRunningProjects.isNotEmpty() ||
+                                    state.agentTerminalDoneProjects.isNotEmpty()
+                                ) "Terminal ●" else "Terminal",
+                            ) { selectedTab = WorkspaceTab.TERMINAL },
                         )
                     } else {
                         null

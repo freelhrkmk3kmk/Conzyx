@@ -232,6 +232,86 @@ class TerminalCoordinator(
         host.updateState { it.copy(projectTerminalDraft = null) }
     }
 
+    /**
+     * Records one agent bash command in its own project's terminal.
+     * Active project: the visible terminal lines update live. Another
+     * project: its persisted terminal history gets the line, so opening
+     * that project later shows exactly its own commands and output.
+     * Manual typing uses the same lines list and never touches the
+     * agent capture, which arrives as a finished command plus output.
+     */
+    fun recordAgentTerminalLine(project: Project, command: String, output: String) {
+        val line = TerminalOutputLine(
+            command = command,
+            output = output.takeLast(MAX_PROJECT_TERMINAL_OUTPUT),
+            exitCode = if (output.startsWith("exit=0")) 0 else 1,
+            startedAtMillis = System.currentTimeMillis(),
+        )
+        if (host.state().activeProject?.id == project.id) {
+            host.updateState { current ->
+                val lines = (current.projectTerminalLines + line).takeLast(MAX_PROJECT_TERMINAL_HISTORY)
+                current.copy(
+                    projectTerminalLines = lines,
+                    projectTerminalLiveOutput = "",
+                    projectTerminalRunning = false,
+                    projectTerminalCommand = null,
+                    terminalSessions = current.terminalSessions.map { s ->
+                        if (s.id == current.activeTerminalSessionId) {
+                            s.copy(lines = lines, isRunning = false)
+                        } else s
+                    },
+                )
+            }
+            persistTerminalState(project.id)
+        } else {
+            val snapshot = loadProjectTerminal(project)
+            val lines = (snapshot.lines + line).takeLast(MAX_PROJECT_TERMINAL_HISTORY)
+            val sessions = snapshot.sessions.map { s ->
+                if (s.id == snapshot.activeSessionId) s.copy(lines = lines, isRunning = false) else s
+            }
+            persistSnapshot(project.id, snapshot.copy(lines = lines, sessions = sessions))
+        }
+    }
+
+    private fun persistSnapshot(projectId: String, snapshot: ProjectTerminalSnapshot) {
+        runCatching {
+            val file = terminalHistoryFile(projectId)
+            file.parentFile?.mkdirs()
+            fun linesJson(lines: List<TerminalOutputLine>) = JSONArray().apply {
+                lines.forEach { line ->
+                    put(
+                        JSONObject()
+                            .put("id", line.id)
+                            .put("command", line.command)
+                            .put("output", line.output.takeLast(MAX_PROJECT_TERMINAL_OUTPUT))
+                            .put("exitCode", line.exitCode)
+                            .put("startedAtMillis", line.startedAtMillis ?: JSONObject.NULL),
+                    )
+                }
+            }
+            val root = JSONObject()
+                .put("cwd", snapshot.cwd)
+                .put("activeSessionId", snapshot.activeSessionId)
+                .put(
+                    "sessions",
+                    JSONArray().apply {
+                        snapshot.sessions.forEach { session ->
+                            put(
+                                JSONObject()
+                                    .put("id", session.id)
+                                    .put("title", session.title)
+                                    .put("isRunning", false)
+                                    .put("cwd", session.cwd)
+                                    .put("lines", linesJson(session.lines)),
+                            )
+                        }
+                    },
+                )
+                .put("lines", linesJson(snapshot.lines))
+            file.writeText(root.toString())
+        }
+    }
+
     fun openProjectTerminal() {
         val project = host.state().activeProject ?: return
         if (host.state().projectTerminalRunning) return

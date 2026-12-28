@@ -384,6 +384,14 @@ data class AppUiState(
     val pendingTerminalCommand: String? = null,
     val activeTerminalSessionId: String = "term-1",
     val terminalSessions: List<TerminalSessionTab> = listOf(TerminalSessionTab(id = "term-1", title = "Terminal 1")),
+    /** Projects whose agent terminal is running right now, by project id. */
+    val agentTerminalRunningProjects: Set<String> = emptySet(),
+    /** Projects whose agent terminal finished while not on screen. */
+    val agentTerminalDoneProjects: Set<String> = emptySet(),
+    /** One shot: jump to this project's terminal. Consumed by the UI. */
+    val terminalNavProjectId: String? = null,
+    /** One shot: terminal work done, return focus to this project's chat. */
+    val chatReturnProjectId: String? = null,
     val suggestedProjectRoot: String? = null,
     val selectedDevStacks: Set<DevStack> = emptySet(),
     val installedDevStacks: Set<DevStack> = emptySet(),
@@ -1189,6 +1197,80 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun consumeProjectTerminalDraft() =
         terminalCoordinator.consumeProjectTerminalDraft()
+
+    /** One agent terminal per project, keyed by project id. */
+    private val agentTerminalSync = com.codeair.mhe.terminal.AgentTerminalSync()
+
+    fun consumeTerminalNav() {
+        _state.update { it.copy(terminalNavProjectId = null) }
+    }
+
+    fun consumeChatReturn() {
+        _state.update { it.copy(chatReturnProjectId = null) }
+    }
+
+    private fun isShellTool(toolName: String): Boolean =
+        toolName.equals("bash", true) || toolName.equals("run_shell", true) ||
+            toolName.equals("shell", true)
+
+    /**
+     * Chat to terminal sync for one agent bash call. Same project on
+     * screen: jump to its terminal and show the live command. Another
+     * project: badge only, screen never yanked. Completion records the
+     * line in that project's own terminal and returns focus to chat
+     * when the user is viewing that terminal.
+     */
+    private fun onAgentTerminalEvent(projectId: String, event: RuntimeEvent) {
+        val activeProjectId = _state.value.activeProject?.id
+        when (event) {
+            is RuntimeEvent.ToolStarted -> if (isShellTool(event.toolName)) {
+                val nav = agentTerminalSync.onCommandStarted(projectId, event.detail, activeProjectId)
+                _state.update { current ->
+                    current.copy(
+                        agentTerminalRunningProjects = agentTerminalSync.runningProjects(),
+                        agentTerminalDoneProjects = agentTerminalSync.doneProjects(),
+                        terminalNavProjectId = if (
+                            nav == com.codeair.mhe.terminal.AgentTerminalNav.SHOW_TERMINAL
+                        ) projectId else current.terminalNavProjectId,
+                        projectTerminalRunning = if (projectId == activeProjectId) {
+                            true
+                        } else current.projectTerminalRunning,
+                        projectTerminalCommand = if (projectId == activeProjectId) {
+                            event.detail
+                        } else current.projectTerminalCommand,
+                        projectTerminalStartedAtMillis = if (projectId == activeProjectId) {
+                            System.currentTimeMillis()
+                        } else current.projectTerminalStartedAtMillis,
+                        toastMessage = if (nav == com.codeair.mhe.terminal.AgentTerminalNav.BADGE_ONLY) {
+                            "Terminal running in another project"
+                        } else current.toastMessage,
+                    )
+                }
+            }
+            is RuntimeEvent.ToolOutput -> if (isShellTool(event.toolName)) {
+                agentTerminalSync.onOutput(projectId, event.output)
+                _state.value.projects.firstOrNull { it.id == projectId }?.let { project ->
+                    terminalCoordinator.recordAgentTerminalLine(project, event.command, event.output)
+                }
+                val nav = agentTerminalSync.onCompleted(
+                    projectId,
+                    activeProjectId,
+                    viewingTerminal = _state.value.terminalNavProjectId == projectId ||
+                        (projectId == activeProjectId && _state.value.projectTerminalRunning),
+                )
+                _state.update { current ->
+                    current.copy(
+                        agentTerminalRunningProjects = agentTerminalSync.runningProjects(),
+                        agentTerminalDoneProjects = agentTerminalSync.doneProjects(),
+                        chatReturnProjectId = if (
+                            nav == com.codeair.mhe.terminal.AgentTerminalNav.RETURN_CHAT
+                        ) projectId else current.chatReturnProjectId,
+                    )
+                }
+            }
+            else -> Unit
+        }
+    }
 
     fun openProjectTerminal() =
         terminalCoordinator.openProjectTerminal()
@@ -5076,6 +5158,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     private fun processRuntimeEvent(projectId: String, event: RuntimeEvent) {
+        onAgentTerminalEvent(projectId, event)
         val eventChatId = sessionChatIdFor(event.sessionId)
         val scoped = sessionScopeFor(projectId, eventChatId)
         val isActiveProject = projectId == _state.value.activeProject?.id
@@ -5207,6 +5290,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 is RuntimeEvent.ToolRejected -> appendWorkItem(current.copy(
                     pendingApproval = null,
                 ), ActivityItem("Action rejected", "${current.agentKind.title} will continue without this action"))
+                is RuntimeEvent.ToolOutput -> current
                 is RuntimeEvent.ToolCompleted -> {
                     val runningIndex = current.liveProcess.indexOfLast {
                         !it.isComplete && it.title == "Running ${event.toolName}"

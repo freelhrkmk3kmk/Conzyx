@@ -352,6 +352,13 @@ sealed interface RuntimeEvent {
     data class ToolApproved(override val sessionId: String, val approvalId: String) : RuntimeEvent
     data class ToolRejected(override val sessionId: String, val approvalId: String) : RuntimeEvent
     data class ToolCompleted(override val sessionId: String, val toolName: String, val summary: String) : RuntimeEvent
+    /** Full terminal output of one agent bash command, for the project terminal view. */
+    data class ToolOutput(
+        override val sessionId: String,
+        val toolName: String,
+        val command: String,
+        val output: String,
+    ) : RuntimeEvent
     data class FilesChanged(override val sessionId: String, val changes: List<ChangeItem>) : RuntimeEvent {
         val paths: List<String> get() = changes.map { it.path }
     }
