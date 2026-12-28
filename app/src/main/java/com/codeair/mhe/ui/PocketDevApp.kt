@@ -2169,14 +2169,18 @@ private fun RuntimeInstallationScreen(
                         trackColor = MaterialTheme.colorScheme.surfaceVariant,
                     )
                     Spacer(Modifier.height(10.dp))
-                    Row(Modifier.fillMaxWidth().height(18.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Text(
                             "Estimated ${setupTimeEstimate(state.selectedDevStacks)}",
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             fontSize = 11.5.sp,
+                            modifier = Modifier.weight(1f),
                         )
-                        Spacer(Modifier.weight(1f))
-                        state.startupBytes?.let { (downloaded, total) ->
+                    }
+                    state.startupBytes?.let { (downloaded, total) ->
+                        Spacer(Modifier.height(3.dp))
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            Spacer(Modifier.weight(1f))
                             val filePercent = if (total > 0L) (downloaded * 100L / total).toInt() else 0
                             val speed = state.startupSpeedBytesPerSec
                             Text(
@@ -3556,12 +3560,6 @@ private fun ProviderSetupScreen(
                     onChangeAgent = { showAgentPicker = true },
                 )
             }
-            if (onboarding) {
-                Spacer(Modifier.height(12.dp))
-                TextButton(onClick = onSkip, modifier = Modifier.fillMaxWidth()) {
-                    Text("I will do it later", fontSize = 13.sp)
-                }
-            }
         }
     }
 }
@@ -4148,77 +4146,10 @@ private fun ProviderCredentialsStep(
                         model,
                         { onModel(it); status = null; statusDetails = null },
                         label = { Text("Model name") },
-                        supportingText = { Text("Select an available model or enter an exact model ID.") },
+                        supportingText = { Text("Exact model ID") },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
                     )
-                }
-            }
-            // v3.5.11: Verify comes first for Custom API. It checks the
-            // base URL and the selected gateway protocol against the
-            // provider's models endpoint before any model step.
-            if (provider == ProviderKind.CUSTOM) {
-                Button(
-                    onClick = { verifyCustom() },
-                    enabled = baseUrl.isNotBlank() && hasKey && !isDiscovering && !isValidating,
-                    modifier = Modifier.fillMaxWidth().height(52.dp),
-                ) {
-                    if (isDiscovering) {
-                        CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
-                        Spacer(Modifier.width(8.dp))
-                    }
-                    Text(if (isDiscovering) "Verifying" else "Verify")
-                }
-            }
-            OutlinedButton(
-                onClick = {
-                    if (models.isEmpty()) discoverModels() else showModels = true
-                },
-                enabled = baseUrl.isNotBlank() && hasKey && !isDiscovering && !isValidating,
-                modifier = Modifier.fillMaxWidth().height(52.dp),
-            ) {
-                if (isDiscovering) {
-                    CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
-                    Spacer(Modifier.width(8.dp))
-                }
-                Icon(if (models.isEmpty()) Icons.Default.Search else Icons.Default.KeyboardArrowDown, null, Modifier.size(19.dp))
-                Spacer(Modifier.width(8.dp))
-                Text(if (models.isEmpty()) "Find available models" else "Available models (${models.size})")
-            }
-            // v3.5.11: after a successful Verify, the Custom API models
-            // appear as a dropdown on this screen. The selected model is
-            // the one the Continue button validates and saves.
-            if (provider == ProviderKind.CUSTOM && customVerified && models.isNotEmpty()) {
-                Box(Modifier.fillMaxWidth()) {
-                    OutlinedTextField(
-                        value = model,
-                        onValueChange = {},
-                        readOnly = true,
-                        label = { Text("Select model") },
-                        supportingText = { Text("Verified models for this custom API. Pick one from the list.") },
-                        trailingIcon = { Icon(Icons.Default.KeyboardArrowDown, null) },
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                    Box(
-                        Modifier.matchParentSize().clickable { customDropdownExpanded = true },
-                    )
-                    AnimatedDropdownMenu(
-                        expanded = customDropdownExpanded,
-                        onDismissRequest = { customDropdownExpanded = false },
-                    ) {
-                        models.forEach { option ->
-                            DropdownMenuItem(
-                                text = { Text(option.displayName) },
-                                onClick = {
-                                    onModel(option.id)
-                                    customDropdownExpanded = false
-                                    status = null
-                                    statusDetails = null
-                                },
-                            )
-                        }
-                    }
                 }
             }
         if (status != null) {
@@ -4237,42 +4168,15 @@ private fun ProviderCredentialsStep(
                     )
                 }
             }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
             OutlinedButton(
-                    onClick = {
-                        scope.launch {
-                            isValidating = true
-                            status = "Testing connection…"
-                            statusDetails = null
-                            statusOk = true
-                            try {
-                                when (val result = onValidate(models)) {
-                                    is ConnectionValidation.Success -> {
-                                        status = result.message
-                                        statusOk = true
-                                    }
-                                    is ConnectionValidation.Failure -> {
-                                        status = result.message
-                                        statusDetails = result.providerMessage
-                                        statusOk = false
-                                    }
-                                }
-                            } catch (error: CancellationException) {
-                                throw error
-                            } catch (error: Exception) {
-                                status = "Connection test failed: ${error.message?.take(120) ?: "unknown error"}"
-                                statusOk = false
-                            } finally {
-                                isValidating = false
-                            }
-                        }
-                    },
-                    enabled = baseUrl.isNotBlank() && model.isNotBlank() && hasKey && !isDiscovering && !isValidating,
-                    modifier = Modifier.fillMaxWidth().height(48.dp),
-                ) {
-                    Text("Test connection")
-            }
+                onClick = { if (models.isEmpty()) discoverModels() else showModels = true },
+                enabled = baseUrl.isNotBlank() && hasKey && !isDiscovering && !isValidating,
+                modifier = Modifier.height(54.dp),
+            ) { Text("Models") }
             Button(
                     onClick = {
+                        if (model.isBlank()) { discoverModels(); return@Button }
                         scope.launch {
                             isValidating = true
                             status = "Checking API key, model, and Claude Code settings…"
@@ -4308,20 +4212,15 @@ private fun ProviderCredentialsStep(
                     // v3.5.11: Custom API continues only after a
                     // successful Verify in this session, so the model
                     // being validated is one picked from the verified list.
-                    enabled = baseUrl.isNotBlank() && model.isNotBlank() && hasKey && !isDiscovering && !isValidating && (provider != ProviderKind.CUSTOM || customVerified),
-                    modifier = Modifier.fillMaxWidth().height(54.dp),
+                    enabled = baseUrl.isNotBlank() && hasKey && !isDiscovering && !isValidating,
+                    modifier = Modifier.weight(1f).height(54.dp),
                 ) {
                     if (isValidating) {
                         CircularProgressIndicator(Modifier.size(17.dp), strokeWidth = 2.dp)
                         Spacer(Modifier.width(7.dp))
                     }
-                    Text(if (isValidating) "Checking" else "Continue")
+                    Text(if (isValidating || isDiscovering) "Checking" else "Continue")
             }
-            TextButton(
-                onClick = onChangeAgent,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Text("Use another coding agent", fontSize = 12.sp)
             }
     }
 }
@@ -4400,10 +4299,7 @@ private fun ClaudeSubscriptionCredentialsStep(
                 enabled = hasToken,
                 modifier = Modifier.fillMaxWidth().height(54.dp),
             ) {
-                Text("Save and continue")
-            }
-            TextButton(onClick = onChangeAgent, modifier = Modifier.fillMaxWidth()) {
-                Text("Use another coding agent", fontSize = 12.sp)
+                Text("Continue")
             }
     }
 }

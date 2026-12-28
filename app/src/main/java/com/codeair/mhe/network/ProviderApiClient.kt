@@ -60,7 +60,7 @@ class ProviderApiClient {
                     lastMessage = friendlyHttpError(response.code)
                     lastProviderMessage = providerErrorMessage(response.body)
                 }
-                response.error != null -> lastMessage = response.error
+                response.error != null -> lastMessage = friendlyNetworkError(response.error)
             }
         }
         ModelDiscoveryResult.Failure(
@@ -125,10 +125,10 @@ class ProviderApiClient {
             )
             response.error?.contains("timeout", ignoreCase = true) == true ||
                 response.error?.contains("timed out", ignoreCase = true) == true ->
-                ConnectionValidation.Failure("Check your connection and try again.", response.error, "Timed out")
+                ConnectionValidation.Failure("Check your connection and try again.", null, "Timed out")
             else -> ConnectionValidation.Failure(
-                "Check your internet connection and provider settings.",
-                response.error,
+                friendlyNetworkError(response.error),
+                null,
                 "Network error",
             )
         }
@@ -172,7 +172,7 @@ class ProviderApiClient {
                     (providerErrorMessage(response.body)?.let { " $it" } ?: "")
             )
             else -> throw IllegalStateException(
-                "Could not reach the provider. ${response.error ?: "Check your internet connection."}"
+                friendlyNetworkError(response.error)
             )
         }
     }
@@ -435,6 +435,17 @@ class ProviderApiClient {
                 }
             }
             .toString()
+    }
+
+    internal fun friendlyNetworkError(raw: String?): String {
+        val value = raw.orEmpty().lowercase()
+        return when {
+            "unable to resolve host" in value || "no address associated" in value || "unknownhost" in value ->
+                "Server not found. Check the Base URL."
+            "timeout" in value || "timed out" in value -> "Server took too long. Try again."
+            "connection refused" in value -> "Server refused the connection. Check the Base URL."
+            else -> "Could not reach the server. Check internet and Base URL."
+        }
     }
 
     private fun friendlyHttpError(code: Int): String = when (code) {

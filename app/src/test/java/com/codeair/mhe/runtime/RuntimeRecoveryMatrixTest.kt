@@ -423,6 +423,14 @@ class RuntimeRecoveryMatrixTest {
     }
 
     @Test
+    fun `python verify uses one process for python and pip`() {
+        assertTrue(PYTHON_VERIFY_COMMAND.startsWith("python3 -c"))
+        assertTrue(PYTHON_VERIFY_COMMAND.contains("import pip, sys"))
+        assertTrue(!PYTHON_VERIFY_COMMAND.contains("pip3"))
+        assertTrue(!PYTHON_VERIFY_COMMAND.contains("&&"))
+    }
+
+    @Test
     fun `stack verify failure with binaries present keeps the install unverified`() {
         assertEquals(
             StackVerifyFailureOutcome.KEEP_UNVERIFIED,

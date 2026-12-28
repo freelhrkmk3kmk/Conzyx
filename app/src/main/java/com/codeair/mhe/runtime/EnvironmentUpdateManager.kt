@@ -187,7 +187,7 @@ class EnvironmentUpdateManager(
             status = "stable",
             minRuntimeGeneration = 1,
             activeLink = "",
-            healthCommand = "python3 --version && pip3 --version",
+            healthCommand = PYTHON_VERIFY_COMMAND,
             notes = "Python 3.8, pip, and venv runtime bundle.",
         ),
         EnvironmentManifestComponent(

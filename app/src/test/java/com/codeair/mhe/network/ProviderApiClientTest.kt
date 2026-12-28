@@ -86,4 +86,12 @@ class ProviderApiClientTest {
         })
         assertFalse(routing.getBoolean("allow_fallbacks"))
     }
+
+    @Test
+    fun `dns failure is short and clean`() {
+        val message = ProviderApiClient().friendlyNetworkError(
+            "Unable to resolve host \"llm.example\": No address associated with hostname",
+        )
+        org.junit.Assert.assertEquals("Server not found. Check the Base URL.", message)
+    }
 }

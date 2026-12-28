@@ -109,6 +109,13 @@ internal enum class StackVerifyFailureOutcome { FAIL_INSTALL, KEEP_UNVERIFIED }
 internal fun resolveStackVerifyFailure(binariesPresent: Boolean): StackVerifyFailureOutcome =
     if (binariesPresent) StackVerifyFailureOutcome.KEEP_UNVERIFIED else StackVerifyFailureOutcome.FAIL_INSTALL
 
+// One Python process proves both Python and pip. The old shell command
+// started bash, python3, then the pip3 script as separate guest processes;
+// under setup load that chain hit the 60 second verify timeout on device
+// even though the installed Python was working.
+internal const val PYTHON_VERIFY_COMMAND =
+    "python3 -c \"import pip, sys; print(sys.version.split()[0]); print(pip.__version__)\""
+
 internal class RuntimeExtractionBudget {
     var entries = 0
         private set
@@ -723,7 +730,7 @@ class RuntimeInstaller(private val context: Context) {
         val pipExit = runCatching {
             runGuestExitCode(proot, "python3 -m pip install --upgrade --no-warn-script-location pip setuptools wheel", 120_000L)
         }.getOrNull()
-        verifyGuest(proot, "python3 --version && pip3 --version", "Python tools could not be verified")
+        verifyPython(proot)
         val pipVer = runCatching {
             runGuest(proot, "pip3 --version").split(" ").getOrNull(1)
         }.getOrNull()?.takeIf { it.isNotBlank() }
@@ -1770,7 +1777,7 @@ class RuntimeInstaller(private val context: Context) {
             DevStack.PYTHON -> {
                 installRuntimeOverlay(PYTHON_BUNDLE, "Installing Python, pip, and venv", from, to, onProgress)
                 runCatching {
-                    verifyGuest(proot, "python3 --version && pip3 --version", "Python tools could not be verified")
+                    verifyPython(proot)
                 }.onFailure { error ->
                     when (resolveStackVerifyFailure(hasStackBinaries(DevStack.PYTHON))) {
                         StackVerifyFailureOutcome.FAIL_INSTALL -> throw IllegalStateException(
@@ -2781,7 +2788,27 @@ class RuntimeInstaller(private val context: Context) {
         }
     }.getOrNull()
 
-    private suspend fun verifyGuest(proot: File, command: String, failureMessage: String) {
+    private suspend fun verifyPython(proot: File) {
+        var lastError: Exception? = null
+        repeat(2) { attempt ->
+            try {
+                verifyGuest(proot, PYTHON_VERIFY_COMMAND, "Python tools could not be verified", timeoutMs = 120_000L)
+                return
+            } catch (error: Exception) {
+                if (error is kotlinx.coroutines.CancellationException) throw error
+                lastError = error
+                if (attempt == 0) delay(1_000L)
+            }
+        }
+        throw lastError ?: IllegalStateException("Python tools could not be verified")
+    }
+
+    private suspend fun verifyGuest(
+        proot: File,
+        command: String,
+        failureMessage: String,
+        timeoutMs: Long = 60_000L,
+    ) {
         val verify = process(
             proot = proot,
             rootfs = rootfs,
@@ -2789,8 +2816,12 @@ class RuntimeInstaller(private val context: Context) {
             environment = emptyMap(),
             guestCommand = listOf("/usr/bin/env", "bash", "-lc", command),
         )
-        withTimeout(60_000L) {
-            while (verify.isAlive) delay(50)
+        try {
+            withTimeout(timeoutMs) {
+                while (verify.isAlive) delay(50)
+            }
+        } finally {
+            if (verify.isAlive) verify.destroy()
         }
         val exit = verify.waitFor()
         val output = (verify as? NativeSpawnProcess)?.outputFile
