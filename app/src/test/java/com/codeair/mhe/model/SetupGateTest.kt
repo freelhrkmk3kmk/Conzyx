@@ -74,9 +74,9 @@ class SetupFlowTest {
         org.junit.Assert.assertTrue(defaultOptionalTools().isEmpty())
     }
     @org.junit.Test fun downloadTotalIsExact() {
-        org.junit.Assert.assertEquals(141, setupDownloadMb(AgentKind.CLAUDE_CODE, emptySet()))
-        org.junit.Assert.assertEquals(69, setupDownloadMb(AgentKind.CUSTOM, emptySet()))
-        org.junit.Assert.assertEquals(833, setupDownloadMb(AgentKind.DEEPSEEK_HARNESS, setOf(DevStack.ANDROID, DevStack.PYTHON, DevStack.PHP, DevStack.CPP)))
+        org.junit.Assert.assertEquals(154, setupDownloadMb(AgentKind.CLAUDE_CODE, emptySet()))
+        org.junit.Assert.assertEquals(82, setupDownloadMb(AgentKind.CUSTOM, emptySet()))
+        org.junit.Assert.assertEquals(846, setupDownloadMb(AgentKind.DEEPSEEK_HARNESS, setOf(DevStack.ANDROID, DevStack.PYTHON, DevStack.PHP, DevStack.CPP)))
     }
     @org.junit.Test fun setupButtonsAreShort() {
         org.junit.Assert.assertTrue(SETUP_BUTTON_LABELS.all { it.split(" ").size <= 2 })

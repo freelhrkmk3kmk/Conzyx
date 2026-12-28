@@ -1494,7 +1494,7 @@ fun SettingsScreen(
                                     ) {
                                         Column(Modifier.weight(1f)) {
                                             Text("Let agents drive the browser tab", fontWeight = FontWeight.Medium, fontSize = 13.sp)
-                                            Text("Agents can control the visible browser tab with pocket-browser attach. You watch live and can take over anytime.", fontSize = 11.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                            Text("Smart browser: Blood reads public pages, Chromix handles login and live tab. You watch live and can take over anytime.", fontSize = 11.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                         }
                                         Switch(
                                             checked = agentBrowserDriveEnabled,

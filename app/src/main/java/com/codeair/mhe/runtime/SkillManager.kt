@@ -919,9 +919,9 @@ class SkillManager(
     private fun defaultSkillSpecs(): List<DefaultSkillSpec> = listOf(
             DefaultSkillSpec(
                 name = "browser-automation",
-                description = "Drive the user's visible in-app browser tab live, so every navigate, click, and keystroke appears on their screen in real time. Browse websites, fill forms, click buttons, take screenshots, inspect elements, and automate web tasks.",
+                description = "Smart browser: Blood Browser reads public pages fast, Chromix visible tab handles login and live work. Browse websites, fill forms, click buttons, take screenshots, inspect elements, and automate web tasks.",
                 source = "built-in",
-                version = 5,
+                version = 6,
                 content = """---
 name: browser-automation
 description: Drive the user's visible in-app browser tab live, so every navigate, click, and keystroke appears on their screen in real time. Browse websites, fill forms, click buttons, take screenshots, inspect elements, and automate web tasks.
@@ -929,9 +929,16 @@ description: Drive the user's visible in-app browser tab live, so every navigate
 
 # Browser Automation Skill
 
-One mode only: the visible browser tab. Every browser action you take
-must show live on the user's screen. There is no hidden browser: never
-start a headless browser, never work in a tab the user cannot see.
+Smart router, you never choose the browser yourself:
+- Public page reading (text, Markdown, links, tables, screenshot):
+  run `pocket-browser read <url>` or
+  `pocket-browser read <url> --format links|tables|json|screenshot`.
+  Blood Browser tries first, Chromix fallback is automatic.
+- Login, payment, video, heavy web app, clicking, typing, forms:
+  use the visible tab with `pocket-browser attach`. Never put
+  passwords, cookies or secrets into a public read.
+- If read returns attach_required, attach and open the URL in the
+  visible tab. Do not retry Blood for that site.
 
 ## Drive the visible browser tab
 

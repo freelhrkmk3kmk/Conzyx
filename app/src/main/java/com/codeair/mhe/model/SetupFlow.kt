@@ -35,7 +35,8 @@ fun toolDownloadMb(tool: DevStack): Int = when (tool) {
 }
 
 fun setupDownloadMb(agent: AgentKind, tools: Set<DevStack>): Int =
-    69 + agentDownloadMb(agent) + tools.sumOf(::toolDownloadMb)
+    // 69 MB core plus 13 MB Blood Browser download for public page reading.
+    82 + agentDownloadMb(agent) + tools.sumOf(::toolDownloadMb)
 
 /** Every button label used in setup. Audit test keeps each at 1 or 2 words. */
 val SETUP_BUTTON_LABELS = listOf(

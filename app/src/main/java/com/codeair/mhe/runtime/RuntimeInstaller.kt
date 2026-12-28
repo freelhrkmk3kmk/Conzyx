@@ -420,6 +420,10 @@ class RuntimeInstaller(private val context: Context) {
         // and PHP install from their bundled overlays when one resolves
         // (embedded in the offline build, downloaded in the online build)
         // and fall back to apt only when no bundle is available.
+        // Smart browser: small Blood Browser first for public page reading.
+        // Chromix visible tab needs no download and stays the login path.
+        runCatching { ensureBloodBrowserInstalled(onProgress) }
+            .onFailure { onProgress(RuntimeInstallProgress("Blood Browser will retry later, Chromix still works", 0.715f)) }
         val eligibleStacks = installerStacks
         val missingStacks = eligibleStacks.filterNot(::isStackInstalled)
         missingStacks.forEachIndexed { index, stack ->
@@ -527,6 +531,44 @@ class RuntimeInstaller(private val context: Context) {
     val agyVersion: String get() = agyMarker.readTextOrNull().orEmpty()
 
     val githubCliVersion: String get() = githubCliMarker.readTextOrNull().orEmpty()
+
+
+    fun isBloodBrowserInstalled(): Boolean =
+        File(rootfs, BLOOD_BROWSER_GUEST_PATH.removePrefix("/")).canExecute() &&
+            File(rootfs, ".pocket-blood-browser-version").readTextOrNull()?.trim() == BLOOD_BROWSER_VERSION
+
+    /** Downloads the pinned official Blood Browser ARM64 binary, checksum verified. */
+    suspend fun ensureBloodBrowserInstalled(onProgress: suspend (RuntimeInstallProgress) -> Unit) {
+        if (isBloodBrowserInstalled()) return
+        if (BuildConfig.OFFLINE_RUNTIME_BUNDLES) return
+        downloads.mkdirs()
+        val downloaded = File(downloads, "blood-browser-$BLOOD_BROWSER_VERSION-linux-arm64.gz")
+        onProgress(RuntimeInstallProgress("Downloading Blood Browser", 0.71f))
+        downloadVerified(BLOOD_BROWSER_URL, downloaded, BLOOD_BROWSER_SHA256) { bytes, total ->
+            val ratio = if (total > 0L) bytes.toFloat() / total else 0f
+            onProgress(
+                RuntimeInstallProgress(
+                    message = "Downloading Blood Browser $BLOOD_BROWSER_VERSION",
+                    fraction = 0.71f + ratio * 0.01f,
+                    downloadedBytes = bytes,
+                    totalBytes = total.takeIf { it > 0L },
+                    event = RuntimeInstallEvent.DOWNLOAD,
+                ),
+            )
+        }
+        val destination = File(rootfs, BLOOD_BROWSER_GUEST_PATH.removePrefix("/"))
+        destination.parentFile?.mkdirs()
+        val staged = File(destination.parentFile, ".blood-browser.installing")
+        GzipCompressorInputStream(BufferedInputStream(downloaded.inputStream())).use { input ->
+            FileOutputStream(staged).use { output -> input.copyTo(output) }
+        }
+        check(staged.length() > 1_000_000L) { "Blood Browser download is incomplete" }
+        Os.chmod(staged.absolutePath, 0b111101101)
+        Os.rename(staged.absolutePath, destination.absolutePath)
+        File(rootfs, ".pocket-blood-browser-version").writeText(BLOOD_BROWSER_VERSION)
+        installPocketBrowserScript()
+        onProgress(RuntimeInstallProgress("Blood Browser ready", 0.72f))
+    }
 
     fun isGitHubCliInstalled(): Boolean = isInstalled() &&
         File(rootfs, GITHUB_CLI_GUEST_PATH.removePrefix("/")).canExecute() &&
@@ -3584,7 +3626,7 @@ printf '%s\n' "{\"hookSpecificOutput\":{\"hookEventName\":\"PermissionRequest\",
     private fun pocketBrowserScriptContent(): String = """#!/usr/bin/env node
 const http = require('http');
 const net = require('net');
-const { spawn, execSync } = require('child_process');
+const { spawn, spawnSync, execSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 
@@ -3766,6 +3808,71 @@ function updateAttachTab(url, title) {
   st.tabUrl = url;
   if (title) st.tabTitle = title;
   try { fs.writeFileSync(ATTACH_FILE, JSON.stringify(st, null, 2)); } catch (e) {}
+}
+
+
+// Smart browser router: Blood Browser reads public pages fast.
+// Login, live tab, payment, video and heavy apps stay on Chromix
+// (the visible tab). Blood never gets cookies, headers or secrets.
+const BLOOD_BIN = '/opt/blood-browser/blood-browser';
+const SITE_MEMORY_FILE = '/root/.pocket-browser-sites.json';
+const SITE_MEMORY_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+function siteMemory() { return readJsonFile(SITE_MEMORY_FILE) || {}; }
+function recordSite(url, bloodOk) {
+  try {
+    const host = new URL(url).hostname.toLowerCase();
+    const mem = siteMemory();
+    const now = Date.now();
+    for (const k of Object.keys(mem)) if (now - mem[k].at > SITE_MEMORY_TTL_MS) delete mem[k];
+    mem[host] = { ok: bloodOk, at: now };
+    fs.writeFileSync(SITE_MEMORY_FILE, JSON.stringify(mem));
+  } catch (e) {}
+}
+function needsChromix(url, args) {
+  if (args.some(a => ['--login','--live','--payment','--video','--heavy'].includes(a))) return true;
+  let u;
+  try { u = new URL(url); } catch (e) { return true; }
+  if (u.protocol !== 'http:' && u.protocol !== 'https:') return true;
+  if (u.username || u.password) return true;
+  return /(^|\/)(login|signin|sign-in|signup|sign-up|checkout|payment|pay|billing|account|auth|oauth|password|reset-password)(\/|$)/i.test(u.pathname);
+}
+function bloodRead(url, format, outPath) {
+  if (!fs.existsSync(BLOOD_BIN)) return null;
+  const cmd = format === 'json' ? 'render' : format;
+  const argv = [cmd, '--timeout-ms', '20000', '--settle-ms', '1500'];
+  if (format === 'screenshot') argv.push('-o', outPath);
+  if (format === 'json') argv.push('--outputs', 'markdown,links,metadata');
+  argv.push(url);
+  const cleanEnv = { PATH: process.env.PATH || '/usr/local/bin:/usr/bin:/bin', HOME: '/root', LANG: 'C.UTF-8' };
+  const r = spawnSync(BLOOD_BIN, argv, { encoding: 'utf8', timeout: 25000, maxBuffer: 16 * 1024 * 1024, env: cleanEnv });
+  if (r.error || r.status !== 0) return null;
+  if (format === 'screenshot') {
+    return fs.existsSync(outPath) && fs.statSync(outPath).size > 1000 ? outPath : null;
+  }
+  const out = (r.stdout || '').trim();
+  if (out.length < 200) return null;
+  if (/captcha|access denied|are you a robot|verify you are human|cloudflare.*checking/i.test(out.slice(0, 2000))) return null;
+  return out;
+}
+async function chromixRead(url, format, outPath) {
+  if (!getAttachState()) {
+    console.log(JSON.stringify({ engine: 'chromix', action: 'attach_required', url }));
+    console.log('Run pocket-browser attach, then pocket-browser open "' + url + '" and pocket-browser get-text.');
+    return;
+  }
+  const { browser, page } = await getBrowserAndPage();
+  await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 30000 });
+  if (format === 'screenshot') {
+    await page.screenshot({ path: outPath, fullPage: false });
+    console.log('Screenshot saved to: ' + outPath);
+  } else if (format === 'links') {
+    const links = await page.${'$'}${'$'}eval('a[href]', els => els.map(a => ({ text: (a.innerText || '').trim(), href: a.href })));
+    console.log(JSON.stringify(links, null, 2));
+  } else {
+    const text = await page.${'$'}eval('body', el => el.innerText || el.textContent).catch(() => '');
+    console.log((text || '').trim());
+  }
+  browser.disconnect();
 }
 
 async function main() {
@@ -4032,6 +4139,34 @@ async function main() {
       break;
     }
 
+
+    case 'read': {
+      const urlArg = args.find(a => !a.startsWith('--') && a !== args[args.indexOf('--format') + 1]);
+      if (!urlArg) { console.error('Usage: pocket-browser read <url> [--format markdown|text|links|tables|json|screenshot]'); process.exit(1); }
+      const url = urlArg.includes('://') ? urlArg : 'https://' + urlArg;
+      const fi = args.indexOf('--format');
+      const format = fi >= 0 && args[fi + 1] ? args[fi + 1] : 'markdown';
+      const outPath = path.resolve(process.cwd(), 'screenshot.png');
+      const host = (() => { try { return new URL(url).hostname.toLowerCase(); } catch (e) { return ''; } })();
+      const remembered = siteMemory()[host];
+      const rememberedFail = remembered && !remembered.ok && (Date.now() - remembered.at < SITE_MEMORY_TTL_MS);
+      if (!needsChromix(url, args) && !rememberedFail) {
+        const out = bloodRead(url, format, outPath);
+        if (out) {
+          recordSite(url, true);
+          agentLog('read', 'blood ' + url);
+          console.log(format === 'screenshot' ? 'Screenshot saved to: ' + out : out);
+          process.exit(0);
+        }
+        recordSite(url, false);
+        agentLog('read', 'blood failed, chromix fallback ' + url);
+      }
+      await chromixRead(url, format, outPath);
+      agentLog('read', 'chromix ' + url);
+      process.exit(0);
+      break;
+    }
+
     default:
       console.log(`PocketBrowser CLI - Visible browser tab control
 Every command drives the visible tab the user watches in the app.
@@ -4051,6 +4186,7 @@ Commands:
   press <key>               Press keyboard key (e.g. Enter, Tab)
   screenshot [path]         Capture viewport screenshot to file
   get-text [selector]       Extract text content from selector
+  read <url> [--format f]   Smart read: Blood fast path, Chromix fallback
   eval <code>               Execute JavaScript expression in page
   inject <code>             Alias for eval
 `);
@@ -4080,6 +4216,11 @@ main().catch((err) => {
         private const val GITHUB_CLI_VERSION = "2.100.0"
         private const val GITHUB_CLI_RELEASE_URL = "https://github.com/cli/cli/releases/download/v2.100.0/gh_2.100.0_linux_arm64.tar.gz"
         private const val GITHUB_CLI_RELEASE_SHA256 = "ea4e7a581a32ccad6cc7923cb1576ac5859ba4b9a16ab22eb8f8a96e78e2e961"
+        // Blood Browser: public page reading only. Login and live tab stay on Chromix.
+        const val BLOOD_BROWSER_VERSION = "0.1.12"
+        const val BLOOD_BROWSER_GUEST_PATH = "/opt/blood-browser/blood-browser"
+        private const val BLOOD_BROWSER_URL = "https://github.com/context-dot-dev/blood-browser/releases/download/v0.1.12/blood-browser-linux-arm64.gz"
+        private const val BLOOD_BROWSER_SHA256 = "8280d911ca4b123d770bdae730066028b949377da358ce9e8a40d217397af449"
 
         private const val LEGACY_README = "# Pocket Dev project\n\nThis project is managed locally on Android.\n"
         private const val LEGACY_INDEX = "<!doctype html><title>Pocket Dev</title><h1>Hello from Android</h1>\n"
