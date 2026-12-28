@@ -388,10 +388,9 @@ data class AppUiState(
     val agentTerminalRunningProjects: Set<String> = emptySet(),
     /** Projects whose agent terminal finished while not on screen. */
     val agentTerminalDoneProjects: Set<String> = emptySet(),
-    /** One shot: jump to this project's terminal. Consumed by the UI. */
-    val terminalNavProjectId: String? = null,
-    /** One shot: terminal work done, return focus to this project's chat. */
-    val chatReturnProjectId: String? = null,
+    /** Project whose live terminal panel shows inside chat. No tab jump. */
+    val agentTerminalPanelProjectId: String? = null,
+    val agentTerminalExitCode: Int? = null,
     val suggestedProjectRoot: String? = null,
     val selectedDevStacks: Set<DevStack> = emptySet(),
     val installedDevStacks: Set<DevStack> = emptySet(),
@@ -1201,12 +1200,19 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     /** One agent terminal per project, keyed by project id. */
     private val agentTerminalSync = com.codeair.mhe.terminal.AgentTerminalSync()
 
-    fun consumeTerminalNav() {
-        _state.update { it.copy(terminalNavProjectId = null) }
+    /** Embedded panel input goes to the same agent process, else the session. */
+    fun sendAgentTerminalInput(text: String) {
+        val projectId = _state.value.activeProject?.id ?: return
+        val bridge = sessionBridge(projectId, AgentKind.CUSTOM) as? CustomAgentBridge
+        if (bridge?.sendShellInput(text) != true) {
+            terminalCoordinator.sendProjectTerminalInput(text)
+        }
     }
 
-    fun consumeChatReturn() {
-        _state.update { it.copy(chatReturnProjectId = null) }
+    fun stopAgentTerminal() {
+        val projectId = _state.value.activeProject?.id ?: return
+        (sessionBridge(projectId, AgentKind.CUSTOM) as? CustomAgentBridge)?.stopShell()
+        terminalCoordinator.stopProjectTerminalCommand()
     }
 
     private fun isShellTool(toolName: String): Boolean =
@@ -1229,9 +1235,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     current.copy(
                         agentTerminalRunningProjects = agentTerminalSync.runningProjects(),
                         agentTerminalDoneProjects = agentTerminalSync.doneProjects(),
-                        terminalNavProjectId = if (
-                            nav == com.codeair.mhe.terminal.AgentTerminalNav.SHOW_TERMINAL
-                        ) projectId else current.terminalNavProjectId,
+                        agentTerminalPanelProjectId = if (
+                            nav == com.codeair.mhe.terminal.AgentTerminalNav.SHOW_PANEL
+                        ) projectId else current.agentTerminalPanelProjectId,
+                        agentTerminalExitCode = if (projectId == activeProjectId) {
+                            null
+                        } else current.agentTerminalExitCode,
                         projectTerminalRunning = if (projectId == activeProjectId) {
                             true
                         } else current.projectTerminalRunning,
@@ -1247,24 +1256,38 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     )
                 }
             }
-            is RuntimeEvent.ToolOutput -> if (isShellTool(event.toolName)) {
+            is RuntimeEvent.ToolOutput -> if (isShellTool(event.toolName) && !event.isFinal) {
+                agentTerminalSync.onOutput(projectId, event.output)
+                if (projectId == activeProjectId) {
+                    _state.update {
+                        it.copy(
+                            projectTerminalLiveOutput = event.output,
+                            projectTerminalRunning = true,
+                            projectTerminalCommand = event.command,
+                            agentTerminalPanelProjectId = projectId,
+                        )
+                    }
+                }
+            } else if (isShellTool(event.toolName)) {
                 agentTerminalSync.onOutput(projectId, event.output)
                 _state.value.projects.firstOrNull { it.id == projectId }?.let { project ->
                     terminalCoordinator.recordAgentTerminalLine(project, event.command, event.output)
                 }
-                val nav = agentTerminalSync.onCompleted(
+                agentTerminalSync.onCompleted(
                     projectId,
                     activeProjectId,
-                    viewingTerminal = _state.value.terminalNavProjectId == projectId ||
-                        (projectId == activeProjectId && _state.value.projectTerminalRunning),
+                    viewingTerminal = projectId == activeProjectId,
                 )
                 _state.update { current ->
                     current.copy(
                         agentTerminalRunningProjects = agentTerminalSync.runningProjects(),
                         agentTerminalDoneProjects = agentTerminalSync.doneProjects(),
-                        chatReturnProjectId = if (
-                            nav == com.codeair.mhe.terminal.AgentTerminalNav.RETURN_CHAT
-                        ) projectId else current.chatReturnProjectId,
+                        agentTerminalPanelProjectId = if (projectId == activeProjectId) {
+                            projectId
+                        } else current.agentTerminalPanelProjectId,
+                        agentTerminalExitCode = if (projectId == activeProjectId) {
+                            if (event.output.startsWith("exit=0")) 0 else 1
+                        } else current.agentTerminalExitCode,
                     )
                 }
             }

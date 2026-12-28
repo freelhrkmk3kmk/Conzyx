@@ -6190,25 +6190,8 @@ private fun WorkspaceScreen(
 
     var selectedTab by rememberSaveable { mutableStateOf(WorkspaceTab.CHAT) }
     LaunchedEffect(selectedTab) { onSelectedTabChanged(selectedTab) }
-    // Agent terminal sync: bash in this project jumps to its terminal,
-    // completion returns focus to chat. Other projects only badge.
-    LaunchedEffect(state.terminalNavProjectId) {
-        if (state.terminalNavProjectId != null &&
-            state.terminalNavProjectId == state.activeProject?.id
-        ) {
-            selectedTab = WorkspaceTab.TERMINAL
-            viewModel?.consumeTerminalNav()
-        }
-    }
-    LaunchedEffect(state.chatReturnProjectId) {
-        if (state.chatReturnProjectId != null &&
-            state.chatReturnProjectId == state.activeProject?.id &&
-            selectedTab == WorkspaceTab.TERMINAL
-        ) {
-            selectedTab = WorkspaceTab.CHAT
-            viewModel?.consumeChatReturn()
-        }
-    }
+    // Agent terminal sync: bash opens the live terminal panel inside
+    // chat. No tab jump, no auto return. Other projects only badge.
     // Gap fix (drawer 2.10): land on the requested tab (GitHub Studio)
     // once, then clear the request so later opens land on Chat.
     LaunchedEffect(initialWorkspaceTab) {
@@ -6708,6 +6691,18 @@ private fun WorkspaceScreen(
                     },
                     workflowRuns = state.gitWorkflowRuns,
                     checkpointSaved = checkpointSavedBeforeEdit,
+                    terminalLines = state.projectTerminalLines,
+                    terminalLiveOutput = state.projectTerminalLiveOutput,
+                    terminalRunning = state.projectTerminalRunning,
+                    terminalCommand = state.projectTerminalCommand,
+                    terminalCwd = state.projectTerminalCwd,
+                    terminalExitCode = state.agentTerminalExitCode,
+                    terminalPanelVisible = state.agentTerminalPanelProjectId ==
+                        state.activeProject?.id && state.activeProject != null,
+                    otherTerminalRunning = state.agentTerminalRunningProjects
+                        .count { it != state.activeProject?.id },
+                    onTerminalInput = { viewModel?.sendAgentTerminalInput(it) },
+                    onTerminalStop = { viewModel?.stopAgentTerminal() },
                 )
                 WorkspaceTab.COMMAND -> CommandCenterScreen(
                     state = state,
@@ -8018,6 +8013,16 @@ private fun ChatTab(
     modelName: String = "",
     workflowRuns: List<com.codeair.mhe.network.GitHubWorkflowRun> = emptyList(),
     checkpointSaved: Boolean = false,
+    terminalLines: List<TerminalOutputLine> = emptyList(),
+    terminalLiveOutput: String = "",
+    terminalRunning: Boolean = false,
+    terminalCommand: String? = null,
+    terminalCwd: String = "/workspace",
+    terminalExitCode: Int? = null,
+    terminalPanelVisible: Boolean = false,
+    otherTerminalRunning: Int = 0,
+    onTerminalInput: (String) -> Unit = {},
+    onTerminalStop: () -> Unit = {},
 ) {
     val view = LocalView.current
     // Keep the screen on while the selected agent is working in this chat. Released automatically
@@ -8536,6 +8541,19 @@ private fun ChatTab(
                     Icon(Icons.Default.KeyboardArrowDown, contentDescription = "Scroll to latest")
                 }
             }
+        }
+        if (terminalPanelVisible) {
+            EmbeddedTerminalPanel(
+                lines = terminalLines,
+                liveOutput = terminalLiveOutput,
+                isRunning = terminalRunning,
+                command = terminalCommand,
+                cwd = terminalCwd,
+                exitCode = terminalExitCode,
+                otherRunning = otherTerminalRunning,
+                onInput = onTerminalInput,
+                onStop = onTerminalStop,
+            )
         }
         if (readOnly) {
             Surface(

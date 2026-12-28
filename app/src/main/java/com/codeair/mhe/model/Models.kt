@@ -358,6 +358,7 @@ sealed interface RuntimeEvent {
         val toolName: String,
         val command: String,
         val output: String,
+        val isFinal: Boolean = true,
     ) : RuntimeEvent
     data class FilesChanged(override val sessionId: String, val changes: List<ChangeItem>) : RuntimeEvent {
         val paths: List<String> get() = changes.map { it.path }

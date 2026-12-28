@@ -19,6 +19,7 @@ import java.net.URL
 import java.util.UUID
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.withContext
@@ -439,11 +440,25 @@ class CustomAgentBridge(
     ): String {
         eventBus.emit(RuntimeEvent.ToolStarted(sessionId, "bash", command))
         val output = runCatching {
-            shellRunner?.invoke(command) ?: runGuestShell(command, sessionId, projectId, projectSlug, chatId)
+            shellRunner?.invoke(command) ?: runGuestShell(command, sessionId, projectId, projectSlug, chatId) { live ->
+                eventBus.emit(RuntimeEvent.ToolOutput(sessionId, "bash", command, live, isFinal = false))
+            }
         }.getOrElse { "Error: ${it.message.orEmpty().ifBlank { "command failed" }}" }
         eventBus.emit(RuntimeEvent.ToolOutput(sessionId, "bash", command, output))
         eventBus.emit(RuntimeEvent.ToolCompleted(sessionId, "bash", output.lineSequence().firstOrNull().orEmpty()))
         return output
+    }
+
+    /** Manual input from the embedded panel goes to the same process. */
+    fun sendShellInput(text: String): Boolean = runCatching {
+        val process = activeShellProcess ?: return false
+        process.outputStream.write((text + "\n").toByteArray())
+        process.outputStream.flush()
+        true
+    }.getOrDefault(false)
+
+    fun stopShell() {
+        activeShellProcess?.destroy()
     }
 
     private suspend fun runGuestShell(
@@ -452,6 +467,7 @@ class CustomAgentBridge(
         projectId: String,
         projectSlug: String,
         chatId: String?,
+        onLiveOutput: suspend (String) -> Unit = {},
     ): String {
         val appContext = context ?: return "Error: terminal is not available for this agent."
         val installer = RuntimeInstaller(appContext)
@@ -482,7 +498,17 @@ class CustomAgentBridge(
                 outputFile = outputFile,
             )
             activeShellProcess = process
-            val finished = process.waitFor(SHELL_TIMEOUT_SECONDS, TimeUnit.SECONDS)
+            val deadline = System.currentTimeMillis() + SHELL_TIMEOUT_SECONDS * 1000
+            var lastLive = ""
+            while (process.isAlive && System.currentTimeMillis() < deadline) {
+                delay(300)
+                val live = runCatching { outputFile.readText() }.getOrDefault("")
+                if (live.isNotBlank() && live != lastLive) {
+                    lastLive = live
+                    onLiveOutput(live.takeLast(32_000))
+                }
+            }
+            val finished = !process.isAlive
             activeShellProcess = null
             if (!finished) {
                 runCatching { process.destroyForcibly() }

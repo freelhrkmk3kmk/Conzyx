@@ -55,6 +55,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -1246,4 +1247,177 @@ private fun TerminalCommandPrompt(promptPath: String, command: String, isDark: B
         lineHeight = 18.sp,
         softWrap = true,
     )
+}
+
+/**
+ * Live terminal panel inside chat. Same session state as the full
+ * terminal screen: same lines, live output, command, cwd and running
+ * flag from AppUiState, so both views always show one session.
+ * Compact header, expandable body, input and stop act on that session.
+ */
+@Composable
+fun EmbeddedTerminalPanel(
+    lines: List<TerminalOutputLine>,
+    liveOutput: String,
+    isRunning: Boolean,
+    command: String?,
+    cwd: String,
+    exitCode: Int?,
+    otherRunning: Int,
+    onInput: (String) -> Unit,
+    onStop: () -> Unit,
+) {
+    var expanded by rememberSaveable(isRunning) { mutableStateOf(true) }
+    var input by rememberSaveable { mutableStateOf("") }
+    Surface(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
+        shape = RoundedCornerShape(10.dp),
+        color = Color(0xFF101418),
+    ) {
+        Column(Modifier.fillMaxWidth()) {
+            Row(
+                Modifier.fillMaxWidth().heightIn(min = 40.dp)
+                    .clickable { expanded = !expanded }
+                    .padding(horizontal = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Icon(
+                    Icons.Default.Terminal,
+                    contentDescription = null,
+                    tint = Color.White,
+                    modifier = Modifier.size(18.dp),
+                )
+                Text(
+                    "Terminal",
+                    color = Color.White,
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 13.sp,
+                )
+                Text(
+                    when {
+                        isRunning -> "Running"
+                        exitCode == 0 -> "Done"
+                        exitCode != null -> "Failed"
+                        else -> "Ready"
+                    },
+                    color = if (isRunning) PocketOrange else PocketGreen,
+                    fontSize = 12.sp,
+                )
+                if (otherRunning > 0) {
+                    Text(
+                        "+$otherRunning running",
+                        color = Color.White.copy(alpha = 0.7f),
+                        fontSize = 12.sp,
+                    )
+                }
+                Spacer(Modifier.weight(1f))
+                Text(
+                    cwd,
+                    color = Color.White.copy(alpha = 0.6f),
+                    fontSize = 11.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    if (expanded) "Close" else "Open",
+                    color = Color.White,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.SemiBold,
+                )
+            }
+            if (expanded) {
+                val scroll = rememberScrollState()
+                LaunchedEffect(liveOutput, lines.size, command) {
+                    scroll.animateScrollTo(scroll.maxValue)
+                }
+                Column(
+                    Modifier.fillMaxWidth().heightIn(max = 180.dp)
+                        .verticalScroll(scroll)
+                        .padding(horizontal = 10.dp, vertical = 6.dp),
+                ) {
+                    lines.takeLast(3).forEach { line ->
+                        Text(
+                            "$ ${line.command}",
+                            color = PocketGreen,
+                            fontFamily = FontFamily.Monospace,
+                            fontSize = 12.sp,
+                        )
+                        if (line.output.isNotBlank()) {
+                            Text(
+                                line.output.takeLast(4000),
+                                color = Color.White.copy(alpha = 0.9f),
+                                fontFamily = FontFamily.Monospace,
+                                fontSize = 12.sp,
+                            )
+                        }
+                    }
+                    if (isRunning && !command.isNullOrBlank()) {
+                        Text(
+                            "$ $command",
+                            color = PocketGreen,
+                            fontFamily = FontFamily.Monospace,
+                            fontSize = 12.sp,
+                        )
+                        if (liveOutput.isNotBlank()) {
+                            Text(
+                                liveOutput.takeLast(4000),
+                                color = Color.White.copy(alpha = 0.9f),
+                                fontFamily = FontFamily.Monospace,
+                                fontSize = 12.sp,
+                            )
+                        }
+                    }
+                }
+                if (isRunning) {
+                    Row(
+                        Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        BasicTextField(
+                            value = input,
+                            onValueChange = { input = it },
+                            singleLine = true,
+                            textStyle = androidx.compose.ui.text.TextStyle(
+                                color = Color.White,
+                                fontFamily = FontFamily.Monospace,
+                                fontSize = 13.sp,
+                            ),
+                            cursorBrush = SolidColor(Color.White),
+                            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
+                            keyboardActions = KeyboardActions(onSend = {
+                                if (input.isNotBlank()) {
+                                    onInput(input)
+                                    input = ""
+                                }
+                            }),
+                            modifier = Modifier.weight(1f),
+                            decorationBox = { inner ->
+                                Box(contentAlignment = Alignment.CenterStart) {
+                                    if (input.isEmpty()) {
+                                        Text(
+                                            "Type input",
+                                            color = Color.White.copy(alpha = 0.5f),
+                                            fontSize = 13.sp,
+                                        )
+                                    }
+                                    inner()
+                                }
+                            },
+                        )
+                        TextButton(onClick = {
+                            if (input.isNotBlank()) {
+                                onInput(input)
+                                input = ""
+                            }
+                        }) { Text("Send", color = Color.White) }
+                        TextButton(onClick = onStop) {
+                            Text("Stop", color = PocketOrange)
+                        }
+                    }
+                }
+            }
+        }
+    }
 }

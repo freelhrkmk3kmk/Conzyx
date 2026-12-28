@@ -36,18 +36,18 @@ class AgentTerminalSyncTest {
     }
 
     @Test
-    fun `bash in active project jumps to terminal and completion returns to chat`() {
+    fun `bash in active project opens panel in chat and completion stays in chat`() {
         val sync = AgentTerminalSync()
         val nav = sync.onCommandStarted("project-a", "ls", activeProjectId = "project-a")
-        assertEquals(AgentTerminalNav.SHOW_TERMINAL, nav)
+        assertEquals(AgentTerminalNav.SHOW_PANEL, nav)
         val done = sync.onCompleted("project-a", "project-a", viewingTerminal = true)
-        assertEquals(AgentTerminalNav.RETURN_CHAT, done)
+        assertEquals(AgentTerminalNav.STAY_CHAT, done)
         assertFalse(sync.stateFor("project-a").running)
         assertFalse(sync.stateFor("project-a").doneUnread)
     }
 
     @Test
-    fun `bash in another project badges only and never yanks screen`() {
+    fun `bash in another project badges only and never opens panel here`() {
         val sync = AgentTerminalSync()
         val nav = sync.onCommandStarted("project-b", "ls", activeProjectId = "project-a")
         assertEquals(AgentTerminalNav.BADGE_ONLY, nav)

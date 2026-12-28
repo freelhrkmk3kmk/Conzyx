@@ -9,13 +9,13 @@ package com.codeair.mhe.terminal
  * its own session. Commands, output and running state are keyed by
  * project id, so two projects can run at once and never mix output.
  *
- * Navigation rule: a bash call in the project on screen jumps to that
- * project's terminal. A bash call in another project never yanks the
- * screen; it only marks that project running. On completion, focus
- * returns to chat only when the user is looking at that project's
- * terminal; otherwise the project is marked done for its badge.
+ * Panel rule: a bash call in the project on screen opens the live
+ * terminal panel inside that chat. No tab jump, ever. A bash call in
+ * another project only marks that project running for its badge.
+ * On completion the panel shows the exit state and the agent
+ * continues in the same chat.
  */
-enum class AgentTerminalNav { SHOW_TERMINAL, BADGE_ONLY, RETURN_CHAT }
+enum class AgentTerminalNav { SHOW_PANEL, BADGE_ONLY, STAY_CHAT }
 
 data class AgentTerminalState(
     val projectId: String,
@@ -54,7 +54,7 @@ class AgentTerminalSync {
             doneUnread = false,
         )
         return if (projectId == activeProjectId) {
-            AgentTerminalNav.SHOW_TERMINAL
+            AgentTerminalNav.SHOW_PANEL
         } else {
             AgentTerminalNav.BADGE_ONLY
         }
@@ -74,7 +74,7 @@ class AgentTerminalSync {
             running = false,
             doneUnread = !returnToChat,
         )
-        return if (returnToChat) AgentTerminalNav.RETURN_CHAT else AgentTerminalNav.BADGE_ONLY
+        return if (returnToChat) AgentTerminalNav.STAY_CHAT else AgentTerminalNav.BADGE_ONLY
     }
 
     fun markSeen(projectId: String) {
