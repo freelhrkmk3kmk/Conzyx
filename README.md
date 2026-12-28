@@ -56,12 +56,12 @@ Bring your own key or subscription. Conzyx never resells AI access.
 
 ```text
 AI needs a page
-      |
-Login or live tab? ── yes ──> Chromix visible tab, you watch live
-      | no
-Blood Browser reads it fast ── fail ──> Chromix fallback, automatic
-      |
-Result goes to the AI. Site result is remembered for next time.
+  Login or live tab?
+    yes -> Chromix, you watch live
+    no  -> Blood reads it fast
+             fail -> Chromix fallback
+  Result goes to the AI
+  Site result remembered
 ```
 
 Blood Browser is new and unaudited, so Conzyx uses it only for public
