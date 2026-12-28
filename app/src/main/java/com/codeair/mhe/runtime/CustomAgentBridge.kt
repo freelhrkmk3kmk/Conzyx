@@ -1,5 +1,6 @@
 package com.codeair.mhe.runtime
 
+import android.content.Context
 import com.codeair.mhe.network.HttpRetry
 import com.codeair.mhe.model.ChangeItem
 import com.codeair.mhe.model.ChatMessage
@@ -8,9 +9,15 @@ import com.codeair.mhe.model.ProviderKind
 import com.codeair.mhe.model.ProviderProfile
 import com.codeair.mhe.model.RuntimeEvent
 import com.codeair.mhe.model.ToolRequest
+import com.codeair.mhe.security.PermissionLevel
+import com.codeair.mhe.security.SafetyGateway
+import com.codeair.mhe.security.SafetyOperation
+import com.codeair.mhe.security.chatGrantKey
+import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
 import java.util.UUID
+import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -23,9 +30,11 @@ import org.json.JSONObject
  * (`/chat/completions`) or Claude-compatible (`/messages`) endpoint using the
  * user's own API key. No binary install, no runtime updates.
  *
- * This is direct API chat — it answers via the configured model but does not
- * edit files or run tools. For full agentic code execution, install one of the
- * harness agents (Claude Code, DeepSeek, Antigravity).
+ * Bash tool loop: the model runs a command by emitting one fenced bash
+ * block. The app executes it in the project Linux workspace by itself
+ * (safety gated), shows the output in chat, returns it to the model and
+ * the model continues. Commands never sit in the terminal waiting for a
+ * manual Enter or Send.
  */
 class CustomAgentBridge(
     private val secretFor: (ProviderProfile) -> String?,
@@ -36,7 +45,13 @@ class CustomAgentBridge(
      * session on a key failure exactly as before.
      */
     private val rotateKey: ((providerId: String, reason: String) -> String?)? = null,
+    private val context: Context? = null,
+    private val safetyGateway: SafetyGateway? = null,
+    /** Test seam: runs one bash command and returns its output text. */
+    private val shellRunner: (suspend (String) -> String)? = null,
 ) : RuntimeBridge {
+    private val launchGate = safetyGateway?.let { FullAccessLaunchGate(it) }
+    @Volatile private var activeShellProcess: Process? = null
     private val eventBus = MutableSharedFlow<RuntimeEvent>(extraBufferCapacity = 64)
     override val events: Flow<RuntimeEvent> = eventBus
 
@@ -98,15 +113,44 @@ class CustomAgentBridge(
             // to a single full response, which is then emitted chunked as before.
             val apiType = resolveApiType(provider)
             val messages = JSONArray()
+            messages.put(JSONObject().put("role", "system").put("content", BASH_TOOL_INSTRUCTION))
             historyMessages(conversationHistory).let { history ->
                 for (i in 0 until history.length()) messages.put(history.get(i))
             }
             messages.put(JSONObject().put("role", "user").put("content", prompt))
-            val turn = when (apiType) {
-                ApiType.ANTHROPIC -> callAnthropicTurn(baseUrl, secret, model, messages, sessionId, provider.kind.name)
-                ApiType.OPENAI -> callOpenAiTurn(baseUrl, secret, model, messages, sessionId, provider.kind.name)
+            var rounds = 0
+            var lastText = ""
+            while (true) {
+                val turn = when (apiType) {
+                    ApiType.ANTHROPIC -> callAnthropicTurn(baseUrl, secret, model, messages, sessionId, provider.kind.name)
+                    ApiType.OPENAI -> callOpenAiTurn(baseUrl, secret, model, messages, sessionId, provider.kind.name)
+                }
+                lastText = turn.text
+                val commands = extractBashCommands(turn.text)
+                if (commands.isEmpty() || rounds >= MAX_BASH_ROUNDS || sessionId in stoppedSessions) break
+                rounds++
+                messages.put(JSONObject().put("role", "assistant").put("content", turn.text))
+                val outputs = StringBuilder()
+                for (command in commands) {
+                    val output = executeBash(command, sessionId, projectId, projectSlug, chatId)
+                    outputs.append("Command:\n").append(command).append("\nOutput:\n")
+                        .append(output).append("\n\n")
+                    eventBus.emit(
+                        RuntimeEvent.AssistantDelta(
+                            sessionId,
+                            "\n\nTerminal output:\n```\n$output\n```\n",
+                        ),
+                    )
+                }
+                messages.put(
+                    JSONObject().put("role", "user").put(
+                        "content",
+                        "Terminal output from your bash command(s):\n$outputs" +
+                            "Continue the task. Run another bash block only if needed.",
+                    ),
+                )
             }
-            if (turn.text.isBlank()) {
+            if (lastText.isBlank()) {
                 eventBus.emit(RuntimeEvent.SessionFailed(sessionId, "The API returned an empty response."))
             } else {
                 eventBus.emit(RuntimeEvent.SessionCompleted(sessionId))
@@ -205,11 +249,24 @@ class CustomAgentBridge(
         sessionId: String,
         providerId: String,
     ): ApiTurnResult {
+        // Anthropic takes the system prompt as a top level field, not a
+        // system role message.
+        val chatMessages = JSONArray()
+        var systemText = ""
+        for (i in 0 until messages.length()) {
+            val message = messages.getJSONObject(i)
+            if (message.optString("role") == "system") {
+                systemText = message.optString("content")
+            } else {
+                chatMessages.put(message)
+            }
+        }
         val body = JSONObject()
             .put("model", model)
             .put("max_tokens", 4096)
-            .put("messages", messages)
+            .put("messages", chatMessages)
             .put("stream", true)
+        if (systemText.isNotBlank()) body.put("system", systemText)
         val (response, streamed) = postStreaming(
             "$baseUrl/messages", secret, body.toString(), anthropic = true, sessionId = sessionId,
             providerId = providerId,
@@ -368,6 +425,77 @@ class CustomAgentBridge(
         }
     }
 
+    /**
+     * Runs one model bash command by itself in the project Linux
+     * workspace and returns its output. No terminal input, no manual
+     * Enter: the process is spawned directly and waited on.
+     */
+    private suspend fun executeBash(
+        command: String,
+        sessionId: String,
+        projectId: String,
+        projectSlug: String,
+        chatId: String?,
+    ): String {
+        eventBus.emit(RuntimeEvent.ToolStarted(sessionId, "bash", command.lineSequence().firstOrNull().orEmpty()))
+        val output = runCatching {
+            shellRunner?.invoke(command) ?: runGuestShell(command, sessionId, projectId, projectSlug, chatId)
+        }.getOrElse { "Error: ${it.message.orEmpty().ifBlank { "command failed" }}" }
+        eventBus.emit(RuntimeEvent.ToolCompleted(sessionId, "bash", output.lineSequence().firstOrNull().orEmpty()))
+        return output
+    }
+
+    private suspend fun runGuestShell(
+        command: String,
+        sessionId: String,
+        projectId: String,
+        projectSlug: String,
+        chatId: String?,
+    ): String {
+        val appContext = context ?: return "Error: terminal is not available for this agent."
+        val installer = RuntimeInstaller(appContext)
+        if (!installer.isInstalled()) return "Error: the Linux runtime is not installed."
+        val gate = launchGate
+        if (gate != null) {
+            val approved = gate.authorizeShellCommand(
+                operation = SafetyOperation.ShellExec(command, "/workspace/$projectSlug"),
+                sessionId = sessionId,
+                projectId = projectSlug,
+                emit = { eventBus.emit(it) },
+                chatId = chatGrantKey(projectSlug, chatId),
+            )
+            if (!approved) return "Error: command was not approved."
+        }
+        val installed = installer.installedRuntime()
+        val workspace = WorkspaceCheckpoints(appContext.filesDir).ensureWorkspace(projectId)
+        val outputFile = File(appContext.cacheDir, "custom-shell-${System.nanoTime()}.log")
+        return try {
+            val process = installer.process(
+                installed.proot,
+                installed.rootfs,
+                workspace,
+                emptyMap(),
+                listOf("bash", "-lc", command),
+                guestWorkspacePath = "/workspace/$projectSlug",
+                emulateHardLinks = false,
+                outputFile = outputFile,
+            )
+            activeShellProcess = process
+            val finished = process.waitFor(SHELL_TIMEOUT_SECONDS, TimeUnit.SECONDS)
+            activeShellProcess = null
+            if (!finished) {
+                runCatching { process.destroyForcibly() }
+                return "Error: command timed out after $SHELL_TIMEOUT_SECONDS seconds.\n" +
+                    outputFile.readTailText(MAX_TOOL_OUTPUT_BYTES).trim()
+            }
+            val out = outputFile.readTailText(MAX_TOOL_OUTPUT_BYTES).trim()
+            "exit=${process.exitValue()}\n$out".trim()
+        } finally {
+            activeShellProcess = null
+            runCatching { outputFile.delete() }
+        }
+    }
+
     private fun friendlyError(response: String, code: Int): String {
         val parsed = runCatching {
             val json = JSONObject(response)
@@ -377,10 +505,22 @@ class CustomAgentBridge(
         return parsed ?: "HTTP $code"
     }
 
-    // The Custom agent is direct-API chat: no tools, no file operations.
-    override suspend fun respondToApproval(request: ToolRequest, approved: Boolean) = Unit
+    override suspend fun respondToApproval(request: ToolRequest, approved: Boolean) {
+        launchGate?.respondToCommandApproval(request.approvalId, approved)
+    }
+
+    override suspend fun respondToApprovalWithLevel(
+        request: ToolRequest,
+        approved: Boolean,
+        level: PermissionLevel,
+    ) {
+        launchGate?.respondToCommandApproval(request.approvalId, approved, level)
+    }
+
     override suspend fun stopSession(sessionId: String) {
         stoppedSessions += sessionId
+        launchGate?.abortPendingForSession(sessionId)
+        runCatching { activeShellProcess?.destroyForcibly() }
         // Session ids are UUIDs and never repeat; still, keep the set
         // bounded for long-running processes.
         if (stoppedSessions.size > 200) stoppedSessions.clear()
@@ -401,5 +541,22 @@ class CustomAgentBridge(
         // ApiKeyFailoverCoordinator.isKeyFailure): rotating to the next key
         // beats retrying the same one.
         val KEY_FAILURE_CODES = setOf(401, 403, 429)
+        const val MAX_BASH_ROUNDS = 12
+        const val SHELL_TIMEOUT_SECONDS = 120L
+        const val MAX_TOOL_OUTPUT_BYTES = 32 * 1024
+        const val BASH_TOOL_INSTRUCTION =
+            "You are the coding agent inside Conzyx on Android. You have a real bash terminal " +
+                "in the project Linux workspace. To run a command, emit exactly one fenced bash " +
+                "code block and stop. Conzyx runs it by itself, shows the output in chat and " +
+                "returns it to you. Never ask the user to run a command or press Enter. " +
+                "After the output returns, continue the task."
     }
 }
+
+/** Bash commands the model asked to run, from fenced bash/sh/shell blocks. */
+internal fun extractBashCommands(text: String): List<String> =
+    Regex("```(?:bash|sh|shell)\\s*\\n(.*?)```", RegexOption.DOT_MATCHES_ALL)
+        .findAll(text)
+        .map { it.groupValues[1].trim() }
+        .filter { it.isNotBlank() }
+        .toList()

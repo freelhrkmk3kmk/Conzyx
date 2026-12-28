@@ -537,6 +537,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val customRuntime = CustomAgentBridge(
         secretFor = { profile -> vault.get(profile.kind.name) },
         rotateKey = ::rotateApiKey,
+        context = application,
+        safetyGateway = safetyGateway,
     )
     private val codexRuntime = CodexRuntimeBridge(application, { profile -> vault.get(profile.kind.name) })
     private val agentRegistry = AgentRegistry.builtIns(claudeRuntime, dshRuntime, antigravityRuntime, customRuntime, codexRuntime)
@@ -566,6 +568,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             AgentKind.CUSTOM -> CustomAgentBridge(
                 secretFor = { profile -> vault.get(profile.kind.name) },
                 rotateKey = ::rotateApiKey,
+                context = getApplication<Application>(),
+                safetyGateway = safetyGateway,
             )
             AgentKind.CODEX -> CodexRuntimeBridge(getApplication<Application>(), { profile -> vault.get(profile.kind.name) })
         }

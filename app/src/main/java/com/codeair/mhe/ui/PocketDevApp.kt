@@ -6639,9 +6639,11 @@ private fun WorkspaceScreen(
                         saveAttachmentLauncher.launch(it.displayName)
                     },
                     onRunInTerminal = { command ->
+                        // Run it now: preparing a draft left the command sitting
+                        // in the terminal input until the user pressed Send.
                         selectedTab = WorkspaceTab.TERMINAL
                         onTerminalOpened()
-                        onTerminalPrepare(command)
+                        onTerminalRun(command)
                     },
                     executionMode = state.executionMode,
                     onSelectExecutionMode = onSelectExecutionMode,
