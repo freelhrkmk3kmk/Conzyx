@@ -2682,6 +2682,7 @@ fun ConzyxHeader(
                     }
                 }
             }
+        }
         Box {
             IconButton(onClick = { menuExpanded = true }, modifier = Modifier.size(40.dp)) {
                 Icon(Icons.Default.MoreVert, contentDescription = "More options")
