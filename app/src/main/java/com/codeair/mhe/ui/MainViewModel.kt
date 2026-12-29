@@ -2655,6 +2655,39 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    fun renameReadOnlyChat(chatId: String, newTitle: String) {
+        val project = _state.value.readOnlyProject ?: return
+        val trimmed = newTitle.trim()
+        if (trimmed.isBlank()) return
+        preferences.renameProjectChat(project.id, chatId, trimmed)
+        _state.update { current ->
+            current.copy(
+                readOnlyProjectChats = current.readOnlyProjectChats.map {
+                    if (it.id == chatId) it.copy(title = trimmed) else it
+                },
+            )
+        }
+    }
+
+    fun deleteReadOnlyChat(chatId: String) {
+        val project = _state.value.readOnlyProject ?: return
+        if (_state.value.readOnlyProjectChats.size <= 1) return
+        preferences.deleteProjectChat(project.id, chatId)
+        val remainingChats = preferences.loadProjectChats(project.id)
+        val nextChat = if (_state.value.readOnlyChatId == chatId) {
+            remainingChats.firstOrNull()
+        } else {
+            remainingChats.firstOrNull { it.id == _state.value.readOnlyChatId }
+        } ?: return
+        _state.update {
+            it.copy(
+                readOnlyProjectChats = remainingChats,
+                readOnlyChatId = nextChat.id,
+                readOnlyMessages = preferences.loadMessages(project.id, nextChat.id),
+            )
+        }
+    }
+
     fun activateReadOnlyProject() {
         val project = _state.value.readOnlyProject ?: return
         closeReadOnlyProject()

@@ -729,6 +729,9 @@ fun PocketDevApp(
             onBack = viewModel::closeReadOnlyProject,
             onContinueHere = viewModel::activateReadOnlyProject,
             onNewChat = viewModel::openReadOnlyProjectNewChat,
+            onSwitchChat = viewModel::switchReadOnlyChat,
+            onRenameChat = viewModel::renameReadOnlyChat,
+            onDeleteChat = viewModel::deleteReadOnlyChat,
             onOpenDrawer = { drawerScope.launch { drawerState.open() } },
         )
         state.activeProject != null && state.workspaceVisible -> AnimatedVisibility(
@@ -752,6 +755,9 @@ fun PocketDevApp(
             onKeepFileChange = viewModel::keepFileChange,
             onResumeTask = viewModel::resumeInterruptedTask,
             onCreateChat = viewModel::createChat,
+            onSwitchChat = viewModel::switchChat,
+            onRenameChat = viewModel::renameChat,
+            onDeleteChat = viewModel::deleteChat,
             onTerminalRun = viewModel::requestProjectTerminalCommand,
             onTerminalInput = viewModel::sendProjectTerminalInput,
             onTerminalInterrupt = viewModel::interruptProjectTerminalCommand,
@@ -2554,7 +2560,7 @@ data class HeaderMenuItem(val label: String, val enabled: Boolean = true, val on
 
 /**
  * The one header on every screen: hamburger left, page name beside it,
- * optional visible New chat button, existing actions, back on the
+ * optional visible New chat button or chat plus icon button, existing actions, back on the
  * right, then the three-dot menu. A long page name shrinks to fit in
  * full; it is never cut with an ellipsis. [isWorking] keeps the
  * existing working-state spinner in the action row.
@@ -2568,6 +2574,7 @@ fun ConzyxHeader(
     menuItems: List<HeaderMenuItem>,
     title: String? = null,
     onNewChat: (() -> Unit)? = null,
+    chatPlusIcon: Boolean = false,
     isWorking: Boolean = false,
     workspaceMenuItems: List<HeaderMenuItem>? = null,
     modifier: Modifier = Modifier,
@@ -2593,7 +2600,31 @@ fun ConzyxHeader(
         } else {
             HeaderPageTitle(title, Modifier.weight(1f))
         }
-        if (onNewChat != null) {
+        if (onNewChat != null && chatPlusIcon) {
+            IconButton(onClick = onNewChat, modifier = Modifier.size(40.dp)) {
+                Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) {
+                    Icon(
+                        Icons.AutoMirrored.Filled.Chat,
+                        contentDescription = "Project chats",
+                        modifier = Modifier.size(22.dp),
+                    )
+                    Surface(
+                        shape = RoundedCornerShape(50),
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.align(Alignment.BottomEnd).size(13.dp),
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                Icons.Default.Add,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onPrimary,
+                                modifier = Modifier.size(11.dp),
+                            )
+                        }
+                    }
+                }
+            }
+        } else if (onNewChat != null) {
             OutlinedButton(
                 onClick = onNewChat,
                 modifier = Modifier.height(36.dp),
@@ -5732,6 +5763,9 @@ private fun ReadOnlyProjectScreen(
     onBack: () -> Unit,
     onContinueHere: () -> Unit,
     onNewChat: () -> Unit,
+    onSwitchChat: (String) -> Unit = {},
+    onRenameChat: (String, String) -> Unit = { _, _ -> },
+    onDeleteChat: (String) -> Unit = {},
     onOpenDrawer: () -> Unit = {},
 ) {
     BackHandler(onBack = onBack)
@@ -5739,6 +5773,27 @@ private fun ReadOnlyProjectScreen(
     val activeChat = state.readOnlyProjectChats.firstOrNull { it.id == state.readOnlyChatId }
     val listState = rememberLazyListState()
     var chatSubScreen by rememberSaveable(saver = ChatSubScreenSaver) { mutableStateOf(ChatSubScreen.CHAT) }
+    var showChats by rememberSaveable { mutableStateOf(false) }
+
+    if (showChats) {
+        ChatSwitcherDialog(
+            chats = state.readOnlyProjectChats,
+            activeChatId = state.readOnlyChatId,
+            switchingEnabled = true,
+            onDismiss = { showChats = false },
+            onCreate = {
+                showChats = false
+                onNewChat()
+            },
+            onSwitch = { chatId ->
+                onSwitchChat(chatId)
+                showChats = false
+                chatSubScreen = ChatSubScreen.CHAT
+            },
+            onRename = onRenameChat,
+            onDelete = onDeleteChat,
+        )
+    }
 
     LaunchedEffect(state.readOnlyChatId) {
         if (state.readOnlyMessages.isNotEmpty()) listState.scrollToItem(state.readOnlyMessages.lastIndex)
@@ -5753,7 +5808,8 @@ private fun ReadOnlyProjectScreen(
                     ChatSubScreen.APPROVALS -> "Approval"
                     ChatSubScreen.CHAT -> activeChat?.title?.takeIf { it.isNotBlank() } ?: project.name
                 },
-                onNewChat = onNewChat,
+                onNewChat = { showChats = true },
+                chatPlusIcon = true,
                 menuItems = listOf(
                     HeaderMenuItem("Open project") { onContinueHere() },
                 ),
@@ -5814,6 +5870,9 @@ private fun WorkspaceScreen(
     onKeepFileChange: (String) -> Unit,
     onResumeTask: () -> Unit,
     onCreateChat: () -> Unit,
+    onSwitchChat: (String) -> Unit = {},
+    onRenameChat: (String, String) -> Unit = { _, _ -> },
+    onDeleteChat: (String) -> Unit = {},
     onTerminalRun: (String) -> Unit,
     onTerminalInput: (String) -> Unit,
     onTerminalInterrupt: () -> Unit,
@@ -6048,6 +6107,7 @@ private fun WorkspaceScreen(
             selectedTab = WorkspaceTab.PREVIEW
         }
     }
+    var showChats by rememberSaveable { mutableStateOf(false) }
     var showCommandPalette by rememberSaveable { mutableStateOf(false) }
     // Modes shows the Build/Unified/Plan pills below and the Scratchpad
     // pill in the header together; toggling Modes off hides both.
@@ -6151,6 +6211,31 @@ private fun WorkspaceScreen(
         return
     }
 
+    if (showChats) {
+        ChatSwitcherDialog(
+            chats = state.projectChats,
+            activeChatId = state.activeChatId,
+            pendingApproval = state.pendingApproval != null,
+            switchingEnabled = !state.isRunning,
+            onDismiss = { showChats = false },
+            onCreate = {
+                onCreateChat()
+                if (!state.isRunning) {
+                    showChats = false
+                    chatSubScreen = ChatSubScreen.CHAT
+                    selectedTab = WorkspaceTab.CHAT
+                }
+            },
+            onSwitch = { chatId ->
+                onSwitchChat(chatId)
+                showChats = false
+                chatSubScreen = ChatSubScreen.CHAT
+                selectedTab = WorkspaceTab.CHAT
+            },
+            onRename = onRenameChat,
+            onDelete = onDeleteChat,
+        )
+    }
     if (showCommandPalette) {
         WorkspaceCommandPalette(
             onDismiss = { showCommandPalette = false },
@@ -6234,11 +6319,8 @@ private fun WorkspaceScreen(
                                 ?: "Chat"
                         else -> selectedTab.label
                     },
-                    onNewChat = {
-                        chatSubScreen = ChatSubScreen.CHAT
-                        selectedTab = WorkspaceTab.CHAT
-                        onCreateChat()
-                    },
+                    onNewChat = { showChats = true },
+                    chatPlusIcon = true,
                     menuItems = buildList {
                         if (isAndroidProject) {
                             add(
@@ -6963,6 +7045,161 @@ private data class PaletteRow(
     val kind: String,
     val run: () -> Unit,
 )
+
+@Composable
+private fun ChatSwitcherDialog(
+    chats: List<ProjectChat>,
+    activeChatId: String?,
+    switchingEnabled: Boolean,
+    onDismiss: () -> Unit,
+    onCreate: () -> Unit,
+    onSwitch: (String) -> Unit,
+    onRename: (String, String) -> Unit = { _, _ -> },
+    onDelete: (String) -> Unit = {},
+    allowCreate: Boolean = true,
+    pendingApproval: Boolean = false,
+) {
+    var renamingChatId by rememberSaveable { mutableStateOf<String?>(null) }
+    var renameTitle by rememberSaveable { mutableStateOf("") }
+    var deletingChatId by rememberSaveable { mutableStateOf<String?>(null) }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Project chats") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                if (allowCreate) {
+                    Button(onClick = onCreate, enabled = true, modifier = Modifier.fillMaxWidth(), colors = pocketCtaColors()) {
+                        Icon(Icons.Default.Add, null)
+                        Spacer(Modifier.width(8.dp))
+                        Text("New chat")
+                    }
+                }
+                if (!switchingEnabled) {
+                    Text("New conversations can be created now. Switch to them after the running task finishes.", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                // Medium: no empty state — zero chats used to show only the
+                // "New chat" button with no explanation.
+                if (chats.isEmpty()) {
+                    Text("No chats yet. Tap New chat to start your first conversation.", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                LazyColumn(Modifier.fillMaxWidth().heightIn(max = 380.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    items(chats, key = { it.id }) { chat ->
+                        Surface(
+                            modifier = Modifier.fillMaxWidth().clickable(enabled = switchingEnabled) { onSwitch(chat.id) },
+                            shape = RoundedCornerShape(12.dp),
+                            color = if (chat.id == activeChatId) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
+                        ) {
+                            Row(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Icon(Icons.Default.AutoAwesome, null, modifier = Modifier.size(18.dp))
+                                Spacer(Modifier.width(10.dp))
+                                Column(Modifier.weight(1f)) {
+                                    Text(chat.title, fontWeight = if (chat.id == activeChatId) FontWeight.SemiBold else FontWeight.Normal, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    Text(
+                                        if (chat.id == activeChatId && pendingApproval) "Approval needed in this chat"
+                                        else if (chat.id == activeChatId) "Current chat" else "Saved conversation",
+                                        fontSize = 11.sp,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                                if (allowCreate && switchingEnabled) {
+                                    IconButton(
+                                        onClick = {
+                                            renamingChatId = chat.id
+                                            renameTitle = chat.title
+                                        },
+                                        modifier = Modifier.size(48.dp),
+                                    ) {
+                                        Icon(Icons.Default.Edit, contentDescription = "Rename chat", modifier = Modifier.size(16.dp))
+                                    }
+                                    if (chats.size > 1) {
+                                        IconButton(
+                                            onClick = {
+                                                deletingChatId = chat.id
+                                            },
+                                            modifier = Modifier.size(48.dp),
+                                        ) {
+                                            Icon(
+                                                Icons.Default.Delete,
+                                                contentDescription = "Delete chat",
+                                                tint = MaterialTheme.colorScheme.error,
+                                                modifier = Modifier.size(16.dp),
+                                            )
+                                        }
+                                    }
+                                }
+                                if (chat.id == activeChatId && pendingApproval) {
+                                    Surface(shape = RoundedCornerShape(10.dp), color = PocketOrange) {
+                                        Text("1 approval", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color(0xFF241107), modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp), maxLines = 1, softWrap = false)
+                                    }
+                                } else if (chat.id == activeChatId) {
+                                    Icon(Icons.Default.Check, "Current", tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text("Close") } },
+    )
+
+    if (renamingChatId != null) {
+        AlertDialog(
+            onDismissRequest = { renamingChatId = null },
+            title = { Text("Rename chat") },
+            text = {
+                OutlinedTextField(
+                    value = renameTitle,
+                    onValueChange = { renameTitle = it },
+                    label = { Text("Chat title") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        renamingChatId?.let { id -> onRename(id, renameTitle) }
+                        renamingChatId = null
+                    },
+                    enabled = renameTitle.isNotBlank(),
+                ) {
+                    Text("Save")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { renamingChatId = null }) {
+                    Text("Cancel")
+                }
+            },
+        )
+    }
+
+    if (deletingChatId != null) {
+        AlertDialog(
+            onDismissRequest = { deletingChatId = null },
+            title = { Text("Delete this chat?") },
+            text = { Text("All messages and roadmap progress in this conversation will be permanently deleted.") },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        deletingChatId?.let { id -> onDelete(id) }
+                        deletingChatId = null
+                    },
+                ) {
+                    Text("Delete", color = MaterialTheme.colorScheme.error)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { deletingChatId = null }) {
+                    Text("Cancel")
+                }
+            },
+        )
+    }
+}
+
 
 @Composable
 private fun FilesTab(
