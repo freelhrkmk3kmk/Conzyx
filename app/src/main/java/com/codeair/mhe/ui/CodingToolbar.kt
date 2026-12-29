@@ -100,7 +100,7 @@ fun CodingToolbar(
                     ToolbarButton(label = "Find", description = "Find in file", onClick = onFind)
                 }
                 if (onSave != null) {
-                    ToolbarButton(label = "Save", description = "Save file", enabled = canSave, onClick = onSave)
+                    ToolbarButton(label = "Save", description = "Lưu tệp", enabled = canSave, onClick = onSave)
                 }
 
                 ToolbarButton(label = "Tab", description = "Indent") {

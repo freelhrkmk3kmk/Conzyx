@@ -113,9 +113,9 @@ fun ModeSelectorBar(
         ExecutionMode.entries.forEach { mode ->
             val isSelected = mode == currentMode
             val (icon, label) = when (mode) {
-                ExecutionMode.PLAN -> Icons.Default.Lightbulb to "Plan"
-                ExecutionMode.BUILD -> Icons.Default.Build to "Build"
-                ExecutionMode.UNIFIED -> Icons.Default.RocketLaunch to "Unified"
+                ExecutionMode.PLAN -> Icons.Default.Lightbulb to "Kế hoạch"
+                ExecutionMode.BUILD -> Icons.Default.Build to "Xây dựng"
+                ExecutionMode.UNIFIED -> Icons.Default.RocketLaunch to "Hợp nhất"
             }
 
             Surface(
@@ -436,7 +436,7 @@ fun RoadmapCard(
                 ) {
                     Text(
                         text = when {
-                            isAllCompleted -> "Completed"
+                            isAllCompleted -> "Hoàn tất"
                             isApproved -> "Approved"
                             else -> "Awaiting Approval"
                         },

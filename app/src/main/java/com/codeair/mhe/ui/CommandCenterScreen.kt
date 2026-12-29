@@ -254,8 +254,8 @@ private fun CommandSectionCard(title: String, content: @Composable () -> Unit) {
 
 private fun sessionStatusLabel(status: AgentSessionStatus): String = when (status) {
     AgentSessionStatus.RUNNING -> "Running"
-    AgentSessionStatus.COMPLETED -> "Completed"
-    AgentSessionStatus.FAILED -> "Failed"
+    AgentSessionStatus.COMPLETED -> "Hoàn tất"
+    AgentSessionStatus.FAILED -> "Thất bại"
     AgentSessionStatus.INTERRUPTED -> "Interrupted"
 }
 

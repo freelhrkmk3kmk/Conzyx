@@ -1046,7 +1046,7 @@ fun CodeEditorScreen(
                     if (dirty && !readOnly) {
                         add(
                             HeaderMenuItem(
-                                "Save file",
+                                "Lưu tệp",
                                 onClick = {
                                     val textToSave = value.text
                                     scope.launch {
@@ -1188,7 +1188,7 @@ fun CodeEditorScreen(
                                     ) {
                                         Icon(
                                             Icons.Default.Close,
-                                            contentDescription = "Close tab",
+                                            contentDescription = "Đóng tab",
                                             modifier = Modifier.size(13.dp),
                                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                         )

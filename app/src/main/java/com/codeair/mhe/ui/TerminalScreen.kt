@@ -1296,7 +1296,7 @@ fun EmbeddedTerminalPanel(
                     when {
                         isRunning -> "Running"
                         exitCode == 0 -> "Done"
-                        exitCode != null -> "Failed"
+                        exitCode != null -> "Thất bại"
                         else -> "Ready"
                     },
                     color = if (isRunning) PocketOrange else PocketGreen,

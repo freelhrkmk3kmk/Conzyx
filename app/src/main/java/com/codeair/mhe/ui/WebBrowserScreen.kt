@@ -1078,7 +1078,7 @@ fun PreviewTab(
                                             ) {
                                                 Icon(
                                                     imageVector = Icons.Default.Close,
-                                                    contentDescription = "Close tab",
+                                                    contentDescription = "Đóng tab",
                                                     modifier = Modifier.size(11.dp),
                                                     tint = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
                                                 )
@@ -2065,7 +2065,7 @@ private fun BrowserTabsScreen(
                             }
                         }
                         IconButton(onClick = { onCloseTab(tab.id) }, modifier = Modifier.size(48.dp)) {
-                            Icon(Icons.Default.Close, contentDescription = "Close tab", modifier = Modifier.size(16.dp))
+                            Icon(Icons.Default.Close, contentDescription = "Đóng tab", modifier = Modifier.size(16.dp))
                         }
                     }
                 }

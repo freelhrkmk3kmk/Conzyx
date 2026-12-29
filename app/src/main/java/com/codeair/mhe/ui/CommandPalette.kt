@@ -215,7 +215,7 @@ fun CommandPalette(
                 FilterChip(
                     selected = selectedCategory == PaletteActionCategory.BUILD,
                     onClick = { selectedCategory = if (selectedCategory == PaletteActionCategory.BUILD) null else PaletteActionCategory.BUILD },
-                    label = { Text("Build", fontSize = 11.sp) },
+                    label = { Text("Xây dựng", fontSize = 11.sp) },
                     colors = searchChipColors(),
                 )
             }

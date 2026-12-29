@@ -412,7 +412,7 @@ fun MetaAutomationDialog(
                             onClick = { viewModel.tryAgain() },
                             colors = ButtonDefaults.buttonColors(containerColor = PocketOrange, contentColor = Color.Black),
                             modifier = Modifier.fillMaxWidth(),
-                        ) { Text("Try again", maxLines = 1, softWrap = false) }
+                        ) { Text("Thử lại", maxLines = 1, softWrap = false) }
                     }
                 }
             }
@@ -590,7 +590,7 @@ private fun GoLiveOrderChecklist(steps: List<MetaGoLiveStep>) {
                         when (step.state) {
                             MetaGoLiveStepState.FAILED -> Icon(
                                 Icons.Default.Close,
-                                contentDescription = "Failed",
+                                contentDescription = "Thất bại",
                                 modifier = Modifier.size(14.dp),
                                 tint = MaterialTheme.colorScheme.error,
                             )

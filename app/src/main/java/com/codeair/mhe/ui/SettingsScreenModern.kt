@@ -432,7 +432,7 @@ fun SettingsScreen(
                 }
                 item {
                     SettingsRow(
-                        title = "Notifications",
+                        title = "Thông báo",
                         subtitle = if (quietHoursEnabled) "Quiet hours on · 10pm-7am" else "Quiet hours off",
                         icon = Icons.Default.Notifications,
                         onClick = { expanded = SettingsSection.NOTIFICATIONS },
@@ -455,7 +455,7 @@ fun SettingsScreen(
                     )
                 }
                 item {
-                    SettingsGroupLabel("Connected")
+                    SettingsGroupLabel("Đã kết nối")
                 }
                 item {
                     SettingsRow(
@@ -513,7 +513,7 @@ fun SettingsScreen(
                     SettingsBackBar(
                         title = when (expanded) {
                             SettingsSection.GENERAL -> "General"
-                            SettingsSection.NOTIFICATIONS -> "Notifications"
+                            SettingsSection.NOTIFICATIONS -> "Thông báo"
                             SettingsSection.ACCOUNT -> "Account"
                             SettingsSection.USAGE -> "Usage"
                             SettingsSection.APPEARANCE -> "Appearance"
@@ -925,9 +925,9 @@ fun SettingsScreen(
                         item {
                             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    ModernThemeChoice("Dark", Icons.Default.DarkMode, state.themeMode == AppThemeMode.DARK, { onSetThemeMode(AppThemeMode.DARK) }, Modifier.weight(1f))
-                                    ModernThemeChoice("Light", Icons.Default.LightMode, state.themeMode == AppThemeMode.LIGHT, { onSetThemeMode(AppThemeMode.LIGHT) }, Modifier.weight(1f))
-                                    ModernThemeChoice("System", Icons.Default.PhoneAndroid, state.themeMode == AppThemeMode.SYSTEM, { onSetThemeMode(AppThemeMode.SYSTEM) }, Modifier.weight(1f))
+                                    ModernThemeChoice("Tối", Icons.Default.DarkMode, state.themeMode == AppThemeMode.DARK, { onSetThemeMode(AppThemeMode.DARK) }, Modifier.weight(1f))
+                                    ModernThemeChoice("Sáng", Icons.Default.LightMode, state.themeMode == AppThemeMode.LIGHT, { onSetThemeMode(AppThemeMode.LIGHT) }, Modifier.weight(1f))
+                                    ModernThemeChoice("Theo hệ thống", Icons.Default.PhoneAndroid, state.themeMode == AppThemeMode.SYSTEM, { onSetThemeMode(AppThemeMode.SYSTEM) }, Modifier.weight(1f))
                                 }
                             }
                         }
@@ -1631,7 +1631,7 @@ fun SettingsScreen(
                         TextButton(
                             onClick = { onClearSecurityAuditLogs() },
                         ) {
-                            Icon(Icons.Default.DeleteSweep, contentDescription = "Clear logs", modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.error)
+                            Icon(Icons.Default.DeleteSweep, contentDescription = "Xoá nhật ký", modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.error)
                             Spacer(Modifier.width(4.dp))
                             Text("Xoá sạch", color = MaterialTheme.colorScheme.error, fontSize = 12.sp)
                         }
@@ -1913,7 +1913,7 @@ private fun EnvironmentUpdateCenter() {
             if (loading) CircularProgressIndicator(Modifier.size(17.dp), strokeWidth = 2.dp)
             else Icon(Icons.Default.Refresh, null, Modifier.size(17.dp))
             Spacer(Modifier.width(7.dp))
-            Text(if (loading) "Checking…" else "Check updates")
+            Text(if (loading) "Checking…" else "Kiểm tra cập nhật")
         }
         message?.let { Text(it, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         operationMessage?.let { Text(it, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant) }
@@ -1996,7 +1996,7 @@ private fun EnvironmentUpdateCenter() {
                                 Text(
                                     when {
                                         busyId == component.id -> "Working…"
-                                        failedId == component.id -> "Try again"
+                                        failedId == component.id -> "Thử lại"
                                         installedState?.currentVersion == null -> "Install"
                                         else -> "Update"
                                     },
@@ -3148,10 +3148,10 @@ private fun AccountSectionContent(
                 Text("GitHub account", fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(
                     when (githubAuthStatus) {
-                        GitHubAuthStatus.CONNECTED -> "Connected"
+                        GitHubAuthStatus.CONNECTED -> "Đã kết nối"
                         GitHubAuthStatus.STARTING, GitHubAuthStatus.AWAITING_USER -> "Connecting…"
                         GitHubAuthStatus.ERROR -> "Connection failed"
-                        else -> "Not connected"
+                        else -> "Chưa kết nối"
                     } + (githubLogin?.let { " · @$it" } ?: ""),
                     fontSize = 11.5.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,

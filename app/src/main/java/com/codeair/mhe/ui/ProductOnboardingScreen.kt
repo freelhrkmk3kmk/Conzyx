@@ -146,7 +146,7 @@ fun ProductOnboardingScreen(
                 "Battery: unrestricted, so long tasks keep running when the screen locks",
                 "Storage: your projects live privately on this device",
             ),
-            badges = listOf("Notifications", "Battery", "Storage"),
+            badges = listOf("Thông báo", "Battery", "Bộ nhớ"),
             quote = "Nothing leaves this phone unless you send it.",
         ),
         OnboardingTourSlide(
@@ -267,7 +267,7 @@ fun ProductOnboardingScreen(
                 val page = pagerState.currentPage
                 when (page) {
                     0 -> {
-                        // Welcome: green "Get started" proceeds; "I have an
+                        // Welcome: green "Bắt đầu ngay" proceeds; "I have an
                         // account" really opens sign-in.
                         Button(
                             onClick = { scope.launch { pagerState.animateScrollToPage(1) } },
@@ -277,7 +277,7 @@ fun ProductOnboardingScreen(
                                 containerColor = PocketOrange, contentColor = Color.Black,
                             ),
                         ) {
-                            Text("Get started", fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+                            Text("Bắt đầu ngay", fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
                         }
                         Button(
                             onClick = onSignIn,
@@ -391,7 +391,7 @@ private fun PermissionsSlide(
         )
         OnboardingPermissionRow(
             icon = Icons.Default.Notifications,
-            title = "Notifications",
+            title = "Thông báo",
             subtitle = "For run finished alerts",
             granted = notificationsGranted,
             actionLabel = if (notificationsNeedRequest) "Allow" else "Allowed",

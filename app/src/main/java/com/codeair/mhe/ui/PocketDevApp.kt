@@ -377,7 +377,7 @@ private enum class WorkspaceTab(val label: String, val icon: ImageVector) {
     FILES("Files", Icons.Default.Folder),
     STUDIO("Studio", Icons.Default.CallMerge),
     TERMINAL("Terminal", Icons.Default.Terminal),
-    CHANGES("Changes", Icons.Default.Code),
+    CHANGES("Thay đổi", Icons.Default.Code),
     PREVIEW("Browser", Icons.Default.Language),
 }
 
@@ -1134,7 +1134,7 @@ private fun BackgroundTaskSetupScreen(
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
             ) {
                 Column {
-                    PermissionSummaryRow(Icons.Default.Notifications, "Notifications", notificationGranted, currentStep == 0)
+                    PermissionSummaryRow(Icons.Default.Notifications, "Thông báo", notificationGranted, currentStep == 0)
                     HorizontalDivider(modifier = Modifier.padding(start = 58.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                     PermissionSummaryRow(Icons.Default.BatterySaver, "Background", batteryGranted, currentStep == 1)
                     HorizontalDivider(modifier = Modifier.padding(start = 58.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
@@ -1295,7 +1295,7 @@ private fun PermissionSummaryRow(
         )
         when {
             complete -> Icon(Icons.Default.Check, "Complete", tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
-            active -> Text("Required", color = MaterialTheme.colorScheme.primary, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+            active -> Text("Bắt buộc", color = MaterialTheme.colorScheme.primary, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
             else -> Text("Tiếp theo", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
         }
     }
@@ -2486,7 +2486,7 @@ private fun StartupErrorScreen(
             Icon(Icons.Default.Warning, null, Modifier.size(56.dp), tint = MaterialTheme.colorScheme.error)
             Spacer(Modifier.height(20.dp))
             Text(
-                if (isOffline) "You're offline" else "Conzyx couldn't finish starting",
+                if (isOffline) "You're offline" else "Conzyx không thể khởi động xong",
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center,
@@ -2508,7 +2508,7 @@ private fun StartupErrorScreen(
                 ) {
                     Icon(Icons.Default.ContentCopy, null, modifier = Modifier.size(17.dp))
                     Spacer(Modifier.width(8.dp))
-                    Text("Copy logs")
+                    Text("Sao chép nhật ký")
                 }
             }
             Spacer(Modifier.height(24.dp))
@@ -2528,16 +2528,16 @@ private fun StartupErrorScreen(
                 }
                 Spacer(Modifier.height(10.dp))
                 OutlinedButton(onClick = onRetry, modifier = Modifier.fillMaxWidth()) {
-                    Text("Try again")
+                    Text("Thử lại")
                 }
             } else {
-                Button(onClick = onRetry, modifier = Modifier.fillMaxWidth()) { Text("Try again") }
+                Button(onClick = onRetry, modifier = Modifier.fillMaxWidth()) { Text("Thử lại") }
             }
             Spacer(Modifier.height(10.dp))
             OutlinedButton(onClick = onBackToSetup, modifier = Modifier.fillMaxWidth()) {
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, null, modifier = Modifier.size(17.dp))
                 Spacer(Modifier.width(8.dp))
-                Text("Setup options")
+                Text("Tùy chọn cài đặt")
             }
         }
     }
@@ -3612,7 +3612,7 @@ private fun DeviceCheckStep(context: Context, onContinue: () -> Unit) {
         BrandMark()
         Text("Your phone is the workspace", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
         Text("Conzyx checks compatibility before downloading the private Linux runtime.", color = MaterialTheme.colorScheme.onSurfaceVariant)
-        CheckRow(Icons.Default.Memory, "Memory", "$totalRamLabel GB usable · ${if (totalRamGb >= 7.5) "Full mode" else "Lite mode"}", true)
+        CheckRow(Icons.Default.Memory, "Bộ nhớ AI", "$totalRamLabel GB usable · ${if (totalRamGb >= 7.5) "Full mode" else "Lite mode"}", true)
         CheckRow(Icons.Default.Code, "Processor", Build.SUPPORTED_ABIS.firstOrNull() ?: "Unknown", arm64)
         CheckRow(Icons.Default.Storage, "Android", "Android ${Build.VERSION.RELEASE}", true)
         Surface(color = MaterialTheme.colorScheme.surfaceVariant, shape = RoundedCornerShape(16.dp)) {
@@ -5005,7 +5005,7 @@ private fun ProjectsScreen(
                                 fontSize = 13.sp,
                             )
                             Button(onClick = onStartGitHubLogin, modifier = Modifier.fillMaxWidth()) {
-                                Text(if (state.githubAuthStatus == GitHubAuthStatus.ERROR) "Try again" else "Sign in")
+                                Text(if (state.githubAuthStatus == GitHubAuthStatus.ERROR) "Thử lại" else "Sign in")
                             }
                         }
                         GitHubAuthStatus.STARTING -> Column(modifier = Modifier.fillMaxWidth()) {
@@ -5586,7 +5586,7 @@ private fun ProjectCard(
                         onClick = { menuOpen = false; renameText = project.name; showRename = true },
                     )
                     DropdownMenuItem(
-                        text = { Text("Delete project") },
+                        text = { Text("Xoá dự án") },
                         leadingIcon = { Icon(Icons.Default.Delete, null, tint = MaterialTheme.colorScheme.error) },
                         onClick = { menuOpen = false; showDelete = true },
                     )
@@ -5634,7 +5634,7 @@ private fun formatRelativeTime(millis: Long): String {
 private fun sessionStatusLabel(status: com.codeair.mhe.session.AgentSessionStatus): String = when (status) {
     com.codeair.mhe.session.AgentSessionStatus.COMPLETED -> "Done"
     com.codeair.mhe.session.AgentSessionStatus.RUNNING -> "Running"
-    com.codeair.mhe.session.AgentSessionStatus.FAILED -> "Failed"
+    com.codeair.mhe.session.AgentSessionStatus.FAILED -> "Thất bại"
     com.codeair.mhe.session.AgentSessionStatus.INTERRUPTED -> "Stopped"
 }
 
@@ -5831,7 +5831,7 @@ private fun ReadOnlyProjectScreen(
             ConzyxHeader(
                 onMenuClick = onOpenDrawer,
                 title = when (chatSubScreen) {
-                    ChatSubScreen.PLAN -> "Plan"
+                    ChatSubScreen.PLAN -> "Kế hoạch"
                     ChatSubScreen.APPROVALS -> "Approval"
                     ChatSubScreen.CHAT -> activeChat?.title?.takeIf { it.isNotBlank() } ?: project.name
                 },
@@ -6337,7 +6337,7 @@ private fun WorkspaceScreen(
                 ConzyxHeader(
                     onMenuClick = onOpenDrawer,
                     title = when {
-                        selectedTab == WorkspaceTab.CHAT && chatSubScreen == ChatSubScreen.PLAN -> "Plan"
+                        selectedTab == WorkspaceTab.CHAT && chatSubScreen == ChatSubScreen.PLAN -> "Kế hoạch"
                         selectedTab == WorkspaceTab.CHAT && chatSubScreen == ChatSubScreen.APPROVALS -> "Approval"
                         selectedTab == WorkspaceTab.CHAT ->
                             state.projectChats.firstOrNull { it.id == state.activeChatId }?.title
@@ -6407,7 +6407,7 @@ private fun WorkspaceScreen(
                             HeaderMenuItem("Studio") { selectedTab = WorkspaceTab.STUDIO },
                             HeaderMenuItem("Browser") { selectedTab = WorkspaceTab.PREVIEW },
                             HeaderMenuItem("Command") { selectedTab = WorkspaceTab.COMMAND },
-                            HeaderMenuItem("Changes") { selectedTab = WorkspaceTab.CHANGES },
+                            HeaderMenuItem("Thay đổi") { selectedTab = WorkspaceTab.CHANGES },
                             HeaderMenuItem(
                                 if (state.agentTerminalRunningProjects.isNotEmpty() ||
                                     state.agentTerminalDoneProjects.isNotEmpty()
@@ -7148,7 +7148,7 @@ private fun ChatSwitcherDialog(
                                         ) {
                                             Icon(
                                                 Icons.Default.Delete,
-                                                contentDescription = "Delete chat",
+                                                contentDescription = "Xoá cuộc trò chuyện",
                                                 tint = MaterialTheme.colorScheme.error,
                                                 modifier = Modifier.size(16.dp),
                                             )
@@ -9089,7 +9089,7 @@ private fun ModeExplanationCard(
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
                 ) {
                     Row(modifier = Modifier.padding(3.dp)) {
-                        ModeSegOption("Build", active = isCodeMode, onClick = { onSelectMode(ExecutionMode.BUILD) })
+                        ModeSegOption("Xây dựng", active = isCodeMode, onClick = { onSelectMode(ExecutionMode.BUILD) })
                         ModeSegOption("Chat", active = !isCodeMode, onClick = { onSelectMode(ExecutionMode.PLAN) })
                     }
                 }
@@ -9794,7 +9794,7 @@ private fun MessageBubble(
                                 Icon(Icons.Default.RocketLaunch, null, tint = PocketOrange, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(10.dp))
                                 Column(Modifier.weight(1f)) {
-                                    Text(message.roadmap.title.ifBlank { "Plan" }, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    Text(message.roadmap.title.ifBlank { "Kế hoạch" }, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                     Text("${message.roadmap.steps.size} steps · ${if (message.roadmap.isApproved) "Approved" else "Review plan"}", fontSize = 11.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                                 Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -9906,7 +9906,7 @@ private fun ApprovalBanner(
                 OutlinedButton(
                     onClick = { onApprovalWithLevel(com.codeair.mhe.security.PermissionLevel.DENY, false) },
                     modifier = Modifier.weight(1f).heightIn(min = 48.dp),
-                ) { Text("Reject", fontSize = 13.sp, maxLines = 1) }
+                ) { Text("Từ chối", fontSize = 13.sp, maxLines = 1) }
                 OutlinedButton(
                     onClick = { onApprovalWithLevel(com.codeair.mhe.security.PermissionLevel.CHAT, true) },
                     modifier = Modifier.weight(1f).heightIn(min = 48.dp),
@@ -9942,7 +9942,7 @@ private fun ApprovalCard(
                     },
                     modifier = Modifier.weight(1f),
                 ) {
-                    Text("Reject", fontSize = 12.sp)
+                    Text("Từ chối", fontSize = 12.sp)
                 }
 
                 // Chat: same approval, but the grant is scoped to this
@@ -10006,7 +10006,7 @@ private fun ChangesTab(
                 border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)),
             ) {
                 Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp)) {
-                    Text("Changes", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                    Text("Thay đổi", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                     Text("Review everything the AI changed.", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
@@ -10182,7 +10182,7 @@ private fun ChangesTab(
                                     contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
                                 ) {
                                     Text(
-                                        if (showAllCheckpoints) "Show less" else "Show all ${checkpoints.size} checkpoints",
+                                        if (showAllCheckpoints) "Thu gọn" else "Show all ${checkpoints.size} checkpoints",
                                         fontSize = 12.sp,
                                     )
                                 }

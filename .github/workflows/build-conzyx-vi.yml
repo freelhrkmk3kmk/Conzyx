@@ -33,10 +33,10 @@ jobs:
           yes | "${SDKMANAGER}" --licenses >/dev/null || true
           "${SDKMANAGER}" "platform-tools" "platforms;android-36" "ndk;26.1.10909125" "cmake;3.22.1"
 
-      - name: Build Offline Debug APK
+      - name: Build Online Debug APK
         run: |
           chmod +x gradlew
-          ./gradlew :app:assembleOfflineDebug --no-daemon --stacktrace
+          ./gradlew :app:assembleOnlineDebug --no-daemon --stacktrace
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4

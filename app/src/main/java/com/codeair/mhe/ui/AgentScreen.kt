@@ -141,7 +141,7 @@ private data class KeyConnectionStatus(
     val message: String,
     val successful: Boolean? = null,
     val providerMessage: String? = null,
-    val label: String = if (successful == true) "Verified" else "Failed",
+    val label: String = if (successful == true) "Verified" else "Thất bại",
 )
 
 /** Fallback Antigravity CLI model slugs, shown only when the live `agy models` refresh returns nothing. Bare model slugs only: effort is selected separately and never baked into the slug; the live refresh stays the source of truth. */
@@ -195,7 +195,7 @@ internal fun formatRunElapsed(startedAtMillis: Long, nowMillis: Long): String {
 internal fun sessionRunLabel(status: AgentSessionStatus): String = when (status) {
     AgentSessionStatus.RUNNING -> "Running"
     AgentSessionStatus.COMPLETED -> "Done"
-    AgentSessionStatus.FAILED -> "Failed"
+    AgentSessionStatus.FAILED -> "Thất bại"
     AgentSessionStatus.INTERRUPTED -> "Stopped"
 }
 
@@ -419,7 +419,7 @@ fun AgentScreen(
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text("Select Model", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                        Text("Chọn mô hình", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                         Text(
                             "${filteredAntigravityModels.size} available for Antigravity",
                             fontSize = 12.sp,
@@ -997,7 +997,7 @@ fun AgentScreen(
                                             modifier = Modifier.fillMaxWidth(),
                                             shape = RoundedCornerShape(12.dp),
                                         ) {
-                                            Text(if (state.agentInstallFailedKind == viewedAgent) "Try again" else "Install", fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                                            Text(if (state.agentInstallFailedKind == viewedAgent) "Thử lại" else "Install", fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                                         }
                                     }
                                 }
@@ -1213,7 +1213,7 @@ fun AgentScreen(
                                             statusOk = true
                                             activeKeyId?.let {
                                                 keyConnectionStatuses = keyConnectionStatuses +
-                                                    (it to KeyConnectionStatus("Subscription token saved", true, label = "Saved"))
+                                                    (it to KeyConnectionStatus("Subscription token saved", true, label = "Đã lưu"))
                                             }
                                         } else when (val result = onValidateProvider(profile, apiKey.trim(), models)) {
                                             is ConnectionValidation.Success -> {
@@ -1486,7 +1486,7 @@ private fun AgentAntigravityCard(
                     Column(Modifier.weight(1f)) {
                         val email = auth.accountEmail
                         Text(
-                            email ?: if (auth.status == AntigravityAuthStatus.SIGNED_IN) "Connected" else "Not signed in",
+                            email ?: if (auth.status == AntigravityAuthStatus.SIGNED_IN) "Đã kết nối" else "Not signed in",
                             fontWeight = FontWeight.SemiBold,
                             fontSize = 13.sp,
                             color = MaterialTheme.colorScheme.onSurface,
@@ -2543,7 +2543,7 @@ private fun AgentCodexCard(
                     dshApi = "openai-completions",
                 )
                 if (apiKey.isNotBlank()) {
-                    // Medium: "Saved" used to show unconditionally, even if
+                    // Medium: "Đã lưu" used to show unconditionally, even if
                     // the Keystore write threw. The tick now reflects the
                     // actual save outcome; a failure shows its reason.
                     val result = runCatching { onSaveProvider(profile, apiKey.trim()) }
@@ -2559,7 +2559,7 @@ private fun AgentCodexCard(
                 Icon(Icons.Default.Check, null, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(8.dp))
             }
-            Text(if (savedTick) "Saved" else "Save", fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+            Text(if (savedTick) "Đã lưu" else "Save", fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
         }
         saveError?.let {
             Text(it, fontSize = 11.sp, color = MaterialTheme.colorScheme.error)
@@ -2699,7 +2699,7 @@ private fun AgentCustomCard(
                     dshApi = apiType,
                 )
                 if (apiKey.isNotBlank()) {
-                    // Medium: "Saved" used to show unconditionally, even if
+                    // Medium: "Đã lưu" used to show unconditionally, even if
                     // the Keystore write threw. The tick now reflects the
                     // actual save outcome; a failure shows its reason.
                     val result = runCatching { onSaveProvider(profile, apiKey.trim()) }
@@ -2715,7 +2715,7 @@ private fun AgentCustomCard(
                 Icon(Icons.Default.Check, null, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(8.dp))
             }
-            Text(if (savedTick) "Saved" else "Save", fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+            Text(if (savedTick) "Đã lưu" else "Save", fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
         }
         saveError?.let {
             Text(it, fontSize = 11.sp, color = MaterialTheme.colorScheme.error)
@@ -2792,7 +2792,7 @@ private fun AgentUpdateBlock(
                         Icon(Icons.Default.Refresh, contentDescription = null, tint = PocketOrange.copy(alpha = if (canCheck) 1f else 0.38f), modifier = Modifier.size(14.dp))
                     }
                     Spacer(Modifier.width(5.dp))
-                    Text("Check updates", color = PocketOrange.copy(alpha = if (canCheck) 1f else 0.38f), fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                    Text("Kiểm tra cập nhật", color = PocketOrange.copy(alpha = if (canCheck) 1f else 0.38f), fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
                 }
             }
         }
@@ -2846,7 +2846,7 @@ private fun AgentUpdateBlock(
                             enabled = state.agentUpdating == null && state.agentInstalling == null,
                             shape = RoundedCornerShape(10.dp),
                         ) {
-                            Text(if (state.agentUpdateFailedKind == agent) "Try again" else "Update", fontSize = 12.sp, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                            Text(if (state.agentUpdateFailedKind == agent) "Thử lại" else "Update", fontSize = 12.sp, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                         }
                     }
                 }

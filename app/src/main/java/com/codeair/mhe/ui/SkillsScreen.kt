@@ -615,7 +615,7 @@ fun SkillsScreen(
                                             Icon(Icons.Default.Refresh, null, Modifier.size(16.dp))
                                         }
                                         Spacer(Modifier.width(6.dp))
-                                        Text("Check updates", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                        Text("Kiểm tra cập nhật", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                     }
                                     message?.let { Text(it, fontSize = 11.sp, color = MaterialTheme.colorScheme.primary) }
                                 }
@@ -916,7 +916,7 @@ private fun AddSkillFolderDialog(
         },
         confirmButton = {
             Button(onClick = { onCreate(trimmed) }, enabled = valid, colors = pocketCtaColors()) {
-                Text("Create folder", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text("Tạo thư mục", maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         },
         dismissButton = {
