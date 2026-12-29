@@ -112,6 +112,14 @@ import com.codeair.mhe.runtime.SkillInfo
 import com.codeair.mhe.runtime.SkillScanReport
 import com.codeair.mhe.runtime.SkillManager
 import com.codeair.mhe.runtime.SkillSearchResult
+import com.codeair.mhe.runtime.SkillSlashCommand
+import com.codeair.mhe.runtime.parseSkillSlashCommand
+import com.codeair.mhe.runtime.skillDefaultTask
+import com.codeair.mhe.runtime.skillDisabledText
+import com.codeair.mhe.runtime.skillLoadedText
+import com.codeair.mhe.runtime.skillNotFoundText
+import com.codeair.mhe.runtime.skillSlashHelpText
+import com.codeair.mhe.runtime.skillSlashListText
 import com.codeair.mhe.runtime.AndroidAppInstaller
 import com.codeair.mhe.runtime.NotificationCoordinator
 import com.codeair.mhe.runtime.ProjectBridgePool
@@ -4519,7 +4527,53 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private fun sanitizeAttachmentName(name: String): String =
         agentChatController.sanitizeAttachmentName(name)
 
+    /**
+     * Issue 10: `/skill` in the chat composer. List, help and a missing or
+     * disabled skill answer in chat and start no agent task, even while a
+     * task runs or the agent is signed out. A valid invocation falls
+     * through to the normal guards and queue; [beginSession] loads the
+     * real SKILL.md into the agent context when the task actually starts,
+     * so a queued invocation loads it too. Terminal input never reaches
+     * this function, so `/skill` in the terminal stays a terminal command.
+     */
     fun sendPrompt(prompt: String, roleId: String? = null, teamRoleId: String? = null) {
+        val slash = if (roleId == null && teamRoleId == null) {
+            parseSkillSlashCommand(prompt)
+        } else {
+            null
+        }
+        when (slash) {
+            SkillSlashCommand.ListSkills -> {
+                appendSkillSlashReply(prompt.trim(), skillSlashListText(skillManager.installed()))
+                return
+            }
+            SkillSlashCommand.Help -> {
+                appendSkillSlashReply(prompt.trim(), skillSlashHelpText())
+                return
+            }
+            is SkillSlashCommand.Invoke -> {
+                when (val load = skillManager.loadInvokedSkill(slash.name)) {
+                    is SkillManager.InvokedSkillLoad.Loaded -> Unit // normal flow below
+                    is SkillManager.InvokedSkillLoad.NotInstalled -> {
+                        appendSkillSlashReply(prompt.trim(), skillNotFoundText(load.name))
+                        return
+                    }
+                    is SkillManager.InvokedSkillLoad.Disabled -> {
+                        appendSkillSlashReply(prompt.trim(), skillDisabledText(load.skill.name))
+                        return
+                    }
+                    is SkillManager.InvokedSkillLoad.Unreadable -> {
+                        appendSkillSlashReply(
+                            prompt.trim(),
+                            "Skill \"${load.skill.name}\" could not be loaded because ${load.reason}, " +
+                                "so no task was started. Reinstall the skill, then try again.",
+                        )
+                        return
+                    }
+                }
+            }
+            null -> Unit
+        }
         if (permissionPolicyEngine.isEmergencyKillSwitchEngaged()) {
             _state.update { it.copy(toastMessage = "Emergency kill switch is ACTIVE — agent sessions are blocked until it is turned off.") }
             return
@@ -4546,12 +4600,33 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             return
         }
         val baseText = prompt.trim().ifBlank { "Please review the attached files." }
-        val requestText = if (preferences.webSearchEnabled) {
+        // A /skill invocation keeps its raw text so beginSession (and the
+        // queue drain) can parse it and load the SKILL.md; beginSession
+        // adds the web-search instruction to the extracted task instead.
+        val requestText = if (preferences.webSearchEnabled && slash !is SkillSlashCommand.Invoke) {
             "Use web search for current facts before answering, and cite the sources you used.\n\n$baseText"
         } else {
             baseText
         }
         beginSession(project, requestText, attachments, roleId = roleId, teamRoleId = teamRoleId)
+    }
+
+    /** Appends a `/skill` exchange to the active chat. Starts no task. */
+    private fun appendSkillSlashReply(userText: String, replyText: String) {
+        if (_state.value.activeProject == null) {
+            _state.update { it.copy(toastMessage = "Open a project first, then use /skill in its chat.") }
+            return
+        }
+        _state.update { current ->
+            current.copy(
+                messages = current.messages +
+                    ChatMessage(fromUser = true, text = userText) +
+                    ChatMessage(fromUser = false, text = replyText),
+                // Keep autocomplete in step with the registry just read.
+                skills = skillManager.installed(),
+            )
+        }
+        persistMessages()
     }
 
 
@@ -4652,6 +4727,76 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         // No same-project running guard and no max-agents queue: a task in one
         // chat must never block starting an agent in another chat/project.
         val targetChatId = chatId ?: _state.value.activeChatId ?: return
+        // Issue 10: resolve a /skill invocation at task start, so a queued
+        // prompt loads the real SKILL.md when it drains, not when typed.
+        // The chat keeps showing the raw command; the agent gets the task
+        // plus the loaded skill context. List/help or a skill that went
+        // missing while queued answer in chat and start no session.
+        var effectiveTask = requestText
+        var invokedSkillContext = ""
+        var loadedSkillName: String? = null
+        val slash = if (roleId == null && teamRoleId == null) {
+            parseSkillSlashCommand(requestText)
+        } else {
+            null
+        }
+        when (slash) {
+            SkillSlashCommand.ListSkills, SkillSlashCommand.Help -> {
+                val reply = if (slash == SkillSlashCommand.Help) {
+                    skillSlashHelpText()
+                } else {
+                    skillSlashListText(skillManager.installed())
+                }
+                updateSessionScoped(project.id, targetChatId) { current ->
+                    current.copy(
+                        messages = current.messages +
+                            ChatMessage(fromUser = true, text = requestText) +
+                            ChatMessage(fromUser = false, text = reply),
+                    )
+                }
+                if (targetChatId == _state.value.activeChatId) persistMessages()
+                else persistProjectMessages(project.id, targetChatId)
+                return
+            }
+            is SkillSlashCommand.Invoke -> {
+                when (val load = skillManager.loadInvokedSkill(slash.name)) {
+                    is SkillManager.InvokedSkillLoad.Loaded -> {
+                        invokedSkillContext = load.context
+                        loadedSkillName = load.skill.name
+                        val task = slash.task.ifBlank { skillDefaultTask(load.skill.name) }
+                        effectiveTask = if (preferences.webSearchEnabled) {
+                            "Use web search for current facts before answering, and cite the sources you used.\n\n$task"
+                        } else {
+                            task
+                        }
+                    }
+                    is SkillManager.InvokedSkillLoad.NotInstalled,
+                    is SkillManager.InvokedSkillLoad.Disabled,
+                    is SkillManager.InvokedSkillLoad.Unreadable,
+                    -> {
+                        val reply = when (load) {
+                            is SkillManager.InvokedSkillLoad.NotInstalled -> skillNotFoundText(load.name)
+                            is SkillManager.InvokedSkillLoad.Disabled -> skillDisabledText(load.skill.name)
+                            is SkillManager.InvokedSkillLoad.Unreadable ->
+                                "Skill \"${load.skill.name}\" could not be loaded because ${load.reason}, " +
+                                    "so no task was started. Reinstall the skill, then try again."
+                            is SkillManager.InvokedSkillLoad.Loaded -> "" // unreachable
+                        }
+                        updateSessionScoped(project.id, targetChatId) { current ->
+                            current.copy(
+                                messages = current.messages +
+                                    ChatMessage(fromUser = true, text = requestText) +
+                                    ChatMessage(fromUser = false, text = reply),
+                            )
+                        }
+                        if (targetChatId == _state.value.activeChatId) persistMessages()
+                        else persistProjectMessages(project.id, targetChatId)
+                        return
+                    }
+                }
+            }
+            null -> Unit
+        }
         val sessionId = UUID.randomUUID().toString()
         sessionChats[sessionId] = targetChatId
         // Team step starting: the previous live step finished (the queue
@@ -4664,18 +4809,18 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 current.copy(teamRun = team?.let { teamStepStarted(it, teamRoleId, sessionId, System.currentTimeMillis()) } ?: current.teamRun)
             }
         }
-        val mentionedPaths = resolveMentionedWorkspacePaths(requestText, project)
+        val mentionedPaths = resolveMentionedWorkspacePaths(effectiveTask, project)
         updateActiveChatTitle(requestText, targetChatId)
         val mode = executionMode ?: _state.value.executionMode
-        val modeInstruction = agentChatController.buildModeInstruction(mode, requestText)
+        val modeInstruction = agentChatController.buildModeInstruction(mode, effectiveTask)
         // Scoped state: the active chat mutates _state directly, a background
         // chat mutates its stash copy (updateSessionScoped routes both).
-        updateSessionScoped(project.id, targetChatId) { startSessionState(it, requestText, attachments) }
+        updateSessionScoped(project.id, targetChatId) { startSessionState(it, requestText, attachments, loadedSkillName) }
         val workspaceDir = File(getApplication<Application>().filesDir, "projects/${project.id}")
         agentOrchestrator.startTask(
             projectId = project.id,
             workspaceDir = workspaceDir,
-            userGoal = requestText,
+            userGoal = effectiveTask,
             plan = emptyList(),
             autoCheckpoints = project.autoCheckpoints,
         )
@@ -4695,12 +4840,15 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         else persistProjectMessages(project.id, targetChatId)
         val history = agentChatController.compactSystemMessageDumps(scopedAfterStart.messages)
         val runtimePrompt = agentChatController.buildEnrichedPrompt(
-            requestText = requestText,
+            requestText = effectiveTask,
             modeInstruction = modeInstruction,
             mentionedPaths = mentionedPaths,
             attachments = attachments,
             guestRoot = guestRootFor(project),
-            skillContext = skillManager.buildPromptContext(state.value.agentKind),
+            skillContext = listOf(
+                skillManager.buildPromptContext(state.value.agentKind),
+                invokedSkillContext,
+            ).filter(String::isNotBlank).joinToString("\n\n"),
         )
         failedApiKeyIds.clear()
         val bridge = sessionBridge(project.id)
@@ -4735,7 +4883,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 val context = contextEngine.buildPromptContext(
                     projectId = request.project.id,
                     workspace = workspace,
-                    request = requestText,
+                    request = effectiveTask,
                     mentionedPaths = mentionedPaths,
                     maxReferences = 12,
                 )
@@ -4772,12 +4920,15 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         current: AppUiState,
         requestText: String,
         attachments: List<ChatAttachment>,
+        loadedSkillName: String? = null,
     ): AppUiState {
         val startedAt = System.currentTimeMillis()
         val thinkItem = ActivityItem("Think", requestPlanningSummary(requestText, current.agentKind), false)
         val initialScratchpad = deriveScratchpadItems(current.activeRoadmap, listOf(thinkItem), true)
         return current.copy(
-            messages = current.messages + ChatMessage(fromUser = true, text = requestText, attachments = attachments),
+            messages = current.messages +
+                ChatMessage(fromUser = true, text = requestText, attachments = attachments) +
+                listOfNotNull(loadedSkillName?.let { ChatMessage(fromUser = false, text = skillLoadedText(it)) }),
             pendingAttachments = emptyList(),
             isRunning = true,
             streamingMessageId = null,
@@ -6089,6 +6240,17 @@ Your objective: Work directly on the request end-to-end. Do NOT output a roadmap
             if (skillContext.isNotBlank() && !effectivePrompt.contains(skillContext.take(30))) {
                 appendLine()
                 appendLine(skillContext)
+            }
+            // Issue 10: a resumed /skill task reloads its SKILL.md too.
+            val resumedSlash = parseSkillSlashCommand(effectivePrompt)
+            if (resumedSlash is SkillSlashCommand.Invoke) {
+                val load = skillManager.loadInvokedSkill(resumedSlash.name)
+                if (load is SkillManager.InvokedSkillLoad.Loaded &&
+                    !effectivePrompt.contains("<invoked_skill")
+                ) {
+                    appendLine()
+                    appendLine(load.context)
+                }
             }
         }
 

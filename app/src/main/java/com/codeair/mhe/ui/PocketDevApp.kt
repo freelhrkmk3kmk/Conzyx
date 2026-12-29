@@ -306,6 +306,8 @@ import com.codeair.mhe.model.projectSlug
 import com.codeair.mhe.runtime.RuntimeExecutionService
 import com.codeair.mhe.runtime.RuntimeInstaller
 import com.codeair.mhe.runtime.SkillInfo
+import com.codeair.mhe.runtime.skillAutocompleteQuery
+import com.codeair.mhe.runtime.skillAutocompleteSuggestions
 import com.codeair.mhe.runtime.NotificationCoordinator
 import com.codeair.mhe.runtime.RuntimeSetupService
 import com.codeair.mhe.runtime.supportsArm64Runtime
@@ -6358,6 +6360,7 @@ private fun WorkspaceScreen(
                     thinkingActive = state.liveThinking,
                     agentKind = state.agentKind,
                     workspaceFiles = state.workspaceFiles,
+                    skills = state.skills,
                     pendingAttachments = state.pendingAttachments,
                     onAttach = {
                         attachmentLauncher.launch(arrayOf("*/*"))
@@ -7684,6 +7687,8 @@ private fun ChatTab(
     thinkingActive: Boolean,
     agentKind: AgentKind,
     workspaceFiles: List<WorkspaceEntry>,
+    // Issue 10: installed skills for /skill autocomplete in the composer.
+    skills: List<SkillInfo> = emptyList(),
     pendingAttachments: List<ChatAttachment>,
     onAttach: () -> Unit,
     // P2b: camera capture (see WorkspaceScreen for the contract).
@@ -8361,6 +8366,64 @@ private fun ChatTab(
                 }
 
                 val canSend = prompt.isNotBlank() || pendingAttachments.isNotEmpty()
+
+                // Issue 10: /skill autocomplete. Shows while the skill name
+                // is being typed; a tap fills the name so the task can be
+                // written after it. Hidden once the task starts.
+                val skillQuery = skillAutocompleteQuery(prompt)
+                val skillSuggestions = if (skillQuery == null) {
+                    emptyList()
+                } else {
+                    skillAutocompleteSuggestions(skills, skillQuery)
+                }
+                if (skillSuggestions.isNotEmpty()) {
+                    Surface(
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(bottom = 8.dp),
+                        shape = RoundedCornerShape(14.dp),
+                        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.72f),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)),
+                    ) {
+                        Column(Modifier.fillMaxWidth()) {
+                            Text(
+                                "Skills",
+                                Modifier.padding(start = 14.dp, top = 10.dp, bottom = 5.dp),
+                                fontSize = 11.sp,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            skillSuggestions.forEach { suggestion ->
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clickable {
+                                            prompt = suggestion.insertText
+                                            mentionQuery = null
+                                        }
+                                        .padding(horizontal = 14.dp, vertical = 8.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Column(Modifier.fillMaxWidth()) {
+                                        Text(
+                                            "/skill ${suggestion.name}",
+                                            fontSize = 13.sp,
+                                            fontWeight = FontWeight.SemiBold,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                        )
+                                        Text(
+                                            suggestion.description,
+                                            fontSize = 11.sp,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
 
                 if (mentionCandidates.isNotEmpty()) {
                     Surface(
