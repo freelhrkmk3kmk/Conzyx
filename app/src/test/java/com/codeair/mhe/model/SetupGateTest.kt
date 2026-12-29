@@ -170,6 +170,30 @@ class SetupNoRepeatTest {
         org.junit.Assert.assertEquals(3, selected.size)
         org.junit.Assert.assertTrue(setupDownloadMb(AgentKind.CUSTOM, selected) < before)
     }
+    @org.junit.Test fun everyAgentTapSelectsOnSetupScreen() {
+        // Regression: setup renders onboardingAgentKind first, so a tap
+        // that only moved agentKind left Claude Code visibly selected
+        // and no other row ever lit up.
+        assertEquals(5, allAgentChoices().size)
+        for (tapped in allAgentChoices()) {
+            val selection = selectAgentState(tapped)
+            assertEquals(tapped, selection.agentKind)
+            assertEquals(tapped, selection.onboardingAgentKind)
+        }
+        // The wiring must use the transition and persist it, including
+        // the already active agent path that used to return early.
+        val candidates = listOf(
+            java.io.File("src/main/java/com/codeair/mhe/ui/MainViewModel.kt"),
+            java.io.File("app/src/main/java/com/codeair/mhe/ui/MainViewModel.kt"),
+        )
+        val source = candidates.firstOrNull { it.isFile }?.readText().orEmpty()
+        assertTrue(source.isNotEmpty())
+        val selectAgent = source.substringAfter("fun selectAgent(kind: AgentKind)")
+            .substringBefore("fun runAgent(kind: AgentKind)")
+        assertTrue(selectAgent.contains("selectAgentState(kind)"))
+        assertTrue(selectAgent.contains("preferences.onboardingAgentKind = selection.onboardingAgentKind"))
+        assertTrue(selectAgent.contains("onboardingAgentKind = selection.onboardingAgentKind"))
+    }
     @org.junit.Test fun onboardingLoginNeverRecreatesAgentOrProvider() {
         val candidates = listOf(
             java.io.File("src/main/java/com/codeair/mhe/ui/PocketDevApp.kt"),

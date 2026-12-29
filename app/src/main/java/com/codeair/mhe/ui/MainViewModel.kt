@@ -47,6 +47,7 @@ import com.codeair.mhe.model.dequeuePrompt
 import com.codeair.mhe.model.removeQueuedPrompt
 import com.codeair.mhe.model.moveQueuedPrompt
 import com.codeair.mhe.model.shouldDrainPromptQueue
+import com.codeair.mhe.model.selectAgentState
 import com.codeair.mhe.model.RoleAgent
 import com.codeair.mhe.model.TeamRunState
 import com.codeair.mhe.model.builtinRoleAgents
@@ -1658,7 +1659,18 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun selectAgent(kind: AgentKind) {
-        if (_state.value.agentKind == kind) return
+        // The setup screen renders onboardingAgentKind first. A tap must
+        // move that field too, in state and in preferences, or the old
+        // row stays visibly selected while the active agent changed
+        // underneath. Both fields move together, always.
+        val selection = selectAgentState(kind)
+        preferences.onboardingAgentKind = selection.onboardingAgentKind
+        if (_state.value.agentKind == kind) {
+            if (_state.value.onboardingAgentKind != kind) {
+                _state.update { it.copy(onboardingAgentKind = selection.onboardingAgentKind) }
+            }
+            return
+        }
         // Switching agents is instant: tapping another agent stops the current
         // session (if any) and activates the tapped one. No Stop-first step,
         // no restart, no stuck flag.
@@ -1681,7 +1693,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             // disabled until the selection belongs to that agent's list).
             val provider = runCatching { preferences.loadProvider(vault, kind) }.getOrElse { current.provider }
             current.copy(
-                agentKind = kind,
+                agentKind = selection.agentKind,
+                onboardingAgentKind = selection.onboardingAgentKind,
                 primaryAgentKind = if (selectingInitialAgent) kind else current.primaryAgentKind,
                 provider = provider,
                 // vault.list runs on the UI thread inside this state

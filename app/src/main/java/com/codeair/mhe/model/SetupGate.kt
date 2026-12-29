@@ -55,3 +55,19 @@ fun canEnterApp(onboardingComplete: Boolean): Boolean = onboardingComplete
 
 /** Project creation gate: blocked until setup is complete. */
 fun canCreateProject(onboardingComplete: Boolean): Boolean = onboardingComplete
+
+/**
+ * The two agent fields the UI reads: the active agent and the agent the
+ * setup screen renders as selected. They must never diverge. The setup
+ * screen renders the onboarding field first, so a tap that only moved
+ * the active field left the old row (usually Claude Code) visibly
+ * selected and the tapped row never lit up.
+ */
+data class AgentSelectionState(
+    val agentKind: AgentKind,
+    val onboardingAgentKind: AgentKind?,
+)
+
+/** One agent tap moves both fields to the tapped agent, always. */
+fun selectAgentState(tapped: AgentKind): AgentSelectionState =
+    AgentSelectionState(agentKind = tapped, onboardingAgentKind = tapped)
