@@ -109,24 +109,46 @@ class AppPreferences(private val context: Context) {
             hasSavedProvider = hasSavedProviderProfile(),
             antigravitySignedIn = antigravitySignedIn,
             appTourCompleted = appTourCompleted,
-            backgroundSetupComplete = backgroundSetupComplete,
             hasProjects = !projectsJson.isNullOrBlank() && projectsJson != "[]",
         )
-        if (complete && !onboardingComplete) onboardingComplete = true
+        if (complete) {
+            // Repair every once-only flag from the proof, in both files.
+            // An update from a version that had no battery or tour flag
+            // (or a restore that only brought setup_state back) must land
+            // on the dashboard, not replay those screens. A setup still
+            // in progress never reaches here, so its battery step and
+            // tour still happen exactly once, in order.
+            if (!onboardingComplete) onboardingComplete = true
+            if (!backgroundSetupComplete) backgroundSetupComplete = true
+            if (!appTourCompleted) appTourCompleted = true
+        }
         return complete
     }
 
+    /** Guest choice on the login screen, remembered across cold starts. */
+    var guestAuthDismissed: Boolean
+        get() = setupState.getBoolean("guest_auth_dismissed", false)
+        set(value) { setupState.edit().putBoolean("guest_auth_dismissed", value).commit() }
+
     var appTourCompleted: Boolean
-        get() = preferences.getBoolean("app_tour_completed_v3", false)
-        set(value) { preferences.edit().putBoolean("app_tour_completed_v3", value).commit() }
+        get() = preferences.getBoolean("app_tour_completed_v3", false) ||
+            setupState.getBoolean("app_tour_completed", false)
+        set(value) {
+            preferences.edit().putBoolean("app_tour_completed_v3", value).commit()
+            setupState.edit().putBoolean("app_tour_completed", value).commit()
+        }
 
     var runtimeSetupComplete: Boolean
         get() = preferences.getBoolean("runtime_setup_complete", false)
         set(value) { preferences.edit().putBoolean("runtime_setup_complete", value).commit() }
 
     var backgroundSetupComplete: Boolean
-        get() = preferences.getBoolean("background_setup_complete", false)
-        set(value) { preferences.edit().putBoolean("background_setup_complete", value).commit() }
+        get() = preferences.getBoolean("background_setup_complete", false) ||
+            setupState.getBoolean("background_setup_complete", false)
+        set(value) {
+            preferences.edit().putBoolean("background_setup_complete", value).commit()
+            setupState.edit().putBoolean("background_setup_complete", value).commit()
+        }
 
     /** Coding agent engine the user picked during setup. Absent = pre-agent-choice install → Claude. */
     var agentKind: String
@@ -157,8 +179,13 @@ class AppPreferences(private val context: Context) {
         set(value) { preferences.edit().putString("agent_antigravity_effort", value).commit() }
 
     var antigravitySignedIn: Boolean
-        get() = preferences.getBoolean("agent_antigravity_signed_in", false)
-        set(value) { preferences.edit().putBoolean("agent_antigravity_signed_in", value).commit() }
+        get() = preferences.getBoolean("agent_antigravity_signed_in", false) ||
+            setupState.getBoolean("agent_antigravity_signed_in", false)
+        set(value) {
+            preferences.edit().putBoolean("agent_antigravity_signed_in", value).commit()
+            // Non secret mirror only: the login itself stays on device.
+            setupState.edit().putBoolean("agent_antigravity_signed_in", value).commit()
+        }
 
     var antigravityAccountEmail: String
         get() = preferences.getString("agent_antigravity_account_email", "") ?: ""

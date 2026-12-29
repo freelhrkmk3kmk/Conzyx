@@ -388,7 +388,12 @@ fun PocketDevApp(
     val detectedPorts by viewModel.detectedLocalhostPorts.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val projectsListState = rememberSaveable(saver = LazyListState.Saver) { LazyListState() }
-    var guestDismissedAuth by rememberSaveable { mutableStateOf(false) }
+    // Guest choice is persisted, not per process: choosing guest once
+    // must not bring the login screen back on every cold start.
+    val guestPrefs = remember { com.codeair.mhe.data.AppPreferences(context) }
+    var guestDismissedAuth by rememberSaveable {
+        mutableStateOf(guestPrefs.guestAuthDismissed)
+    }
     var showAuthModal by rememberSaveable { mutableStateOf(false) }
     // Milestone 1: overlay navigation separated into PocketDevNavigator.
     val navigator = remember { com.codeair.mhe.ui.navigation.PocketDevNavigator() }
@@ -496,13 +501,24 @@ fun PocketDevApp(
         }
     }
 
-    val showAuthScreen = showAuthModal || (!guestDismissedAuth && authState is AuthState.Unauthenticated && state.startupStage != StartupStage.CHECKING)
+    // A finished setup never gates on account login again: an expired
+    // session or a guest choice lands on the dashboard and signing in
+    // again happens from Settings. Only an unfinished setup, or an
+    // explicit sign in request, shows this screen.
+    val showAuthScreen = state.startupStage != StartupStage.CHECKING &&
+        com.codeair.mhe.model.shouldGateWithAuth(
+            onboardingComplete = state.onboardingComplete,
+            guestDismissed = guestDismissedAuth,
+            unauthenticated = authState is AuthState.Unauthenticated,
+            explicitRequest = showAuthModal,
+        )
 
     if (showAuthScreen) {
         AuthScreen(
             viewModel = authViewModel,
             onContinueAsGuest = {
                 guestDismissedAuth = true
+                guestPrefs.guestAuthDismissed = true
                 showAuthModal = false
             },
         )

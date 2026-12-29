@@ -7,15 +7,56 @@ import org.junit.Test
 
 class SetupGateTest {
     @Test fun savedProviderSkipsSetup() {
-        assertTrue(shouldSkipSetup(false, true, false, false, false, false))
+        assertTrue(shouldSkipSetup(false, true, false, false, false))
     }
 
     @Test fun completeFlagSkipsSetup() {
-        assertTrue(shouldSkipSetup(true, false, false, false, false, false))
+        assertTrue(shouldSkipSetup(true, false, false, false, false))
     }
 
     @Test fun nothingSavedShowsSetup() {
-        assertFalse(shouldSkipSetup(false, false, false, false, false, false))
+        assertFalse(shouldSkipSetup(false, false, false, false, false))
+    }
+
+    @Test fun batteryStepAloneIsNotProofOfFinishedSetup() {
+        // Battery is the first screen. Only that done, nothing else
+        // saved, setup must resume, never jump to the dashboard.
+        assertFalse(shouldSkipSetup(false, false, false, false, false))
+        assertEquals(BootRoute.RESUME_SETUP, bootRoute(false, runtimeInstalled = false))
+    }
+
+    @Test fun finishedSetupReopensOnDashboard() {
+        assertEquals(BootRoute.DASHBOARD, bootRoute(true, runtimeInstalled = true))
+    }
+
+    @Test fun updateBreakingRuntimeCheckRepairsNeverReonboards() {
+        // New rootfs or core tools marker after an update makes the
+        // runtime check fail on a finished setup: repair download
+        // with saved choices, onboarding questions never again.
+        assertEquals(BootRoute.REPAIR_RUNTIME, bootRoute(true, runtimeInstalled = false))
+    }
+
+    @Test fun savedProviderWithoutFlagGoesToDashboard() {
+        val complete = shouldSkipSetup(false, true, false, false, false)
+        assertTrue(complete)
+        assertEquals(BootRoute.DASHBOARD, bootRoute(complete, runtimeInstalled = true))
+        assertEquals(BootRoute.REPAIR_RUNTIME, bootRoute(complete, runtimeInstalled = false))
+    }
+
+    @Test fun loginFailureAfterSetupNeverGatesAgain() {
+        assertFalse(shouldGateWithAuth(true, guestDismissed = false, unauthenticated = true, explicitRequest = false))
+        assertFalse(shouldGateWithAuth(true, guestDismissed = true, unauthenticated = true, explicitRequest = false))
+        // Explicit sign in from Settings still opens it.
+        assertTrue(shouldGateWithAuth(true, guestDismissed = false, unauthenticated = true, explicitRequest = true))
+        // Unfinished setup still sees login once, guest choice sticks.
+        assertTrue(shouldGateWithAuth(false, guestDismissed = false, unauthenticated = true, explicitRequest = false))
+        assertFalse(shouldGateWithAuth(false, guestDismissed = true, unauthenticated = true, explicitRequest = false))
+    }
+
+    @Test fun unfinishedSetupResumesFinishedNeverResumes() {
+        assertEquals(BootRoute.RESUME_SETUP, bootRoute(false, runtimeInstalled = true))
+        assertEquals(3, resumeOnboardingStep(3, false))
+        assertEquals(1, resumeOnboardingStep(3, true))
     }
 
     @Test fun stepResumes() {

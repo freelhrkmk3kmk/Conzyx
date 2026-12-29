@@ -11,7 +11,9 @@ import com.codeair.mhe.model.AgentKind
 import com.codeair.mhe.model.DevStack
 import com.codeair.mhe.model.Project
 import com.codeair.mhe.model.ProviderKind
+import com.codeair.mhe.model.BootRoute
 import com.codeair.mhe.model.ProviderProfile
+import com.codeair.mhe.model.bootRoute
 import com.codeair.mhe.runtime.AndroidAppInstaller
 import com.codeair.mhe.runtime.AntigravityAuthStatus
 import com.codeair.mhe.runtime.DownloadSpeedTracker
@@ -135,22 +137,46 @@ class RuntimeCoordinator(
                 installedAgentVersions = if (installed) installer.installedAgentVersions() else emptyMap(),
             )
         }
-        when {
-            !installed && setupSnapshot.status == RuntimeSetupStatus.ERROR -> onSetupSnapshot(setupSnapshot)
-            !installed -> host.updateState { it.copy(startupStage = StartupStage.SETUP_REQUIRED, startupProgress = 0f, startupMissingChecks = missingChecks) }
-            !onboardingComplete -> {
-                preferences.runtimeSetupComplete = true
-                // Agent and provider are asked once in setup steps 1 and 2.
-                // Installed runtime alone never recreates those screens:
-                // resume the saved setup step, login only at step 5.
-                val stage = if (preferences.onboardingStep >= 5) {
-                    StartupStage.MODEL_SETUP
+        when (bootRoute(onboardingComplete, installed)) {
+            // Finished setup, runtime intact: straight to the dashboard.
+            BootRoute.DASHBOARD -> initializeRuntime(isWarmBoot = isWarmBoot)
+            // Finished setup, runtime check fails after an update: repair
+            // the runtime with the saved agent and tools. The onboarding
+            // questions are never asked again; a failed repair lands on
+            // the error screen, whose back action returns to the
+            // dashboard, not to setup.
+            BootRoute.REPAIR_RUNTIME -> {
+                if (setupSnapshot.status == RuntimeSetupStatus.ERROR) {
+                    onSetupSnapshot(setupSnapshot)
                 } else {
-                    StartupStage.SETUP_REQUIRED
+                    host.updateState {
+                        it.copy(
+                            startupMissingChecks = missingChecks,
+                            toastMessage = "Repairing the runtime. Your setup is saved.",
+                        )
+                    }
+                    startRuntimeSetup()
                 }
-                host.updateState { it.copy(startupStage = stage, startupProgress = 1f) }
             }
-            else -> initializeRuntime(isWarmBoot = isWarmBoot)
+            // Setup never finished: resume it. Agent and provider are
+            // asked once in setup steps 1 and 2, at the saved step;
+            // login only at step 5. Installed runtime alone never
+            // recreates answered screens.
+            BootRoute.RESUME_SETUP -> {
+                if (!installed && setupSnapshot.status == RuntimeSetupStatus.ERROR) {
+                    onSetupSnapshot(setupSnapshot)
+                } else if (!installed) {
+                    host.updateState { it.copy(startupStage = StartupStage.SETUP_REQUIRED, startupProgress = 0f, startupMissingChecks = missingChecks) }
+                } else {
+                    preferences.runtimeSetupComplete = true
+                    val stage = if (preferences.onboardingStep >= 5) {
+                        StartupStage.MODEL_SETUP
+                    } else {
+                        StartupStage.SETUP_REQUIRED
+                    }
+                    host.updateState { it.copy(startupStage = stage, startupProgress = 1f) }
+                }
+            }
         }
     }
 
@@ -194,12 +220,31 @@ class RuntimeCoordinator(
         if (runCatching { installer.isCoreLaunchable() }.getOrDefault(false)) {
             host.scope.launch { initializeRuntime() }
         } else {
-            host.updateState { it.copy(startupStage = StartupStage.SETUP_REQUIRED, startupError = null) }
+            // Repair install with the saved agent and tools. Routing
+            // through SETUP_REQUIRED first replayed the onboarding
+            // questions for users whose setup was already finished.
             startRuntimeSetup()
         }
     }
 
     fun backToSetup() {
+        if (preferences.reconcileOnboardingComplete()) {
+            // Setup is finished: never replay it because one part
+            // failed later. The dashboard opens and that one part is
+            // fixed from Settings.
+            host.updateState {
+                it.copy(
+                    startupStage = StartupStage.READY,
+                    startupError = null,
+                    startupErrorIsOffline = false,
+                    onboardingComplete = true,
+                    backgroundSetupComplete = true,
+                    showAppTour = false,
+                    toastMessage = "Setup is saved. Fix the failed part in Settings.",
+                )
+            }
+            return
+        }
         host.updateState {
             it.copy(
                 startupStage = StartupStage.SETUP_REQUIRED,
@@ -274,14 +319,28 @@ class RuntimeCoordinator(
                     startupErrorIsOffline = snapshot.offline,
                 )
             }
-            RuntimeSetupStatus.CANCELLED -> host.updateState {
-                it.copy(
-                    startupStage = StartupStage.SETUP_REQUIRED,
-                    startupMessage = "Setup paused",
-                    startupProgress = snapshot.progress,
-                    startupLogs = snapshot.logs,
-                    startupIndeterminate = false,
-                )
+            RuntimeSetupStatus.CANCELLED -> {
+                if (preferences.reconcileOnboardingComplete()) {
+                    host.updateState {
+                        it.copy(
+                            startupStage = StartupStage.READY,
+                            onboardingComplete = true,
+                            backgroundSetupComplete = true,
+                            showAppTour = false,
+                            toastMessage = "Setup is saved. Repair the runtime from Settings.",
+                        )
+                    }
+                } else {
+                    host.updateState {
+                        it.copy(
+                            startupStage = StartupStage.SETUP_REQUIRED,
+                            startupMessage = "Setup paused",
+                            startupProgress = snapshot.progress,
+                            startupLogs = snapshot.logs,
+                            startupIndeterminate = false,
+                        )
+                    }
+                }
             }
             RuntimeSetupStatus.IDLE -> Unit
         }
@@ -626,6 +685,17 @@ class RuntimeCoordinator(
 
     /** Lets first-run users escape a provider/login failure without losing saved credentials. */
     fun chooseOnboardingAgent(kind: AgentKind) {
+        if (preferences.reconcileOnboardingComplete()) {
+            host.updateState {
+                it.copy(
+                    startupStage = StartupStage.READY,
+                    onboardingComplete = true,
+                    backgroundSetupComplete = true,
+                    showAppTour = false,
+                )
+            }
+            return
+        }
         selectAgent(kind)
         // isAgentInstalled walks the guest filesystem and can rewrite a
         // marker file on the calling (UI) thread; a throw there used to
