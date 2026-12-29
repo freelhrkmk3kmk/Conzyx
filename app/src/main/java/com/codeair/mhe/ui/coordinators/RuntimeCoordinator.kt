@@ -138,7 +138,15 @@ class RuntimeCoordinator(
             !installed -> host.updateState { it.copy(startupStage = StartupStage.SETUP_REQUIRED, startupProgress = 0f, startupMissingChecks = missingChecks) }
             !onboardingComplete -> {
                 preferences.runtimeSetupComplete = true
-                host.updateState { it.copy(startupStage = StartupStage.MODEL_SETUP, startupProgress = 1f) }
+                // Agent and provider are asked once in setup steps 1 and 2.
+                // Installed runtime alone never recreates those screens:
+                // resume the saved setup step, login only at step 5.
+                val stage = if (preferences.onboardingStep >= 5) {
+                    StartupStage.MODEL_SETUP
+                } else {
+                    StartupStage.SETUP_REQUIRED
+                }
+                host.updateState { it.copy(startupStage = stage, startupProgress = 1f) }
             }
             else -> initializeRuntime(isWarmBoot = isWarmBoot)
         }
@@ -650,9 +658,7 @@ class RuntimeCoordinator(
     /** Called from the first-launch tool picker; persists the choice for setup and Settings. */
     fun toggleDevStack(stack: DevStack) {
         if (stack == DevStack.WEB) return
-        val updated = host.state().selectedDevStacks.toMutableSet().apply {
-            if (!add(stack)) remove(stack)
-        }
+        val updated = com.codeair.mhe.model.toggleOptionalTool(host.state().selectedDevStacks, stack)
         preferences.selectedDevStacks = updated.map { it.name }.toSet()
         host.updateState { it.copy(selectedDevStacks = updated) }
     }

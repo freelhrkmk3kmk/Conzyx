@@ -94,7 +94,7 @@ class SetupFlowTest {
             listOf(SetupStep.AGENT, SetupStep.PROVIDER, SetupStep.TOOLS, SetupStep.SUMMARY, SetupStep.LOGIN),
             setupSteps(needsInstall = true),
         )
-        org.junit.Assert.assertEquals(3, setupSteps(needsInstall = false).size)
+        org.junit.Assert.assertEquals(setupSteps(needsInstall = true), setupSteps(needsInstall = false))
     }
     @org.junit.Test fun optionalToolsDefaultUnchecked() {
         org.junit.Assert.assertTrue(defaultOptionalTools().isEmpty())
@@ -106,5 +106,38 @@ class SetupFlowTest {
     }
     @org.junit.Test fun setupButtonsAreShort() {
         org.junit.Assert.assertTrue(SETUP_BUTTON_LABELS.all { it.split(" ").size <= 2 })
+    }
+}
+
+class SetupNoRepeatTest {
+    @org.junit.Test fun everyQuestionAskedOnce() {
+        val steps = setupSteps(needsInstall = true)
+        org.junit.Assert.assertEquals(steps.size, steps.toSet().size)
+        org.junit.Assert.assertEquals(1, steps.count { it == SetupStep.AGENT })
+        org.junit.Assert.assertEquals(1, steps.count { it == SetupStep.PROVIDER })
+        org.junit.Assert.assertEquals(1, steps.count { it == SetupStep.LOGIN })
+    }
+    @org.junit.Test fun toolsMultiSelectCheckbox() {
+        var selected = defaultOptionalTools()
+        selected = toggleOptionalTool(selected, DevStack.PYTHON)
+        selected = toggleOptionalTool(selected, DevStack.ANDROID)
+        selected = toggleOptionalTool(selected, DevStack.CPP)
+        selected = toggleOptionalTool(selected, DevStack.PHP)
+        org.junit.Assert.assertEquals(4, selected.size)
+        val before = setupDownloadMb(AgentKind.CUSTOM, selected)
+        selected = toggleOptionalTool(selected, DevStack.ANDROID)
+        org.junit.Assert.assertEquals(3, selected.size)
+        org.junit.Assert.assertTrue(setupDownloadMb(AgentKind.CUSTOM, selected) < before)
+    }
+    @org.junit.Test fun onboardingLoginNeverRecreatesAgentOrProvider() {
+        val candidates = listOf(
+            java.io.File("src/main/java/com/codeair/mhe/ui/PocketDevApp.kt"),
+            java.io.File("app/src/main/java/com/codeair/mhe/ui/PocketDevApp.kt"),
+        )
+        val source = candidates.firstOrNull { it.isFile }?.readText().orEmpty()
+        org.junit.Assert.assertTrue(source.isNotEmpty())
+        org.junit.Assert.assertFalse(source.contains("AgentChoiceStep"))
+        org.junit.Assert.assertTrue(source.contains("STEP 5 OF 5"))
+        org.junit.Assert.assertTrue(source.contains("RoundedCornerShape(6.dp)"))
     }
 }

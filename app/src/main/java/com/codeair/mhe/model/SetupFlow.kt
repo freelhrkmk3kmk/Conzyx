@@ -9,8 +9,16 @@ enum class SetupStep(val title: String) {
     LOGIN("Finish login"),
 }
 
-fun setupSteps(needsInstall: Boolean): List<SetupStep> =
-    if (needsInstall) SetupStep.entries else listOf(SetupStep.AGENT, SetupStep.PROVIDER, SetupStep.LOGIN)
+/**
+ * One setup flow, asked once: agent, provider, tools, summary, login.
+ * No step repeats an earlier question, installed or not.
+ */
+fun setupSteps(needsInstall: Boolean): List<SetupStep> = SetupStep.entries
+
+/** Tools are multi select checkboxes, never a single choice radio. */
+fun toggleOptionalTool(selected: Set<DevStack>, tool: DevStack): Set<DevStack> =
+    if (tool == DevStack.WEB || tool == DevStack.BROWSER) selected
+    else if (tool in selected) selected - tool else selected + tool
 
 fun resumeSetupStep(saved: Int, needsInstall: Boolean): Int =
     saved.coerceIn(1, setupSteps(needsInstall).size)

@@ -670,8 +670,6 @@ fun PocketDevApp(
                 onStartLogin = viewModel::startAntigravityLogin,
                 onSubmitCode = viewModel::submitAntigravityCode,
                 onContinue = viewModel::finishAntigravityOnboarding,
-                onSelectAgent = viewModel::chooseOnboardingAgent,
-                onBack = viewModel::backToProviderSetup,
                 onToggleTheme = viewModel::toggleTheme,
             )
         state.startupStage == StartupStage.MODEL_SETUP -> ProviderSetupScreen(
@@ -885,8 +883,6 @@ private fun AntigravityOnboardingScreen(
     onStartLogin: () -> Unit,
     onSubmitCode: (String) -> Unit,
     onContinue: () -> Unit,
-    onSelectAgent: (AgentKind) -> Unit,
-    onBack: () -> Unit,
     onToggleTheme: () -> Unit,
 ) {
     val clipboard = LocalClipboardManager.current
@@ -910,6 +906,7 @@ private fun AntigravityOnboardingScreen(
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             OnboardingLogo()
+            Text("STEP 5 OF 5", color = PocketOrange, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
             Text("Connect your Google account", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
             Text(
                 "Conzyx runs Google's official agy CLI inside its private Linux environment. Google handles authentication and agy owns the saved session.",
@@ -968,12 +965,6 @@ private fun AntigravityOnboardingScreen(
                         Text("Continue")
                     }
                 }
-            }
-            TextButton(
-                onClick = onBack,
-                modifier = Modifier.align(Alignment.CenterHorizontally),
-            ) {
-                Text("Back", fontSize = 12.sp)
             }
             Surface(color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.6f), shape = RoundedCornerShape(14.dp)) {
                 Text(
@@ -1374,7 +1365,7 @@ private fun RuntimeSetupPromptScreen(
             Modifier.fillMaxSize().padding(padding).padding(horizontal = 20.dp).verticalScroll(scrollState),
         ) {
             OnboardingLogo()
-            Text("STEP $step OF 4", color = PocketOrange, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+            Text("STEP $step OF 5", color = PocketOrange, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
             Spacer(Modifier.height(8.dp))
             when (step) {
                 1 -> {
@@ -1936,11 +1927,10 @@ private fun RuntimeInstallationScreen(
             Modifier.fillMaxSize().padding(padding).padding(horizontal = 20.dp),
             verticalArrangement = Arrangement.Top,
         ) {
-            StepDots(0)
             Spacer(Modifier.height(16.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    "STEP 1 OF 3",
+                    "INSTALLING",
                     fontSize = 10.sp,
                     fontWeight = FontWeight.Bold,
                     color = PocketOrange,
@@ -3277,17 +3267,11 @@ private fun ProviderSetupScreen(
     themeMode: AppThemeMode = AppThemeMode.DARK,
 ) {
     val context = LocalContext.current
-    // One question per screen: agent, then provider, then login details.
-    // Step, provider and agent persist, so reopening resumes in place.
+    // Agent and provider were already asked once in setup steps 1 and 2.
+    // Onboarding here is login only, step 5. It never recreates the agent
+    // or provider screens. Settings keeps provider then details.
     var step by rememberSaveable(agentKind) {
-        mutableIntStateOf(
-            when {
-                !onboarding -> 2
-                initialStep <= 1 -> 1
-                initialStep == 2 -> 2
-                else -> 3
-            },
-        )
+        mutableIntStateOf(if (onboarding) 3 else 2)
     }
     var selectedAgent by rememberSaveable(agentKind, initialAgentKind) {
         mutableStateOf(initialAgentKind ?: agentKind)
@@ -3317,7 +3301,6 @@ private fun ProviderSetupScreen(
     }
 
     val handleBack: (() -> Unit)? = when {
-        onboarding && step > 1 -> { { step -= 1 } }
         !onboarding && step > 2 -> { { step = 2 } }
         !onboarding && onBack != null -> onBack
         else -> null
@@ -3363,28 +3346,10 @@ private fun ProviderSetupScreen(
         ) {
             if (onboarding) {
                 OnboardingLogo()
-                StepDots(step)
+                StepDots(5, 5)
             }
             Spacer(Modifier.height(16.dp))
             when (step) {
-                1 -> AgentChoiceStep(
-                    selectedAgent = selectedAgent,
-                    onAgentSelected = { agent ->
-                        selectedAgent = agent
-                        if (agent != AgentKind.ANTIGRAVITY && selected !in providersForAgent(agent)) {
-                            selected = when (agent) {
-                                AgentKind.CODEX -> ProviderKind.OPENAI
-                                AgentKind.CUSTOM -> ProviderKind.CUSTOM
-                                AgentKind.DEEPSEEK_HARNESS -> ProviderKind.DEEPSEEK
-                                else -> ProviderKind.CLAUDE
-                            }
-                            baseUrl = selected.defaultBaseUrl
-                            model = selected.defaultModel
-                            apiKey = ""
-                        }
-                    },
-                    onContinue = { step = 2 },
-                )
                 2 -> ProviderChoiceStep(
                     selected = selected,
                     selectedAgent = selectedAgent,
@@ -3397,7 +3362,7 @@ private fun ProviderSetupScreen(
                             apiKey = ""
                         }
                     },
-                    onBack = if (onboarding) ({ step = 1 }) else null,
+                    onBack = null,
                     onContinue = {
                         val targetAgent = if (selectedAgent == AgentKind.ANTIGRAVITY) {
                             AgentKind.ANTIGRAVITY
@@ -3411,6 +3376,7 @@ private fun ProviderSetupScreen(
                     },
                 )
                 else -> ProviderCredentialsStep(
+                    stepLabel = if (onboarding) "STEP 5 OF 5" else "STEP 3 OF 3",
                     provider = selected,
                     agentKind = agentKind,
                     baseUrl = baseUrl,
@@ -3488,9 +3454,9 @@ private fun DshApiProtocolPicker(selected: String, onSelected: (String) -> Unit)
 }
 
 @Composable
-private fun StepDots(step: Int) {
+private fun StepDots(step: Int, total: Int = 3) {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        repeat(3) { index ->
+        repeat(total) { index ->
             Box(
                 Modifier.height(5.dp).weight(1f)
                     .background(if (index <= step) PocketOrange else MaterialTheme.colorScheme.outlineVariant, CircleShape),
@@ -3539,42 +3505,6 @@ private fun CheckRow(icon: ImageVector, title: String, value: String, passed: Bo
             Text(value, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
         }
         Icon(if (passed) Icons.Default.Check else Icons.Default.Warning, null, tint = if (passed) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error)
-    }
-}
-
-@Composable
-private fun AgentChoiceStep(
-    selectedAgent: AgentKind,
-    onAgentSelected: (AgentKind) -> Unit,
-    onContinue: () -> Unit,
-) {
-    Column {
-        Text("STEP 1 OF 3", color = PocketOrange, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
-        Spacer(Modifier.height(10.dp))
-        Text("Choose agent", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-        Spacer(Modifier.height(6.dp))
-        Text("Pick one coding agent.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
-        Spacer(Modifier.height(16.dp))
-        Surface(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(18.dp),
-            color = MaterialTheme.colorScheme.surface,
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        ) {
-            Column {
-                allAgentChoices().forEachIndexed { index, agent ->
-                    AgentChoiceRow(agent = agent, selected = selectedAgent == agent, onClick = { onAgentSelected(agent) })
-                    if (index != allAgentChoices().lastIndex) {
-                        HorizontalDivider(modifier = Modifier.padding(start = 62.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-                    }
-                }
-            }
-        }
-        Spacer(Modifier.height(20.dp))
-        Button(onClick = onContinue, modifier = Modifier.fillMaxWidth().height(52.dp), shape = RoundedCornerShape(14.dp)) {
-            Text("Continue", fontWeight = FontWeight.Bold)
-        }
-        Spacer(Modifier.height(24.dp))
     }
 }
 
@@ -3750,6 +3680,7 @@ private fun ProviderChoiceRow(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ProviderCredentialsStep(
+    stepLabel: String = "STEP 3 OF 3",
     provider: ProviderKind,
     agentKind: AgentKind = AgentKind.CLAUDE_CODE,
     baseUrl: String,
@@ -3790,6 +3721,7 @@ private fun ProviderCredentialsStep(
 
     if (provider == ProviderKind.CLAUDE) {
         ClaudeSubscriptionCredentialsStep(
+            stepLabel = stepLabel,
             token = apiKey,
             hasStoredToken = hasStoredSecret,
             onToken = onApiKey,
@@ -3950,7 +3882,7 @@ private fun ProviderCredentialsStep(
         verticalArrangement = Arrangement.spacedBy(13.dp),
     ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("STEP 3 OF 3", color = PocketOrange, fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+                Text(stepLabel, color = PocketOrange, fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
                 Spacer(Modifier.weight(1f))
                 Surface(color = MaterialTheme.colorScheme.surfaceVariant, shape = CircleShape) {
                     Row(Modifier.padding(horizontal = 12.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -4095,6 +4027,7 @@ private fun ProviderCredentialsStep(
 
 @Composable
 private fun ClaudeSubscriptionCredentialsStep(
+    stepLabel: String = "STEP 3 OF 3",
     token: String,
     hasStoredToken: Boolean,
     onToken: (String) -> Unit,
@@ -4110,7 +4043,7 @@ private fun ClaudeSubscriptionCredentialsStep(
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("STEP 3 OF 3", color = PocketOrange, fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+                Text(stepLabel, color = PocketOrange, fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
                 Spacer(Modifier.weight(1f))
                 Surface(color = MaterialTheme.colorScheme.surfaceVariant, shape = CircleShape) {
                     Row(Modifier.padding(horizontal = 12.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
