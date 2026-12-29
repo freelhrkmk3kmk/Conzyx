@@ -35,6 +35,16 @@ data class PersistedAgentSession(
 
 class AgentSessionManager(private val baseSessionsDir: File) {
 
+    private var lastTimestampMillis = 0L
+
+    /** Monotonic timestamps keep newest-first history stable within one millisecond. */
+    @Synchronized
+    private fun nextTimestampMillis(): Long {
+        val next = maxOf(System.currentTimeMillis(), lastTimestampMillis + 1)
+        lastTimestampMillis = next
+        return next
+    }
+
     constructor(context: Context) : this(File(context.filesDir, "agent_sessions"))
 
     private val sessionsDir: File
@@ -66,8 +76,8 @@ class AgentSessionManager(private val baseSessionsDir: File) {
             projectTitle = projectTitle,
             chatId = chatId,
             initialPrompt = prompt,
-            startedAt = System.currentTimeMillis(),
-            updatedAt = System.currentTimeMillis(),
+            startedAt = nextTimestampMillis(),
+            updatedAt = nextTimestampMillis(),
             status = AgentSessionStatus.RUNNING,
             activeRoadmap = roadmap,
             roleId = roleId,
@@ -82,7 +92,7 @@ class AgentSessionManager(private val baseSessionsDir: File) {
     fun updateSessionProgress(sessionId: String, roadmap: ActiveRoadmap?, summary: String? = null) {
         val current = readActiveSession(sessionId) ?: return
         val updated = current.copy(
-            updatedAt = System.currentTimeMillis(),
+            updatedAt = nextTimestampMillis(),
             activeRoadmap = roadmap ?: current.activeRoadmap,
             summary = summary ?: current.summary,
         )
@@ -95,7 +105,7 @@ class AgentSessionManager(private val baseSessionsDir: File) {
     fun recordSessionCompleted(sessionId: String, summary: String? = null) {
         val current = readActiveSession(sessionId) ?: return
         val completed = current.copy(
-            updatedAt = System.currentTimeMillis(),
+            updatedAt = nextTimestampMillis(),
             status = AgentSessionStatus.COMPLETED,
             summary = summary,
         )
@@ -110,7 +120,7 @@ class AgentSessionManager(private val baseSessionsDir: File) {
     fun recordSessionFailed(sessionId: String, reason: String) {
         val current = readActiveSession(sessionId) ?: return
         val failed = current.copy(
-            updatedAt = System.currentTimeMillis(),
+            updatedAt = nextTimestampMillis(),
             status = AgentSessionStatus.FAILED,
             summary = reason,
         )
@@ -163,7 +173,7 @@ class AgentSessionManager(private val baseSessionsDir: File) {
     fun recordSessionCancelled(sessionId: String) {
         val current = readActiveSession(sessionId) ?: return
         val cancelled = current.copy(
-            updatedAt = System.currentTimeMillis(),
+            updatedAt = nextTimestampMillis(),
             status = AgentSessionStatus.INTERRUPTED,
             summary = "Cancelled by user",
         )
@@ -179,7 +189,7 @@ class AgentSessionManager(private val baseSessionsDir: File) {
         val current = readActiveSession(sessionId) ?: return
         val timeoutMinutes = timeoutMs / 60_000
         val timedOut = current.copy(
-            updatedAt = System.currentTimeMillis(),
+            updatedAt = nextTimestampMillis(),
             status = AgentSessionStatus.FAILED,
             summary = "Session timed out after $timeoutMinutes minutes",
         )

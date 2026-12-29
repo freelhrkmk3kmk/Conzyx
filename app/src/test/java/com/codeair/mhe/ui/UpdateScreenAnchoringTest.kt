@@ -16,8 +16,8 @@ class UpdateScreenAnchoringTest {
     @Test
     fun `update screen text anchors left and buttons share height`() {
         val source = File("src/main/java/com/codeair/mhe/ui/PocketDevApp.kt").readText()
-        val start = source.indexOf("ProjectSubScreen.UPDATE ->")
-        val end = source.indexOf("ProjectSubScreen.LIST ->", start)
+        val start = source.indexOf("ProjectSubScreen.UPDATE -> {")
+        val end = source.indexOf("ProjectSubScreen.LIST -> {}", start)
         assertTrue("update screen not found", start >= 0 && end > start)
         val screen = source.substring(start, end)
 
