@@ -38,6 +38,111 @@ internal fun antigravityLoginTimedOut(
     else -> false
 }
 
+/**
+ * Issue 12: whenever the user is not signed in, a fresh sign-in must
+ * always be startable from the screen, including while an earlier
+ * attempt is still starting or completing (that attempt is replaced).
+ */
+internal fun antigravityCanStartLogin(status: AntigravityAuthStatus): Boolean =
+    status != AntigravityAuthStatus.SIGNED_IN
+
+/**
+ * Issue 12: if the agy process ends before the signed-in screen, the
+ * attempt failed no matter which phase it was in. The old code only
+ * failed out of STARTING, so a process that died while AWAITING_CODE
+ * or COMPLETING left the screen on a bare progress bar forever, with
+ * no sign-in button and no message.
+ */
+internal fun antigravityLoginEndedWithoutSignIn(status: AntigravityAuthStatus): Boolean =
+    status == AntigravityAuthStatus.STARTING ||
+        status == AntigravityAuthStatus.AWAITING_CODE ||
+        status == AntigravityAuthStatus.COMPLETING
+
+/** Clean signed-out state: no cached email, no stale URL, no accounts. */
+internal fun antigravitySignedOutState(
+    autoRoundRobin: Boolean,
+    message: String? = "Signed out. Tap Sign in to connect again.",
+): AntigravityAuthState = AntigravityAuthState(
+    status = AntigravityAuthStatus.SIGNED_OUT,
+    authorizationUrl = null,
+    message = message,
+    accountEmail = null,
+    accounts = emptyList(),
+    autoRoundRobin = autoRoundRobin,
+)
+
+/**
+ * Issue 12: a failed sign-in always shows a short, clean English
+ * message. Raw process errors, exit codes, paths and provider dumps
+ * never reach the screen.
+ */
+internal fun antigravityLoginFailureMessage(raw: String?): String {
+    val value = raw.orEmpty().lowercase()
+    return when {
+        "install antigravity" in value ->
+            "Install Antigravity CLI first, then tap Sign in."
+        "expired" in value || "401" in value || "unauthenticated" in value ||
+            "invalid authentication" in value || "token" in value ->
+            "Google session expired. Tap Sign in to connect again."
+        "timed out" in value || "timeout" in value || "did not finish" in value ->
+            "Sign-in timed out. Tap Sign in to try again."
+        "invalid" in value && "code" in value ->
+            "That code did not work. Tap Sign in and paste a fresh code."
+        "authentication failed" in value || "failed to exchange" in value ->
+            "Google sign-in failed. Tap Sign in to try again."
+        "closed" in value || "exit" in value || "ended" in value ->
+            "Sign-in closed early. Tap Sign in to try again."
+        "network" in value || "connection" in value || "offline" in value ||
+            "unreachable" in value || "unable to resolve" in value ->
+            "No connection. Check internet, then tap Sign in again."
+        else -> "Sign-in failed. Tap Sign in to try again."
+    }
+}
+
+internal data class AntigravityAccountRemoval(
+    val remaining: List<AntigravityAccount>,
+    val removedWasActive: Boolean,
+    val clearOfficialCredential: Boolean,
+    val nextEmail: String?,
+)
+
+/**
+ * Issue 12: deleting an account must clear the live credential when
+ * the deleted account is the active one (or when no active account
+ * remains to own it), otherwise the removed account's token stays
+ * signed in behind a "Not signed in" screen. Deleting a non-active
+ * account while another stays active leaves the live session alone.
+ */
+internal fun antigravityAccountRemoval(
+    accounts: List<AntigravityAccount>,
+    removedEmail: String,
+    activeEmail: String?,
+): AntigravityAccountRemoval {
+    val removed = accounts.firstOrNull { it.email.equals(removedEmail, ignoreCase = true) }
+    val removedWasActive = removed?.isActive == true ||
+        activeEmail.equals(removedEmail, ignoreCase = true)
+    val remaining = accounts.filter { !it.email.equals(removedEmail, ignoreCase = true) }
+    val clearOfficial = removedWasActive || remaining.none { it.isActive }
+    return AntigravityAccountRemoval(
+        remaining = remaining,
+        removedWasActive = removedWasActive,
+        clearOfficialCredential = clearOfficial,
+        nextEmail = if (clearOfficial) {
+            remaining.firstOrNull { !it.isAuthExpired }?.email
+        } else {
+            null
+        },
+    )
+}
+
+/** Deletes every target; true only when nothing is left behind. */
+internal fun deleteAntigravityFiles(targets: List<File>): Boolean =
+    targets.all { target ->
+        !target.exists() ||
+            (if (target.isDirectory) target.deleteRecursively() else target.delete()) &&
+            !target.exists()
+    }
+
 internal fun antigravityAccountFolderName(email: String): String {
     val digest = MessageDigest.getInstance("SHA-256")
         .digest(email.lowercase().toByteArray(Charsets.UTF_8))
@@ -269,18 +374,80 @@ class AntigravityAuthController(
         beginLogin()
     }
 
+    /** Kills any in-flight sign-in so no stale process or code survives. */
+    private fun stopAuthProcess() {
+        process?.let { if (it.isAlive) it.destroy() }
+        process = null
+        codeSubmitted = false
+        codeSubmittedAtMillis = 0L
+    }
+
+    private fun clearAuthScratchFiles() {
+        authOutput.delete()
+        logoutOutput.delete()
+    }
+
     suspend fun removeAccount(email: String) = withContext(Dispatchers.IO) {
-        val folder = accountFolder(email)
-        if (folder.isDirectory) folder.deleteRecursively()
-        val remaining = getSavedAccounts().filter { !it.email.equals(email, ignoreCase = true) }
-        saveAccounts(remaining)
-        if (mutableState.value.accountEmail.equals(email, ignoreCase = true)) {
-            val next = remaining.firstOrNull()
-            if (next != null) {
-                activateAccount(next.email)
-            } else {
-                logout()
+        val before = mutableState.value
+        try {
+            val removal = antigravityAccountRemoval(getSavedAccounts(), email, before.accountEmail)
+            stopAuthProcess()
+            clearAuthScratchFiles()
+            val targets = mutableListOf(accountFolder(email))
+            if (removal.clearOfficialCredential) targets.add(officialCredentialFile())
+            check(deleteAntigravityFiles(targets)) {
+                "Account could not be removed. Try again."
             }
+            saveAccounts(removal.remaining)
+            when {
+                removal.remaining.isEmpty() -> {
+                    onSignedInChanged(false, null)
+                    mutableState.value = antigravitySignedOutState(
+                        before.autoRoundRobin,
+                        "Account removed. Tap Sign in to connect again.",
+                    )
+                }
+                removal.clearOfficialCredential -> {
+                    val activated = removal.remaining
+                        .filter { !it.isAuthExpired }
+                        .any { activateAccount(it.email) }
+                    if (!activated) {
+                        onSignedInChanged(false, null)
+                        mutableState.value = AntigravityAuthState(
+                            status = AntigravityAuthStatus.ERROR,
+                            authorizationUrl = null,
+                            message = "Account removed. Tap Sign in to connect again.",
+                            accountEmail = null,
+                            accounts = removal.remaining,
+                            autoRoundRobin = before.autoRoundRobin,
+                        )
+                    }
+                }
+                else -> {
+                    // Non-active account removed: the live session stays,
+                    // but a sign-in attempt killed above must not leave
+                    // the screen stuck on a progress bar.
+                    val wasInProgress = antigravityLoginEndedWithoutSignIn(before.status)
+                    mutableState.value = before.copy(
+                        status = if (wasInProgress) AntigravityAuthStatus.ERROR else before.status,
+                        authorizationUrl = if (wasInProgress) null else before.authorizationUrl,
+                        message = if (wasInProgress) {
+                            "Sign-in stopped. Tap Sign in to try again."
+                        } else {
+                            before.message
+                        },
+                        accounts = removal.remaining,
+                    )
+                }
+            }
+        } catch (error: Throwable) {
+            if (error is kotlinx.coroutines.CancellationException) throw error
+            mutableState.value = before.copy(
+                authorizationUrl = null,
+                message = "Account could not be removed. Try again.",
+                accounts = getSavedAccounts(),
+            )
+            throw IllegalStateException("Account could not be removed. Try again.")
         }
     }
 
@@ -358,53 +525,78 @@ class AntigravityAuthController(
 
     fun hasOfficialCredential(): Boolean = officialCredentialFile().isFile
 
+    /** Every sign-in failure lands here: clean message, retryable state. */
+    private fun failLogin(raw: String?) {
+        onSignedInChanged(false, null)
+        mutableState.value = mutableState.value.copy(
+            status = AntigravityAuthStatus.ERROR,
+            authorizationUrl = null,
+            accountEmail = null,
+            message = antigravityLoginFailureMessage(raw),
+        )
+    }
+
     suspend fun beginLogin() = withContext(Dispatchers.IO) {
         // Reconnect works in place: an explicit sign-in always replaces
         // any earlier attempt. The old early-return left a stuck agy
         // process alive forever, so reconnect taps did nothing until
         // the whole app was closed and reopened.
-        process?.let { stale -> if (stale.isAlive) stale.destroy() }
-        process = null
+        stopAuthProcess()
+        clearAuthScratchFiles()
         if (!installer.isAgentInstalled(com.codeair.mhe.model.AgentKind.ANTIGRAVITY)) {
+            onSignedInChanged(false, null)
             mutableState.value = mutableState.value.copy(
                 status = AntigravityAuthStatus.ERROR,
                 authorizationUrl = null,
-                message = "Install Antigravity CLI before signing in.",
+                accountEmail = null,
+                message = antigravityLoginFailureMessage("Install Antigravity CLI"),
             )
             return@withContext
         }
         mutableState.value = mutableState.value.copy(
             status = AntigravityAuthStatus.STARTING,
             authorizationUrl = null,
+            accountEmail = null,
             message = "Starting Google sign-in…",
         )
-        codeSubmitted = false
-        authOutput.delete()
-        val runtime = installer.installedRuntime()
-        val workspace = java.io.File(context.filesDir, "workspaces/antigravity-auth").apply { mkdirs() }
-        val running = installer.process(
-            runtime.proot,
-            runtime.rootfs,
-            workspace,
-            // SSH selects agy's official manual browser URL + one-time code flow.
-            // NativeSpawn supplies a real PTY; PocketDev remains only the terminal.
-            mapOf(
-                "SSH_CONNECTION" to "127.0.0.1 1 127.0.0.1 1",
-                "TERM" to "xterm-256color",
-                "NO_COLOR" to "1",
-            ),
-            listOf(RuntimeInstaller.AGY_GUEST_PATH),
-            guestWorkspacePath = "/workspace/antigravity-auth",
-            emulateHardLinks = false,
-            outputFile = authOutput,
-            pseudoTerminal = true,
-            ptyRows = 40,
-            ptyColumns = 120,
-            extraBinds = installer.antigravityCredentialBinds(),
-        )
+        // Spawning can fail too; it must land in the same clean,
+        // retryable error state instead of leaving STARTING stuck.
+        val running = try {
+            val runtime = installer.installedRuntime()
+            val workspace = java.io.File(context.filesDir, "workspaces/antigravity-auth").apply { mkdirs() }
+            installer.process(
+                runtime.proot,
+                runtime.rootfs,
+                workspace,
+                // SSH selects agy's official manual browser URL + one-time code flow.
+                // NativeSpawn supplies a real PTY; PocketDev remains only the terminal.
+                mapOf(
+                    "SSH_CONNECTION" to "127.0.0.1 1 127.0.0.1 1",
+                    "TERM" to "xterm-256color",
+                    "NO_COLOR" to "1",
+                ),
+                listOf(RuntimeInstaller.AGY_GUEST_PATH),
+                guestWorkspacePath = "/workspace/antigravity-auth",
+                emulateHardLinks = false,
+                outputFile = authOutput,
+                pseudoTerminal = true,
+                ptyRows = 40,
+                ptyColumns = 120,
+                extraBinds = installer.antigravityCredentialBinds(),
+            )
+        } catch (error: Throwable) {
+            if (error is kotlinx.coroutines.CancellationException) throw error
+            failLogin(error.message)
+            return@withContext
+        }
         process = running
         val loginStartedAt = System.currentTimeMillis()
-        val native = running as? NativeSpawnProcess ?: error("Unsupported Antigravity authentication process")
+        val native = running as? NativeSpawnProcess
+        if (native == null) {
+            stopAuthProcess()
+            failLogin(null)
+            return@withContext
+        }
         var offset = 0L
         val output = StringBuilder()
         var handshakeReplies = 0
@@ -558,17 +750,17 @@ class AntigravityAuthController(
                     error("Google authentication failed. Start a new sign-in attempt.")
                 }
             }
-            if (!codeSubmitted && mutableState.value.status == AntigravityAuthStatus.STARTING) {
-                val exit = running.waitFor()
-                error("Antigravity login closed before producing an authorization URL (exit $exit).")
+            // Issue 12: the process ending in ANY pre-sign-in phase is a
+            // failure with a clean message, never a stuck progress bar.
+            if (process === running &&
+                antigravityLoginEndedWithoutSignIn(mutableState.value.status)
+            ) {
+                error("Sign-in closed early")
             }
         } catch (error: Throwable) {
+            if (error is kotlinx.coroutines.CancellationException) throw error
             if (process === running && mutableState.value.status != AntigravityAuthStatus.SIGNED_IN) {
-                mutableState.value = mutableState.value.copy(
-                    status = AntigravityAuthStatus.ERROR,
-                    authorizationUrl = null,
-                    message = error.message?.take(240) ?: "Antigravity sign-in failed",
-                )
+                failLogin(error.message)
             }
         } finally {
             if (running.isAlive) running.destroy()
@@ -577,15 +769,16 @@ class AntigravityAuthController(
             if (process === running) {
                 process = null
                 codeSubmitted = false
+                codeSubmittedAtMillis = 0L
             }
         }
     }
 
     fun submitCode(code: String) {
         val value = code.trim()
-        require(value.isNotBlank()) { "Paste the authorization code from Google" }
-        val running = process ?: error("Start Google sign-in again")
-        check(running.isAlive) { "The sign-in session expired. Start again." }
+        require(value.isNotBlank()) { "Paste the code from Google, then tap Submit." }
+        val running = process ?: error("Tap Sign in to start again.")
+        check(running.isAlive) { "Google session expired. Tap Sign in to connect again." }
         // agy's interactive editor runs the PTY in raw mode and treats CR+LF as
         // the Enter key. LF alone inserts/repaints a line without submitting it.
         running.outputStream.write((value + "\r\n").toByteArray())
@@ -599,12 +792,15 @@ class AntigravityAuthController(
     }
 
     suspend fun logout() = withContext(Dispatchers.IO) {
-        process?.destroy()
-        val previousEmail = mutableState.value.accountEmail
-        mutableState.value = AntigravityAuthState(
+        val before = mutableState.value
+        stopAuthProcess()
+        clearAuthScratchFiles()
+        // Keep accounts and email on screen while signing out; the old
+        // fresh state emptied the account list mid-logout.
+        mutableState.value = before.copy(
             status = AntigravityAuthStatus.STARTING,
-            message = "Signing out of Antigravity…",
-            accountEmail = previousEmail,
+            authorizationUrl = null,
+            message = "Signing out…",
         )
         try {
             // Under Android PRoot agy deliberately uses this file instead of a
@@ -618,38 +814,45 @@ class AntigravityAuthController(
             // could sign any of them back in with zero auth after logout.
             // Any deletion failure aborts logout: a surviving token would
             // leave the user believing they are signed out when they are not.
-            for (target in antigravitySignOutAllTargets(officialCredentialFile(), accountsDir())) {
-                if (target.exists()) {
-                    val deleted = if (target.isDirectory) target.deleteRecursively() else target.delete()
-                    check(deleted) {
-                        "Could not remove a stored Antigravity credential. Your account remains connected."
-                    }
-                }
-            }
-            check(!hasOfficialCredential()) { "Antigravity logout did not complete." }
+            check(
+                deleteAntigravityFiles(
+                    antigravitySignOutAllTargets(officialCredentialFile(), accountsDir()),
+                ),
+            ) { "Sign-out failed. Tap Sign out to try again." }
+            check(!hasOfficialCredential()) { "Sign-out failed. Tap Sign out to try again." }
             saveAccounts(emptyList())
             onSignedInChanged(false, null)
-            mutableState.value = mutableState.value.copy(
-                status = AntigravityAuthStatus.SIGNED_OUT,
-                message = "Signed out",
-                accountEmail = null,
-            )
+            mutableState.value = antigravitySignedOutState(before.autoRoundRobin)
         } catch (error: Throwable) {
-            mutableState.value = mutableState.value.copy(
-                status = AntigravityAuthStatus.SIGNED_IN,
-                message = error.message?.take(240) ?: "Could not log out of Antigravity",
-                accountEmail = previousEmail,
+            if (error is kotlinx.coroutines.CancellationException) throw error
+            mutableState.value = before.copy(
+                status = if (before.accountEmail != null || hasOfficialCredential()) {
+                    AntigravityAuthStatus.SIGNED_IN
+                } else {
+                    AntigravityAuthStatus.SIGNED_OUT
+                },
+                authorizationUrl = null,
+                message = "Sign-out failed. Tap Sign out to try again.",
+                accounts = getSavedAccounts(),
             )
-            throw error
+            throw IllegalStateException("Sign-out failed. Tap Sign out to try again.")
         } finally {
-            process = null
-            logoutOutput.delete()
+            // Process was already stopped above; never kill a newer
+            // sign-in the user may have started meanwhile.
+            clearAuthScratchFiles()
         }
     }
 
     fun cancel() {
-        process?.destroy()
-        mutableState.value = mutableState.value.copy(status = AntigravityAuthStatus.SIGNED_OUT)
+        stopAuthProcess()
+        clearAuthScratchFiles()
+        onSignedInChanged(false, null)
+        mutableState.value = mutableState.value.copy(
+            status = AntigravityAuthStatus.SIGNED_OUT,
+            authorizationUrl = null,
+            accountEmail = null,
+            message = "Sign-in cancelled. Tap Sign in to try again.",
+        )
     }
 
     fun invalidateSession(message: String) {
@@ -658,7 +861,12 @@ class AntigravityAuthController(
         // Reconnect stays available in place from the error state.
         markCurrentAccountAuthExpired()
         onSignedInChanged(false, null)
-        mutableState.value = mutableState.value.copy(status = AntigravityAuthStatus.ERROR, message = message)
+        mutableState.value = mutableState.value.copy(
+            status = AntigravityAuthStatus.ERROR,
+            authorizationUrl = null,
+            accountEmail = null,
+            message = antigravityLoginFailureMessage(message),
+        )
     }
 }
 

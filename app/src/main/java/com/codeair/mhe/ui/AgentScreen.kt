@@ -668,7 +668,7 @@ fun AgentScreen(
                         ) {
                             Icon(Icons.Default.AutoAwesome, null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(8.dp))
-                            Text("Discover Models from API", maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                            Text("Discover models", maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                         }
 
                         val recommended = remember(selectedKind) { defaultModelsForProvider(selectedKind) }
@@ -945,48 +945,14 @@ fun AgentScreen(
                                     modifier = Modifier.fillMaxWidth(),
                                 ) {
                                     Column(Modifier.padding(12.dp)) {
-                                        Row(verticalAlignment = Alignment.CenterVertically) {
-                                            CircularProgressIndicator(Modifier.size(13.dp), strokeWidth = 1.6.dp)
-                                            Spacer(Modifier.width(8.dp))
-                                            Text(
-                                                state.agentMessage ?: "Installing ${state.agentInstalling?.title} binary…",
-                                                fontSize = 11.sp,
-                                                color = MaterialTheme.colorScheme.onSurface,
-                                            )
-                                        }
-                                        Spacer(Modifier.height(6.dp))
-                                        LinearProgressIndicator(
-                                            progress = { state.agentProgress.coerceIn(0f, 1f) },
-                                            modifier = Modifier.fillMaxWidth(),
+                                        DownloadProgressCard(
+                                            message = state.agentMessage
+                                                ?: "Installing ${state.agentInstalling?.title}…",
+                                            fraction = state.agentProgress,
+                                            downloadedBytes = state.agentDownloadedBytes,
+                                            totalBytes = state.agentTotalBytes,
+                                            bytesPerSecond = state.agentBytesPerSecond,
                                         )
-                                        val downloaded = state.agentDownloadedBytes
-                                        val total = state.agentTotalBytes
-                                        Spacer(Modifier.height(6.dp))
-                                        Row(Modifier.fillMaxWidth()) {
-                                            Text(
-                                                if (downloaded != null || total != null) {
-                                                    buildString {
-                                                        append(formatAgentBytes(downloaded ?: 0L))
-                                                        total?.let { append(" / ${formatAgentBytes(it)}") }
-                                                    }
-                                                } else {
-                                                    "Processing files"
-                                                },
-                                                fontSize = 10.sp,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                modifier = Modifier.weight(1f),
-                                            )
-                                            Text(
-                                                buildString {
-                                                    append("${(state.agentProgress * 100).toInt()}%")
-                                                    state.agentBytesPerSecond?.takeIf { it > 0L }?.let {
-                                                        append(" · ${formatAgentBytes(it)}/s")
-                                                    }
-                                                },
-                                                fontSize = 10.sp,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            )
-                                        }
                                         Spacer(Modifier.height(4.dp))
                                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                                             TextButton(onClick = onCancelAgentInstall) {
@@ -1016,6 +982,14 @@ fun AgentScreen(
                                             lineHeight = 17.sp,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         )
+                                        if (state.agentInstallFailedKind == viewedAgent) {
+                                            Spacer(Modifier.height(8.dp))
+                                            Text(
+                                                state.agentMessage ?: "Install failed. Tap Try again.",
+                                                fontSize = 12.sp,
+                                                color = MaterialTheme.colorScheme.error,
+                                            )
+                                        }
                                         Spacer(Modifier.height(12.dp))
                                         Button(
                                             onClick = { onInstallAgent(viewedAgent) },
@@ -1027,7 +1001,7 @@ fun AgentScreen(
                                             modifier = Modifier.fillMaxWidth(),
                                             shape = RoundedCornerShape(12.dp),
                                         ) {
-                                            Text("Install ${viewedAgent.title}", fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                                            Text(if (state.agentInstallFailedKind == viewedAgent) "Try again" else "Install", fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                                         }
                                     }
                                 }
@@ -1555,23 +1529,55 @@ private fun AgentAntigravityCard(
                         )
                     }
                     if (auth.status == AntigravityAuthStatus.SIGNED_IN) {
-                        Text(
-                            "Disconnect",
-                            fontSize = 11.sp,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        Box(
                             modifier = Modifier
                                 .sizeIn(minWidth = 48.dp, minHeight = 48.dp)
                                 .clickable { onLogout() }
                                 .padding(horizontal = 6.dp, vertical = 4.dp),
-                        )
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                "Disconnect",
+                                fontSize = 11.sp,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
                     }
                 }
             }
 
-            // Authentication actions
+            // Issue 12: the auth message always shows when not signed
+            // in. It used to be dropped here, so failures were silent
+            // and a stuck attempt was only a bare progress bar.
+            if (auth.status != AntigravityAuthStatus.SIGNED_IN) {
+                auth.message?.takeIf { it.isNotBlank() }?.let { message ->
+                    Text(
+                        message,
+                        fontSize = 12.sp,
+                        lineHeight = 16.sp,
+                        color = if (auth.status == AntigravityAuthStatus.ERROR) {
+                            MaterialTheme.colorScheme.error
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+            }
+
+            // Authentication actions. Issue 12: a Sign in button is
+            // always visible while not signed in, even mid-attempt, so
+            // the user can always start again in place.
             when (auth.status) {
                 AntigravityAuthStatus.STARTING, AntigravityAuthStatus.COMPLETING -> {
                     LinearProgressIndicator(Modifier.fillMaxWidth())
+                    Button(
+                        onClick = onStartLogin,
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(12.dp),
+                    ) {
+                        Text("Sign in", maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                    }
                 }
                 AntigravityAuthStatus.AWAITING_CODE -> {
                     auth.authorizationUrl?.let { url ->
@@ -1580,7 +1586,7 @@ private fun AgentAntigravityCard(
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(12.dp),
                         ) {
-                            Text("Copy Google Sign-in URL", maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                            Text("Copy URL", maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                         }
                     }
                     OutlinedTextField(
@@ -1611,8 +1617,15 @@ private fun AgentAntigravityCard(
                             Spacer(Modifier.width(8.dp))
                             Text("Signing in…", maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                         } else {
-                            Text("Complete Sign-in", maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                            Text("Submit", maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                         }
+                    }
+                    OutlinedButton(
+                        onClick = onStartLogin,
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(12.dp),
+                    ) {
+                        Text("Sign in", maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                     }
                 }
                 AntigravityAuthStatus.SIGNED_OUT, AntigravityAuthStatus.ERROR -> {
@@ -1621,7 +1634,7 @@ private fun AgentAntigravityCard(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(12.dp),
                     ) {
-                        Text(if (auth.status == AntigravityAuthStatus.ERROR) "Reconnect with Google" else "Sign in with Google", maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                        Text("Sign in", maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                     }
                 }
                 AntigravityAuthStatus.SIGNED_IN -> {
@@ -1636,14 +1649,14 @@ private fun AgentAntigravityCard(
                         ) {
                             Icon(Icons.Default.Add, null, Modifier.size(16.dp))
                             Spacer(Modifier.width(4.dp))
-                            Text("Add Account", fontSize = 12.sp, maxLines = 1)
+                            Text("Add account", fontSize = 12.sp, maxLines = 1)
                         }
                         OutlinedButton(
                             onClick = onLogout,
                             modifier = Modifier.weight(1f),
                             shape = RoundedCornerShape(12.dp),
                         ) {
-                            Text("Sign out all", fontSize = 12.sp, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                            Text("Sign out", fontSize = 12.sp, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                         }
                     }
                 }
@@ -1932,7 +1945,7 @@ private fun GeminiApiModeSection(
                         modifier = Modifier.weight(1f),
                         shape = RoundedCornerShape(12.dp),
                     ) {
-                        Text("Get API key", fontSize = 12.sp, maxLines = 1)
+                        Text("Get key", fontSize = 12.sp, maxLines = 1)
                     }
                     Button(
                         onClick = {
@@ -2398,7 +2411,7 @@ private fun AgentProviderCard(
                                 enabled = newKeyName.isNotBlank() && newApiKey.isNotBlank(),
                                 modifier = Modifier.fillMaxWidth(),
                                 shape = RoundedCornerShape(12.dp),
-                            ) { Text(if (selectedKind == ProviderKind.CLAUDE) "Save token" else "Save API key", maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis) }
+                            ) { Text(if (selectedKind == ProviderKind.CLAUDE) "Save token" else "Save key", maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis) }
                         }
                     }
                 }
@@ -2574,7 +2587,7 @@ private fun AgentCodexCard(
                 Icon(Icons.Default.Check, null, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(8.dp))
             }
-            Text(if (savedTick) "Saved" else "Save Codex API", fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+            Text(if (savedTick) "Saved" else "Save", fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
         }
         saveError?.let {
             Text(it, fontSize = 11.sp, color = MaterialTheme.colorScheme.error)
@@ -2730,7 +2743,7 @@ private fun AgentCustomCard(
                 Icon(Icons.Default.Check, null, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(8.dp))
             }
-            Text(if (savedTick) "Saved" else "Save Custom API", fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+            Text(if (savedTick) "Saved" else "Save", fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
         }
         saveError?.let {
             Text(it, fontSize = 11.sp, color = MaterialTheme.colorScheme.error)
@@ -2835,46 +2848,33 @@ private fun AgentUpdateBlock(
                         Text("UPDATE", color = PocketOrange, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold)
                     }
                     if (updating) {
-                        state.agentUpdateMessage?.let { Text(it, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-                        LinearProgressIndicator(progress = { fraction }, modifier = Modifier.fillMaxWidth())
-                        Row(Modifier.fillMaxWidth()) {
-                            Text(
-                                if (downloaded != null || total != null) {
-                                    buildString {
-                                        append(formatAgentBytes(downloaded ?: 0L))
-                                        total?.let { append(" / ${formatAgentBytes(it)}") }
-                                    }
-                                } else {
-                                    "Processing files"
-                                },
-                                fontSize = 10.sp,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.weight(1f),
-                            )
-                            Text(
-                                buildString {
-                                    append("${(fraction * 100).toInt()}%")
-                                    state.agentUpdateBytesPerSecond?.takeIf { it > 0L }?.let {
-                                        append(" · ${formatAgentBytes(it)}/s")
-                                    }
-                                },
-                                fontSize = 10.sp,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
+                        DownloadProgressCard(
+                            message = state.agentUpdateMessage ?: "Updating ${agent.title}…",
+                            fraction = state.agentUpdateProgress,
+                            downloadedBytes = state.agentUpdateDownloadedBytes,
+                            totalBytes = state.agentUpdateTotalBytes,
+                            bytesPerSecond = state.agentUpdateBytesPerSecond,
+                        )
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                             TextButton(onClick = { onCancelUpdate(agent) }) {
                                 Text("Cancel update", color = MaterialTheme.colorScheme.error, fontSize = 11.sp, maxLines = 1)
                             }
                         }
                     } else {
+                        if (state.agentUpdateFailedKind == agent) {
+                            Text(
+                                state.agentUpdateMessage ?: "Update failed. Tap Try again.",
+                                fontSize = 12.sp,
+                                color = MaterialTheme.colorScheme.error,
+                            )
+                        }
                         Button(
                             onClick = { onUpdate(agent) },
                             modifier = Modifier.fillMaxWidth(),
                             enabled = state.agentUpdating == null && state.agentInstalling == null,
                             shape = RoundedCornerShape(10.dp),
                         ) {
-                            Text("Update ${agent.title}", fontSize = 12.sp, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                            Text(if (state.agentUpdateFailedKind == agent) "Try again" else "Update", fontSize = 12.sp, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                         }
                     }
                 }

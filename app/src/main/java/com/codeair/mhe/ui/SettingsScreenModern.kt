@@ -145,7 +145,9 @@ import com.codeair.mhe.runtime.EnvironmentComponentState
 import com.codeair.mhe.runtime.EnvironmentManifestComponent
 import com.codeair.mhe.runtime.EnvironmentUpdateManager
 import com.codeair.mhe.runtime.RuntimeInstallProgress
+import com.codeair.mhe.runtime.DownloadSpeedTracker
 import com.codeair.mhe.runtime.RuntimeInstaller
+import com.codeair.mhe.runtime.downloadFailureMessage
 import com.codeair.mhe.ui.theme.AppThemeMode
 import com.codeair.mhe.ui.theme.AstryxRadiusContainer
 import com.codeair.mhe.ui.theme.PocketOrange
@@ -1242,7 +1244,7 @@ fun SettingsScreen(
                                 ) {
                                     Icon(Icons.Default.DeleteSweep, null, Modifier.size(17.dp))
                                     Spacer(Modifier.width(7.dp))
-                                    Text(if (terminalCleared) "Terminal history cleared" else "Clear terminal history", maxLines = 1, softWrap = false)
+                                    Text(if (terminalCleared) "Cleared" else "Clear history", maxLines = 1, softWrap = false)
                                 }
                                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                                 Text(
@@ -1257,7 +1259,7 @@ fun SettingsScreen(
                                 ) {
                                     Icon(Icons.Default.Upload, null, Modifier.size(17.dp))
                                     Spacer(Modifier.width(7.dp))
-                                    Text("Backup all projects to storage", maxLines = 1, softWrap = false)
+                                    Text("Backup projects", maxLines = 1, softWrap = false)
                                 }
                                 OutlinedButton(
                                     onClick = onRestoreWorkspaces,
@@ -1265,13 +1267,13 @@ fun SettingsScreen(
                                 ) {
                                     Icon(Icons.Default.Download, null, Modifier.size(17.dp))
                                     Spacer(Modifier.width(7.dp))
-                                    Text("Restore projects from backup", maxLines = 1, softWrap = false)
+                                    Text("Restore backup", maxLines = 1, softWrap = false)
                                 }
                                 OutlinedButton(
                                     onClick = { showReliabilityHelp = !showReliabilityHelp },
                                     modifier = Modifier.fillMaxWidth(),
                                 ) {
-                                    Text("Advanced runtime reliability", maxLines = 1, softWrap = false)
+                                    Text("Runtime reliability", maxLines = 1, softWrap = false)
                                 }
                                 AnimatedVisibility(showReliabilityHelp) {
                                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -1300,7 +1302,7 @@ fun SettingsScreen(
                                         ) {
                                             Icon(Icons.Default.BatterySaver, null, Modifier.size(17.dp))
                                             Spacer(Modifier.width(7.dp))
-                                            Text("Battery optimization (Unrestricted)", maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                                            Text("Battery usage", maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                                         }
                                         if (BackgroundProtectionHelper.isOemDeviceWithAggressiveKiller()) {
                                             OutlinedButton(
@@ -1323,7 +1325,7 @@ fun SettingsScreen(
                                                     .onFailure { context.startActivity(Intent(Settings.ACTION_SETTINGS)) }
                                             },
                                             modifier = Modifier.fillMaxWidth(),
-                                        ) { Text("Open Developer options", maxLines = 1, softWrap = false) }
+                                        ) { Text("Developer options", maxLines = 1, softWrap = false) }
                                     }
                                 }
                             }
@@ -1534,7 +1536,7 @@ fun SettingsScreen(
                                     ) {
                                         Icon(Icons.Default.Lock, contentDescription = null, modifier = Modifier.size(16.dp))
                                         Spacer(Modifier.width(8.dp))
-                                        Text("View Security Audit Log", fontSize = 12.sp, maxLines = 1, softWrap = false)
+                                        Text("Audit log", fontSize = 12.sp, maxLines = 1, softWrap = false)
                                     }
                                 }
                             }
@@ -1803,6 +1805,9 @@ private fun EnvironmentUpdateCenter() {
     var updateJob by remember { mutableStateOf<Job?>(null) }
     var operationMessage by remember { mutableStateOf<String?>(null) }
     var busyProgress by remember { mutableStateOf<RuntimeInstallProgress?>(null) }
+    var busySpeed by remember { mutableStateOf<Long?>(null) }
+    var failedId by remember { mutableStateOf<String?>(null) }
+    val speedTracker = remember { DownloadSpeedTracker() }
 
     fun refresh() {
         val updateManager = manager ?: run {
@@ -1908,7 +1913,7 @@ private fun EnvironmentUpdateCenter() {
             if (loading) CircularProgressIndicator(Modifier.size(17.dp), strokeWidth = 2.dp)
             else Icon(Icons.Default.Refresh, null, Modifier.size(17.dp))
             Spacer(Modifier.width(7.dp))
-            Text(if (loading) "Checking…" else "Check for updates")
+            Text(if (loading) "Checking…" else "Check updates")
         }
         message?.let { Text(it, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         operationMessage?.let { Text(it, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant) }
@@ -1952,6 +1957,9 @@ private fun EnvironmentUpdateCenter() {
                                 onClick = {
                                     busyId = component.id
                                     busyProgress = null
+                                    busySpeed = null
+                                    failedId = null
+                                    speedTracker.reset()
                                     val job = scope.launch {
                                         try {
                                             withContext(Dispatchers.IO) {
@@ -1959,14 +1967,20 @@ private fun EnvironmentUpdateCenter() {
                                                     withContext(Dispatchers.Main.immediate) {
                                                         operationMessage = progress.message
                                                         busyProgress = progress
+                                                        progress.downloadedBytes?.let { bytes ->
+                                                            busySpeed = speedTracker.sample(
+                                                                bytes,
+                                                                android.os.SystemClock.elapsedRealtime(),
+                                                            ) ?: busySpeed
+                                                        }
                                                     }
                                                 }
                                             }
                                             if (!isActive) return@launch
                                             operationMessage = component.label + if (installedState?.currentVersion == null) " installed successfully." else " updated successfully."
                                         } catch (error: Throwable) {
-                                            operationMessage = if (error is CancellationException) "Update cancelled."
-                                            else error.message ?: "Update failed."
+                                            failedId = component.id
+                                            operationMessage = downloadFailureMessage(error.message, "Update")
                                         } finally {
                                             busyId = null
                                             busyProgress = null
@@ -1979,8 +1993,14 @@ private fun EnvironmentUpdateCenter() {
                                 enabled = busyId == null && updateAvailable,
                                 modifier = Modifier.weight(1f),
                             ) {
-                                if (busyId == component.id) CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
-                                else Text(if (installedState?.currentVersion == null) "Install" else "Update")
+                                Text(
+                                    when {
+                                        busyId == component.id -> "Working…"
+                                        failedId == component.id -> "Try again"
+                                        installedState?.currentVersion == null -> "Install"
+                                        else -> "Update"
+                                    },
+                                )
                             }
                             if (busyId == component.id) {
                                 OutlinedButton(
@@ -2010,7 +2030,7 @@ private fun EnvironmentUpdateCenter() {
                                                 }
                                                 operationMessage = component.label + " rollback completed."
                                             } catch (error: Throwable) {
-                                                operationMessage = error.message ?: "Rollback unavailable."
+                                                operationMessage = downloadFailureMessage(error.message, "Rollback")
                                             } finally {
                                                 busyId = null
                                                 busyProgress = null
@@ -2027,28 +2047,13 @@ private fun EnvironmentUpdateCenter() {
                         }
                         if (busyId == component.id && busyProgress != null) {
                             val progress = busyProgress!!
-                            if (progress.indeterminate) {
-                                LinearProgressIndicator(
-                                    modifier = Modifier.fillMaxWidth().height(7.dp),
-                                    color = PocketOrange,
-                                )
-                            } else {
-                                LinearProgressIndicator(
-                                    progress = { progress.fraction.coerceIn(0f, 1f) },
-                                    modifier = Modifier.fillMaxWidth().height(7.dp),
-                                    color = PocketOrange,
-                                    trackColor = MaterialTheme.colorScheme.surfaceVariant,
-                                )
-                            }
-                            val downloaded = progress.downloadedBytes
-                            val total = progress.totalBytes
-                            if (downloaded != null && total != null && total > 0L) {
-                                Text(
-                                    "${formatTransferMb(downloaded)} of ${formatTransferMb(total)}",
-                                    fontSize = 11.sp,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
+                            DownloadProgressCard(
+                                message = progress.message,
+                                fraction = progress.fraction,
+                                downloadedBytes = progress.downloadedBytes,
+                                totalBytes = progress.totalBytes,
+                                bytesPerSecond = busySpeed,
+                            )
                         }
                     } else {
                         Text(
@@ -3081,7 +3086,7 @@ private fun AccountSectionContent(
                         enabled = !uiState.isLoading,
                         modifier = Modifier.fillMaxWidth(),
                     ) {
-                        Text("Send Verification Email", fontSize = 12.sp)
+                        Text("Send email", fontSize = 12.sp)
                     }
                 }
 
@@ -3243,7 +3248,7 @@ private fun AccountSectionContent(
                 modifier = Modifier.fillMaxWidth(),
                 colors = ButtonDefaults.buttonColors(containerColor = PocketOrange, contentColor = Color.Black),
             ) {
-                Text("Sign In / Create Account", fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
+                Text("Sign in", fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
             }
         }
     }

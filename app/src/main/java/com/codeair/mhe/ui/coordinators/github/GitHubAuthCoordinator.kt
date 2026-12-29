@@ -11,7 +11,9 @@ import com.codeair.mhe.model.ProjectKind
 import com.codeair.mhe.model.generateQuickChatIdentity
 import com.codeair.mhe.network.GitHubClient
 import com.codeair.mhe.network.GitHubRepository
+import com.codeair.mhe.runtime.DownloadSpeedTracker
 import com.codeair.mhe.runtime.RuntimeInstaller
+import com.codeair.mhe.runtime.downloadFailureMessage
 import com.codeair.mhe.runtime.readTailText
 import com.codeair.mhe.ui.coordinators.CoordinatorHost
 import com.codeair.mhe.ui.GitHubAuthStatus
@@ -65,14 +67,51 @@ class GitHubAuthCoordinator(
 
     fun startGitHubLogin() {
         if (host.state().githubAuthStatus == GitHubAuthStatus.STARTING || host.state().githubAuthStatus == GitHubAuthStatus.AWAITING_USER) return
-        host.updateState { it.copy(githubAuthStatus = GitHubAuthStatus.STARTING, githubMessage = "Preparing official GitHub sign-in…") }
+        host.updateState {
+            it.copy(
+                githubAuthStatus = GitHubAuthStatus.STARTING,
+                githubMessage = "Preparing official GitHub sign-in…",
+                githubInstallFraction = 0f,
+                githubDownloadedBytes = null,
+                githubTotalBytes = null,
+                githubBytesPerSecond = null,
+            )
+        }
         startGitHubForegroundOperation()
         githubAuthJob = host.scope.launch {
             try {
             val result = withContext(Dispatchers.IO) {
                 runCatching {
+                    // Real download progress reaches the screen: the
+                    // old code kept only the message, so the GitHub
+                    // screen showed a bare spinner with no percent,
+                    // size, speed or time left.
+                    val speedTracker = DownloadSpeedTracker()
                     installer.ensureGitHubCliInstalled { progress ->
-                        host.updateState { it.copy(githubMessage = progress.message) }
+                        val speed = progress.downloadedBytes?.let { bytes ->
+                            speedTracker.sample(bytes, android.os.SystemClock.elapsedRealtime())
+                        }
+                        host.updateState { current ->
+                            current.copy(
+                                githubMessage = progress.message,
+                                githubInstallFraction = progress.fraction.coerceIn(0f, 1f),
+                                githubDownloadedBytes = progress.downloadedBytes
+                                    ?: current.githubDownloadedBytes,
+                                githubTotalBytes = progress.totalBytes
+                                    ?: current.githubTotalBytes,
+                                githubBytesPerSecond = speed
+                                    ?: current.githubBytesPerSecond,
+                            )
+                        }
+                    }
+                    host.updateState {
+                        it.copy(
+                            githubMessage = "Starting GitHub sign-in…",
+                            githubInstallFraction = null,
+                            githubDownloadedBytes = null,
+                            githubTotalBytes = null,
+                            githubBytesPerSecond = null,
+                        )
                     }
                     val runtime = installer.installedRuntime()
                     val outputFile = File(host.appContext.cacheDir, "github-auth-${System.nanoTime()}.log")
@@ -145,6 +184,10 @@ class GitHubAuthCoordinator(
                         githubUserCode = null,
                         githubVerificationUri = null,
                         githubMessage = "Connected as @$login",
+                        githubInstallFraction = null,
+                        githubDownloadedBytes = null,
+                        githubTotalBytes = null,
+                        githubBytesPerSecond = null,
                     )
                 }
                 refreshGitHubRepositories()
@@ -154,7 +197,11 @@ class GitHubAuthCoordinator(
                         githubAuthStatus = GitHubAuthStatus.ERROR,
                         githubUserCode = null,
                         githubVerificationUri = null,
-                        githubMessage = error.message?.take(240) ?: "GitHub sign-in failed",
+                        githubMessage = downloadFailureMessage(error.message, "GitHub sign-in"),
+                        githubInstallFraction = null,
+                        githubDownloadedBytes = null,
+                        githubTotalBytes = null,
+                        githubBytesPerSecond = null,
                     )
                 }
             }

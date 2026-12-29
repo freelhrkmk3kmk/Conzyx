@@ -14,6 +14,7 @@ import java.security.MessageDigest
 import java.util.Collections
 import kotlin.coroutines.coroutineContext
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import com.codeair.mhe.model.AgentKind
 import java.util.zip.ZipEntry
@@ -305,14 +306,14 @@ class EnvironmentUpdateManager(
         staging.mkdirs()
         downloads.mkdirs()
 
-        onProgress(RuntimeInstallProgress("Downloading " + item.label + " " + item.version, 0.05f, indeterminate = true))
+        onProgress(RuntimeInstallProgress("Downloading " + item.label + " " + item.version, 0.05f))
         download(item.packageUrl, packageFile, item.sha256) { done, total ->
             val fraction = if (total > 0L) done.toFloat() / total else 0f
             onProgress(RuntimeInstallProgress("Downloading " + item.label, 0.05f + fraction * 0.45f, done, total))
         }
 
         try {
-            onProgress(RuntimeInstallProgress("Installing " + item.label + " " + item.version, 0.55f, indeterminate = true))
+            onProgress(RuntimeInstallProgress("Installing " + item.label + " " + item.version, 0.55f))
             extractZip(packageFile, staging)
             verifyPackage(staging, item)
 
@@ -363,7 +364,7 @@ class EnvironmentUpdateManager(
         restore.deleteRecursively()
         restore.mkdirs()
 
-        onProgress(RuntimeInstallProgress("Restoring " + item.label + " " + version, 0.15f, indeterminate = true))
+        onProgress(RuntimeInstallProgress("Restoring " + item.label + " " + version, 0.15f))
         extractZip(backup, restore)
         verifyPackage(restore, item.copy(version = version))
         healthCheck(item.copy(version = version), restore)
@@ -502,18 +503,64 @@ class EnvironmentUpdateManager(
         onBytes: suspend (Long, Long) -> Unit,
     ) {
         check(isHttpsOrLoopbackHttp(url)) { "Environment package URL must use https (got ${url.substringBefore("://")})" }
+        // Slow networks keep going: the partial file stays on disk and
+        // every retry resumes with a Range request from the byte it
+        // stopped at, never from zero and never on a fixed clock.
+        var failuresWithoutProgress = 0
+        var attempt = 0
+        while (true) {
+            attempt++
+            val bytesBefore = destination.takeIf(File::isFile)?.length() ?: 0L
+            try {
+                downloadOnce(url, destination, onBytes)
+                break
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Throwable) {
+                val bytesAfter = destination.takeIf(File::isFile)?.length() ?: 0L
+                failuresWithoutProgress = downloadFailuresAfterAttempt(
+                    failuresWithoutProgress,
+                    madeProgress = bytesAfter > bytesBefore,
+                )
+                if (!downloadShouldRetry(failuresWithoutProgress, attempt)) {
+                    throw IllegalStateException(
+                        downloadFailureMessage(error.message, "Download"),
+                        error,
+                    )
+                }
+                delay(minOf(2_000L * failuresWithoutProgress.coerceAtLeast(1), 10_000L))
+            }
+        }
+        if (!sha256(destination).equals(expectedSha256, true)) {
+            destination.delete()
+            error("Environment package SHA-256 verification failed")
+        }
+    }
+
+    private suspend fun downloadOnce(
+        url: String,
+        destination: File,
+        onBytes: suspend (Long, Long) -> Unit,
+    ) {
+        var existing = destination.takeIf(File::isFile)?.length() ?: 0L
         val connection = URL(url).openConnection() as HttpURLConnection
         connection.connectTimeout = 20_000
-        connection.readTimeout = 120_000
+        // Stall guard only: a slow but flowing download never times out.
+        connection.readTimeout = 60_000
         connection.instanceFollowRedirects = true
-        check(connection.responseCode in 200..299) { "Environment download failed: HTTP " + connection.responseCode }
-        val total = connection.contentLengthLong
+        if (existing > 0L) connection.setRequestProperty("Range", "bytes=$existing-")
         activeDownloadConnections.add(connection)
         try {
+            check(connection.responseCode in 200..299) { "Environment download failed: HTTP " + connection.responseCode }
+            existing = downloadResumeOffset(existing, connection.responseCode)
+            val resumed = existing > 0L
+            if (!resumed) destination.delete()
+            val total = downloadTotalBytes(connection.contentLengthLong, existing)
+            onBytes(existing, total)
             connection.inputStream.use { input ->
-                FileOutputStream(destination).use { output ->
+                FileOutputStream(destination, resumed).use { output ->
                     val buffer = ByteArray(128 * 1024)
-                    var done = 0L
+                    var done = existing
                     while (true) {
                         coroutineContext.ensureActive()
                         val count = input.read(buffer)
@@ -528,7 +575,6 @@ class EnvironmentUpdateManager(
             activeDownloadConnections.remove(connection)
             connection.disconnect()
         }
-        check(sha256(destination).equals(expectedSha256, true)) { "Environment package SHA-256 verification failed" }
     }
 
     companion object {

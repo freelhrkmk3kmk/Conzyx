@@ -14,6 +14,8 @@ import com.codeair.mhe.model.ProviderKind
 import com.codeair.mhe.model.ProviderProfile
 import com.codeair.mhe.runtime.AndroidAppInstaller
 import com.codeair.mhe.runtime.AntigravityAuthStatus
+import com.codeair.mhe.runtime.DownloadSpeedTracker
+import com.codeair.mhe.runtime.downloadFailureMessage
 import com.codeair.mhe.runtime.NotificationCoordinator
 import com.codeair.mhe.runtime.RuntimeInstallProgress
 import com.codeair.mhe.runtime.RuntimeInstaller
@@ -473,15 +475,23 @@ class RuntimeCoordinator(
             return
         }
         host.updateState {
-            it.copy(appUpdateStatus = AppUpdateStatus.DOWNLOADING, appUpdateDownloadedBytes = 0L, appUpdateTotalBytes = info.sizeBytes, appUpdateError = null)
+            it.copy(appUpdateStatus = AppUpdateStatus.DOWNLOADING, appUpdateDownloadedBytes = 0L, appUpdateTotalBytes = info.sizeBytes, appUpdateBytesPerSecond = null, appUpdateError = null)
         }
         appUpdateDownloadJob?.cancel()
         val updater = appUpdater()
         activeAppUpdater = updater
         val job = host.scope.launch(Dispatchers.IO) {
             val result = runCatching {
+                val speedTracker = DownloadSpeedTracker()
                 updater.download(info) { downloaded, total ->
-                    host.updateState { current -> current.copy(appUpdateDownloadedBytes = downloaded, appUpdateTotalBytes = total) }
+                    val speed = speedTracker.sample(downloaded, SystemClock.elapsedRealtime())
+                    host.updateState { current ->
+                        current.copy(
+                            appUpdateDownloadedBytes = downloaded,
+                            appUpdateTotalBytes = total,
+                            appUpdateBytesPerSecond = speed ?: current.appUpdateBytesPerSecond,
+                        )
+                    }
                 }
             }
             activeAppUpdater = null
@@ -494,7 +504,13 @@ class RuntimeCoordinator(
                 downloadedUpdateApk = apk
                 host.updateState { it.copy(appUpdateStatus = AppUpdateStatus.READY_TO_INSTALL, appUpdateError = null) }
             }.onFailure { error ->
-                host.updateState { it.copy(appUpdateStatus = AppUpdateStatus.ERROR, appUpdateError = error.message ?: "Update download failed") }
+                host.updateState {
+                    it.copy(
+                        appUpdateStatus = AppUpdateStatus.ERROR,
+                        appUpdateBytesPerSecond = null,
+                        appUpdateError = downloadFailureMessage(error.message, "Update download"),
+                    )
+                }
             }
         }
         appUpdateDownloadJob = job
@@ -725,11 +741,11 @@ class RuntimeCoordinator(
                     devStackBytesPerSecond = null,
                     devStackMessage = result.fold(
                         onSuccess = { "${stack.label} tools are ready" },
-                        onFailure = { error -> error.message?.take(200) ?: "Could not install ${stack.label}" },
+                        onFailure = { error -> downloadFailureMessage(error.message, "Install") },
                     ),
                     toastMessage = result.fold(
                         onSuccess = { "${stack.label} tools are ready" },
-                        onFailure = { error -> error.message?.take(200) ?: "Could not install ${stack.label}" },
+                        onFailure = { error -> downloadFailureMessage(error.message, "Install") },
                     ),
                 )
             }
@@ -801,7 +817,7 @@ class RuntimeCoordinator(
                         finalProgressMessage?.takeIf { it.isNotBlank() }
                             ?: if (wasAlreadyUpToDate) "${stack.label} is already up to date" else "${stack.label} updated successfully"
                     },
-                    onFailure = { error -> error.message?.take(200) ?: "Could not update ${stack.label}" },
+                    onFailure = { error -> downloadFailureMessage(error.message, "Update") },
                 )
                 current.copy(
                     devStackInstalling = null,
@@ -865,7 +881,7 @@ class RuntimeCoordinator(
                     devStackProgress = 0f,
                     devStackMessage = result.fold(
                         onSuccess = { "${stack.label} removed" },
-                        onFailure = { result.exceptionOrNull()?.message?.take(200) ?: "Could not remove ${stack.label}" },
+                        onFailure = { downloadFailureMessage(result.exceptionOrNull()?.message, "Remove") },
                     ),
                     toastMessage = result.fold(
                         onSuccess = { "${stack.label} removed" },

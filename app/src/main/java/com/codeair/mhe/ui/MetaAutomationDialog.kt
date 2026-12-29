@@ -258,7 +258,7 @@ fun MetaAutomationDialog(
                             TextButton(
                                 onClick = { viewModel.acceptAllDefaults() },
                                 modifier = Modifier.fillMaxWidth(),
-                            ) { Text("Accept all defaults", maxLines = 1, softWrap = false) }
+                            ) { Text("Accept all", maxLines = 1, softWrap = false) }
                         }
                     }
 
@@ -308,7 +308,7 @@ fun MetaAutomationDialog(
                             enabled = !state.busy && !state.goLiveRunning,
                             colors = ButtonDefaults.buttonColors(containerColor = PocketOrange, contentColor = Color.Black),
                             modifier = Modifier.fillMaxWidth(),
-                        ) { Text(if (state.goLiveRunning) "Going live…" else "Run go live", maxLines = 1, softWrap = false) }
+                        ) { Text(if (state.goLiveRunning) "Going live…" else "Go live", maxLines = 1, softWrap = false) }
                         Spacer(Modifier.height(8.dp))
                         PollStatusBlock(state)
                         Spacer(Modifier.height(16.dp))
@@ -339,14 +339,14 @@ fun MetaAutomationDialog(
                             enabled = state.loginUrl != null,
                             colors = ButtonDefaults.buttonColors(containerColor = PocketOrange, contentColor = Color.Black),
                             modifier = Modifier.fillMaxWidth(),
-                        ) { Text("Open login page", maxLines = 1, softWrap = false) }
+                        ) { Text("Open login", maxLines = 1, softWrap = false) }
                         Spacer(Modifier.height(8.dp))
                         OutlinedButton(
                             onClick = { viewModel.continueAfterLogin() },
                             enabled = !state.busy,
                             colors = ButtonDefaults.buttonColors(containerColor = PocketOrange, contentColor = Color.Black),
                             modifier = Modifier.fillMaxWidth(),
-                        ) { Text("I logged in, Continue", maxLines = 1, softWrap = false) }
+                        ) { Text("Continue", maxLines = 1, softWrap = false) }
                     }
 
                     MetaAutomationPhase.RUNNING -> {

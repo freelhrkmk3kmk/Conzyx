@@ -273,7 +273,7 @@ fun GitHubStudioScreen(
                         colors = ButtonDefaults.buttonColors(containerColor = PocketOrange, contentColor = Color.Black),
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text("Import a repo", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text("Import repo", maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
             } else {
@@ -1049,7 +1049,7 @@ private fun DirectGitHubImportCard(onImport: () -> Unit) {
                 colors = ButtonDefaults.buttonColors(containerColor = PocketOrange, contentColor = Color.Black),
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text("Import a repo", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text("Import repo", maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     }
@@ -1553,7 +1553,7 @@ private fun DirectGitHubImportScreen(
                         colors = ButtonDefaults.buttonColors(containerColor = PocketOrange, contentColor = Color.Black),
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text("Import from GitHub", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text("Import GitHub", maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
 
@@ -2010,7 +2010,7 @@ private fun AutonomousWorkflowTab(
                         ) {
                             Icon(Icons.Default.RocketLaunch, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(8.dp))
-                            Text("Start Autonomous Issue Fix", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text("Fix issue", maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                     }
                 }

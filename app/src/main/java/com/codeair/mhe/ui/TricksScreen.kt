@@ -328,7 +328,7 @@ private fun TrickStreakScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         TextButton(onClick = onBack, modifier = Modifier.align(Alignment.Start)) {
-            Text("‹ Back to tricks", maxLines = 1, softWrap = false)
+            Text("‹ Back", maxLines = 1, softWrap = false)
         }
         Box(
             modifier = Modifier.fillMaxWidth()
@@ -832,7 +832,7 @@ private fun TricksListScreen(
                     contentPadding = PaddingValues(vertical = 12.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = PocketOrange, contentColor = Color.Black),
                 ) {
-                    Text("Build a new trick", maxLines = 1, softWrap = false)
+                    Text("New trick", maxLines = 1, softWrap = false)
                 }
                 Spacer(Modifier.height(8.dp))
             }
@@ -1128,7 +1128,7 @@ private fun TrickDetailScreen(
                         contentPadding = PaddingValues(vertical = 12.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = PocketOrange, contentColor = Color.Black),
                     ) {
-                        Text("Run this trick", maxLines = 1, softWrap = false)
+                        Text("Run trick", maxLines = 1, softWrap = false)
                     }
                 }
             }

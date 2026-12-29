@@ -310,6 +310,8 @@ import com.codeair.mhe.runtime.NotificationCoordinator
 import com.codeair.mhe.runtime.RuntimeSetupService
 import com.codeair.mhe.runtime.supportsArm64Runtime
 import com.codeair.mhe.runtime.AntigravityAuthStatus
+import com.codeair.mhe.runtime.downloadProgressInfo
+import com.codeair.mhe.runtime.downloadProgressLine
 import com.codeair.mhe.runtime.BackgroundProtectionHelper
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -2002,12 +2004,16 @@ private fun RuntimeInstallationScreen(
                         Spacer(Modifier.height(3.dp))
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                             Spacer(Modifier.weight(1f))
-                            val filePercent = if (total > 0L) (downloaded * 100L / total).toInt() else 0
-                            val speed = state.startupSpeedBytesPerSec
+                            // Percent, size, speed and time left from
+                            // the real bytes, same line everywhere.
                             Text(
-                                "${formatMegabytes(downloaded)} / ${formatMegabytes(total)}" +
-                                    "  $filePercent%" +
-                                    if (speed > 0L) "  ${formatMegabytes(speed)}/s" else "",
+                                downloadProgressLine(
+                                    downloadProgressInfo(
+                                        downloaded,
+                                        total,
+                                        state.startupSpeedBytesPerSec,
+                                    ),
+                                ),
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 fontSize = 11.5.sp,
                                 fontWeight = FontWeight.SemiBold,
@@ -2397,7 +2403,7 @@ private fun SetupLogPanel(logs: List<String>) {
                             scope.launch { scrollState.animateScrollTo(scrollState.maxValue) }
                         },
                         modifier = Modifier.align(Alignment.End),
-                    ) { Text("Jump to latest") }
+                    ) { Text("Latest") }
                 }
             }
         }
@@ -2478,7 +2484,7 @@ private fun StartupErrorScreen(
                 ) {
                     Icon(Icons.Default.ContentCopy, null, modifier = Modifier.size(17.dp))
                     Spacer(Modifier.width(8.dp))
-                    Text("Copy setup logs")
+                    Text("Copy logs")
                 }
             }
             Spacer(Modifier.height(24.dp))
@@ -2494,7 +2500,7 @@ private fun StartupErrorScreen(
                     },
                     modifier = Modifier.fillMaxWidth(),
                 ) {
-                    Text("Open internet settings")
+                    Text("Internet settings")
                 }
                 Spacer(Modifier.height(10.dp))
                 OutlinedButton(onClick = onRetry, modifier = Modifier.fillMaxWidth()) {
@@ -2507,7 +2513,7 @@ private fun StartupErrorScreen(
             OutlinedButton(onClick = onBackToSetup, modifier = Modifier.fillMaxWidth()) {
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, null, modifier = Modifier.size(17.dp))
                 Spacer(Modifier.width(8.dp))
-                Text("Change tools & setup options")
+                Text("Setup options")
             }
         }
     }
@@ -4630,7 +4636,7 @@ private fun ProjectsScreen(
                         ) {
                             Icon(Icons.Default.Folder, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(8.dp))
-                            Text("Select folder from device (Optional)", fontSize = 12.sp)
+                            Text("Select folder", fontSize = 12.sp)
                         }
                     }
                     if (name.isNotBlank() || selectedFolderName != null) {
@@ -4684,7 +4690,7 @@ private fun ProjectsScreen(
                         },
                         colors = pocketCtaColors(),
                         modifier = Modifier.fillMaxWidth().height(54.dp),
-                    ) { Text(if (startFrom == "github") "Continue to GitHub" else "Create project", maxLines = 1, softWrap = false) }
+                    ) { Text(if (startFrom == "github") "Continue" else "Create project", maxLines = 1, softWrap = false) }
                 }
             }
             ProjectSubScreen.IMPORT -> {
@@ -4827,12 +4833,20 @@ private fun ProjectsScreen(
                                 color = if (state.githubAuthStatus == GitHubAuthStatus.ERROR) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                                 fontSize = 13.sp,
                             )
-                            Button(onClick = onStartGitHubLogin, modifier = Modifier.fillMaxWidth()) { Text("Sign in with GitHub") }
+                            Button(onClick = onStartGitHubLogin, modifier = Modifier.fillMaxWidth()) {
+                                Text(if (state.githubAuthStatus == GitHubAuthStatus.ERROR) "Try again" else "Sign in")
+                            }
                         }
-                        GitHubAuthStatus.STARTING -> Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
-                            CircularProgressIndicator(Modifier.size(28.dp), strokeWidth = 2.5.dp)
-                            Spacer(Modifier.height(12.dp))
-                            Text(state.githubMessage ?: "Starting GitHub sign-in…")
+                        GitHubAuthStatus.STARTING -> Column(modifier = Modifier.fillMaxWidth()) {
+                            // Real progress, never a bare spinner: percent,
+                            // downloaded size, total size, speed, time left.
+                            DownloadProgressCard(
+                                message = state.githubMessage ?: "Starting GitHub sign-in…",
+                                fraction = state.githubInstallFraction ?: 0f,
+                                downloadedBytes = state.githubDownloadedBytes,
+                                totalBytes = state.githubTotalBytes,
+                                bytesPerSecond = state.githubBytesPerSecond,
+                            )
                         }
                         GitHubAuthStatus.AWAITING_USER -> Column(verticalArrangement = Arrangement.spacedBy(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                             Text("Enter this one-time code in the GitHub page opened in your browser.", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -4858,7 +4872,7 @@ private fun ProjectsScreen(
                             ) {
                                 Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(8.dp))
-                                Text("Generate new code")
+                                Text("New code")
                             }
                         }
                         GitHubAuthStatus.CONNECTED -> Column(Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(9.dp)) {
@@ -4994,10 +5008,15 @@ private fun ProjectsScreen(
                         }
                     }
                     if (downloading) {
-                        if (total > 0) LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth())
-                        else LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                        LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth())
                         Text(
-                            if (total > 0) "Downloading ${formatDownloadBytes(downloaded)} / ${formatMegabytes(total)} · ${(progress * 100).toInt()}%" else "Downloading ${formatDownloadBytes(downloaded)}",
+                            "Downloading " + downloadProgressLine(
+                                downloadProgressInfo(
+                                    downloaded,
+                                    total.takeIf { it > 0L },
+                                    state.appUpdateBytesPerSecond,
+                                ),
+                            ),
                             fontSize = 12.sp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -5034,7 +5053,7 @@ private fun ProjectsScreen(
                                 downloading -> "Downloading…"
                                 !canInstall && (readyToInstall || installing) -> "Grant permission"
                                 readyToInstall -> "Install update"
-                                installing -> "Open installer again"
+                                installing -> "Open installer"
                                 state.appUpdateError != null -> "Retry update"
                                 else -> "Update now"
                             })
@@ -5799,7 +5818,7 @@ private fun WorkspaceScreen(
                     showTerminalLeavePrompt = false
                     onTerminalStop()
                     onBack()
-                }) { Text("Stop and leave") }
+                }) { Text("Stop") }
             },
             dismissButton = {
                 androidx.compose.material3.TextButton(onClick = {
@@ -7229,7 +7248,7 @@ private fun FilesTab(
                             fontSize = 13.sp,
                         )
                         Button(onClick = onUseSuggestedProjectRoot, modifier = Modifier.fillMaxWidth()) {
-                            Text("Use $suggestedProjectRoot as project root")
+                            Text("Use folder")
                         }
                     }
                 }
@@ -7290,7 +7309,7 @@ private fun FilesTab(
                         ) {
                             Icon(Icons.Default.Folder, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text("Open / Bind folder from device")
+                            Text("Bind folder")
                         }
                     }
                 }

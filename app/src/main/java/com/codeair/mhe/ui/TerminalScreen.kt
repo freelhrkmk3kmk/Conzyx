@@ -424,7 +424,7 @@ fun TerminalScreen(
                                 contentColor = MaterialTheme.colorScheme.onError,
                             ),
                         ) {
-                            Text("Stop this command", maxLines = 1, softWrap = false)
+                            Text("Stop command", maxLines = 1, softWrap = false)
                         }
                     },
                     dismissButton = {
@@ -435,7 +435,7 @@ fun TerminalScreen(
                                 contentColor = MaterialTheme.colorScheme.onSurface,
                             ),
                         ) {
-                            Text("Let it finish", maxLines = 1, softWrap = false)
+                            Text("Keep running", maxLines = 1, softWrap = false)
                         }
                     },
                 )
@@ -1154,7 +1154,7 @@ private fun TerminalLogScreen(
                     ),
                     modifier = Modifier.weight(1f).heightIn(min = 40.dp),
                     shape = RoundedCornerShape(AstryxRadiusElement),
-                ) { Text("Share to chat", maxLines = 1, softWrap = false) }
+                ) { Text("Share", maxLines = 1, softWrap = false) }
             }
         }
     }

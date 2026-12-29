@@ -394,7 +394,7 @@ fun GlobalSearchDialog(
                         ),
                     ) {
                         Text(
-                            "Replace in ${selectedPreviewFiles.size} file(s)",
+                            "Replace ${selectedPreviewFiles.size} files",
                             maxLines = 1,
                             softWrap = false,
                             overflow = TextOverflow.Ellipsis,

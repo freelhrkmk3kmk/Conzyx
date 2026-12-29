@@ -1821,7 +1821,7 @@ fun CodeEditorScreen(
                                 },
                                 modifier = Modifier.fillMaxWidth(),
                             ) {
-                                Text("Go to definition", modifier = Modifier.fillMaxWidth())
+                                Text("Definition", modifier = Modifier.fillMaxWidth())
                             }
                             TextButton(
                                 onClick = { findReferencesForSymbol() },

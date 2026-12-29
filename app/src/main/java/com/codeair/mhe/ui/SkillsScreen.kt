@@ -836,7 +836,7 @@ private fun SkillDetailScreen(
             shape = RoundedCornerShape(8.dp),
             colors = pocketCtaColors(),
         ) {
-            Text("Use this skill", fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text("Use skill", fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         Button(
             onClick = onRemove,
@@ -845,7 +845,7 @@ private fun SkillDetailScreen(
             shape = RoundedCornerShape(8.dp),
             colors = darkButtonColors(),
         ) {
-            Text("Remove from project", fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text("Remove", fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }

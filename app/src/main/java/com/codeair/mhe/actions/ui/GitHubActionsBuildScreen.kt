@@ -93,7 +93,7 @@ fun GitHubActionsBuildScreen(
                     },
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text("Build on Device")
+                    Text("Build now")
                 }
             }
         }
@@ -148,7 +148,7 @@ fun GitHubActionsBuildScreen(
                             if (state.isDispatching) {
                                 CircularProgressIndicator()
                             } else {
-                                Text("Dispatch to Actions")
+                                Text("Dispatch")
                             }
                         }
                     }

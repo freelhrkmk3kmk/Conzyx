@@ -107,7 +107,7 @@ fun ForgotPasswordDialog(
                 if (isLoading) {
                     CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
                 } else {
-                    Text("Send Reset Link")
+                    Text("Send link")
                 }
             }
         },

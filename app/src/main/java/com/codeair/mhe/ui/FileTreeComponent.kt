@@ -617,7 +617,7 @@ fun GitOperationsDialog(
                         onClick = onOpenIssues,
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text("GitHub Issues & PRs", fontSize = 11.sp, maxLines = 1)
+                        Text("Issues & PRs", fontSize = 11.sp, maxLines = 1)
                     }
                 }
 
@@ -645,7 +645,7 @@ fun GitOperationsDialog(
                     enabled = commitMessage.isNotBlank() && !loading,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
-                    Text("Commit All Changes")
+                    Text("Commit all")
                 }
 
                 HorizontalDivider()

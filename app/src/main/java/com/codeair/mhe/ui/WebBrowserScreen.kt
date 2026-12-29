@@ -1836,7 +1836,7 @@ fun PreviewTab(
                 ) {
                     Icon(Icons.Default.AutoAwesome, null, Modifier.size(16.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text("Send to AI Agent")
+                    Text("Ask AI")
                 }
             },
             dismissButton = {

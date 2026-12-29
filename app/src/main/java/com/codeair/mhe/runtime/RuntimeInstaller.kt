@@ -27,6 +27,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import kotlin.coroutines.coroutineContext
@@ -597,7 +598,17 @@ class RuntimeInstaller(private val context: Context) {
                 ),
             )
         }
-        onProgress(RuntimeInstallProgress("Installing GitHub CLI $GITHUB_CLI_VERSION", 0.85f, indeterminate = true))
+        // Installing reports real bytes copied out of the archive, so
+        // the screen keeps a determinate bar with percent and size
+        // instead of dropping to a bare spinner after the download.
+        onProgress(
+            RuntimeInstallProgress(
+                message = "Installing GitHub CLI $GITHUB_CLI_VERSION",
+                fraction = 0.85f,
+                downloadedBytes = downloaded.length(),
+                totalBytes = downloaded.length().takeIf { it > 0L },
+            ),
+        )
         val destination = File(rootfs, GITHUB_CLI_GUEST_PATH.removePrefix("/"))
         destination.parentFile?.mkdirs()
         var found = false
@@ -606,7 +617,30 @@ class RuntimeInstaller(private val context: Context) {
             while (entry != null) {
                 if (entry.isFile && entry.name.removePrefix("./").endsWith("/bin/gh")) {
                     val staged = File(destination.parentFile, ".gh-$GITHUB_CLI_VERSION.installing")
-                    FileOutputStream(staged).use { archive.copyTo(it) }
+                    val entrySize = entry.size
+                    FileOutputStream(staged).use { output ->
+                        val buffer = ByteArray(128 * 1024)
+                        var copied = 0L
+                        while (true) {
+                            val count = archive.read(buffer)
+                            if (count < 0) break
+                            output.write(buffer, 0, count)
+                            copied += count
+                            val ratio = if (entrySize > 0L) {
+                                (copied.toFloat() / entrySize).coerceIn(0f, 1f)
+                            } else {
+                                0f
+                            }
+                            onProgress(
+                                RuntimeInstallProgress(
+                                    message = "Installing GitHub CLI $GITHUB_CLI_VERSION",
+                                    fraction = 0.85f + ratio * 0.10f,
+                                    downloadedBytes = copied,
+                                    totalBytes = entrySize.takeIf { it > 0L },
+                                ),
+                            )
+                        }
+                    }
                     Os.chmod(staged.absolutePath, 0b111101101)
                     Os.rename(staged.absolutePath, destination.absolutePath)
                     found = true
@@ -617,7 +651,13 @@ class RuntimeInstaller(private val context: Context) {
         }
         check(found) { "Official GitHub CLI archive did not contain the expected binary" }
         downloaded.delete()
-        verifyGuest(proot = installedRuntime().proot, command = "$GITHUB_CLI_GUEST_PATH --version", failureMessage = "GitHub CLI verification failed")
+        onProgress(RuntimeInstallProgress("Verifying GitHub CLI $GITHUB_CLI_VERSION", 0.97f))
+        verifyGuest(
+            proot = installedRuntime().proot,
+            command = "$GITHUB_CLI_GUEST_PATH --version",
+            failureMessage = "GitHub CLI verification failed",
+            timeoutMs = 300_000L,
+        )
         githubCliMarker.writeText(GITHUB_CLI_VERSION)
         check(isGitHubCliInstalled()) { "GitHub CLI installation is incomplete" }
         onProgress(RuntimeInstallProgress("GitHub CLI is ready", 1f))
@@ -2862,6 +2902,10 @@ class RuntimeInstaller(private val context: Context) {
             withTimeout(timeoutMs) {
                 while (verify.isAlive) delay(50)
             }
+        } catch (error: kotlinx.coroutines.TimeoutCancellationException) {
+            // Never surface the raw "Timed out waiting for 60000 ms".
+            if (!coroutineContext.isActive) throw error
+            throw IllegalStateException("Download is slow. Please wait or try again.")
         } finally {
             if (verify.isAlive) verify.destroy()
         }
@@ -3483,11 +3527,15 @@ printf '%s\n' "{\"hookSpecificOutput\":{\"hookEventName\":\"PermissionRequest\",
         }
         val temporary = File(destination.parentFile, "${destination.name}.part")
         var lastError: Throwable? = null
-        // A stalled or dropped connection must never hang setup silently:
-        // read timeout is short, the partial file is kept, and the download
-        // resumes with a Range request. Three attempts, then the exact
-        // error reaches the setup screen with a Retry button.
-        repeat(3) { attempt ->
+        // A slow download never dies on a fixed clock: the partial file
+        // is kept and every retry resumes with a Range request from the
+        // byte it stopped at. It only gives up after several attempts
+        // in a row brought no new byte at all.
+        var failuresWithoutProgress = 0
+        var attempt = 0
+        while (true) {
+            attempt++
+            val bytesBefore = temporary.takeIf(File::isFile)?.length() ?: 0L
             try {
                 downloadOnce(url, temporary, maxBytes, onBytes)
                 val actual = digest(temporary, algorithm)
@@ -3505,12 +3553,17 @@ printf '%s\n' "{\"hookSpecificOutput\":{\"hookEventName\":\"PermissionRequest\",
             } catch (error: Throwable) {
                 if (error.message.orEmpty().startsWith("Bundle checksum mismatch")) throw error
                 lastError = error
-                if (attempt < 2) delay(2_000L * (attempt + 1))
+                val bytesAfter = temporary.takeIf(File::isFile)?.length() ?: 0L
+                failuresWithoutProgress = downloadFailuresAfterAttempt(
+                    failuresWithoutProgress,
+                    madeProgress = bytesAfter > bytesBefore,
+                )
+                if (!downloadShouldRetry(failuresWithoutProgress, attempt)) break
+                delay(minOf(2_000L * failuresWithoutProgress.coerceAtLeast(1), 10_000L))
             }
         }
         throw IllegalStateException(
-            "Download failed after 3 attempts: " + (lastError?.message ?: "network error") +
-                ". Check internet and tap Retry, download resumes where it stopped.",
+            downloadFailureMessage(lastError?.message, "Download"),
             lastError,
         )
     }
@@ -3524,9 +3577,11 @@ printf '%s\n' "{\"hookSpecificOutput\":{\"hookEventName\":\"PermissionRequest\",
         var existing = temporary.takeIf(File::isFile)?.length() ?: 0L
         val connection = URL(url).openConnection() as HttpURLConnection
         connection.connectTimeout = 20_000
-        // 30 seconds without a single byte means the connection is dead,
-        // not slow. The old 120 seconds looked like a frozen setup screen.
-        connection.readTimeout = 30_000
+        // Stall guard only: 60 seconds without a single byte means the
+        // connection is dead, not slow. A slow but flowing download
+        // never times out, and a stalled one resumes from its .part
+        // file instead of starting over.
+        connection.readTimeout = 60_000
         connection.instanceFollowRedirects = true
         connection.setRequestProperty("User-Agent", "Conzyx")
         connection.setRequestProperty("Accept-Encoding", "identity")
@@ -3534,12 +3589,10 @@ printf '%s\n' "{\"hookSpecificOutput\":{\"hookEventName\":\"PermissionRequest\",
         activeDownloadConnections.add(connection)
         try {
             check(connection.responseCode in 200..299) { "Download failed with HTTP ${connection.responseCode}" }
-            val resumed = connection.responseCode == HttpURLConnection.HTTP_PARTIAL && existing > 0L
-            if (!resumed) {
-                temporary.delete()
-                existing = 0L
-            }
-            val total = connection.contentLengthLong.takeIf { it >= 0L }?.plus(existing) ?: -1L
+            existing = downloadResumeOffset(existing, connection.responseCode)
+            val resumed = existing > 0L
+            if (!resumed) temporary.delete()
+            val total = downloadTotalBytes(connection.contentLengthLong, existing)
             onBytes(existing, total)
             connection.inputStream.use { input ->
                 FileOutputStream(temporary, resumed).use { output ->

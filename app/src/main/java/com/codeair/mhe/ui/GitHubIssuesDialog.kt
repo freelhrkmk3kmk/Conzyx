@@ -343,7 +343,7 @@ private fun IssueCard(
                     onClick = onSolveWithAI,
                     contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
                 ) {
-                    Text("Solve with AI", fontSize = 11.sp)
+                    Text("Solve it", fontSize = 11.sp)
                 }
             }
         }

@@ -90,6 +90,7 @@ import com.codeair.mhe.runtime.AgentUpdateInfo
 import com.codeair.mhe.runtime.AntigravityAuthController
 import com.codeair.mhe.runtime.AntigravityAuthState
 import com.codeair.mhe.runtime.AntigravityAuthStatus
+import com.codeair.mhe.runtime.downloadFailureMessage
 import com.codeair.mhe.runtime.AntigravityRuntimeBridge
 import com.codeair.mhe.runtime.NativeSpawnProcess
 import com.codeair.mhe.runtime.RuntimeInstallProgress
@@ -297,6 +298,11 @@ data class AppUiState(
     val githubUserCode: String? = null,
     val githubVerificationUri: String? = null,
     val githubMessage: String? = null,
+    // Real GitHub CLI download/install progress: fraction, bytes, speed.
+    val githubInstallFraction: Float? = null,
+    val githubDownloadedBytes: Long? = null,
+    val githubTotalBytes: Long? = null,
+    val githubBytesPerSecond: Long? = null,
     val githubRepositories: List<GitHubRepository> = emptyList(),
     val githubRepositoriesLoading: Boolean = false,
     val activeProject: Project? = null,
@@ -419,6 +425,7 @@ data class AppUiState(
     val agentDownloadedBytes: Long? = null,
     val agentTotalBytes: Long? = null,
     val agentBytesPerSecond: Long? = null,
+    val agentInstallFailedKind: AgentKind? = null,
     val agentUpdates: Map<AgentKind, AgentUpdateInfo> = emptyMap(),
     val agentUpdatesChecking: Boolean = false,
     val agentUpdatesChecked: Boolean = false,
@@ -429,6 +436,7 @@ data class AppUiState(
     val agentUpdateDownloadedBytes: Long? = null,
     val agentUpdateTotalBytes: Long? = null,
     val agentUpdateBytesPerSecond: Long? = null,
+    val agentUpdateFailedKind: AgentKind? = null,
     val antigravityAuth: AntigravityAuthState = AntigravityAuthState(),
     val antigravityModel: String = "",
     val antigravityEffort: String = "high",
@@ -443,6 +451,7 @@ data class AppUiState(
     val appUpdateStatus: AppUpdateStatus? = null,
     val appUpdateDownloadedBytes: Long = 0L,
     val appUpdateTotalBytes: Long = -1L,
+    val appUpdateBytesPerSecond: Long? = null,
     val appUpdateError: String? = null,
     val executionMode: ExecutionMode = ExecutionMode.UNIFIED,
     val activeRoadmap: ActiveRoadmap? = null,
@@ -1857,6 +1866,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 agentDownloadedBytes = null,
                 agentTotalBytes = null,
                 agentBytesPerSecond = null,
+                agentInstallFailedKind = null,
             )
         }
         agentInstallJob?.cancel()
@@ -1900,9 +1910,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     agentDownloadedBytes = null,
                     agentTotalBytes = null,
                     agentBytesPerSecond = null,
+                    agentInstallFailedKind = if (result.isFailure) kind else null,
                     agentMessage = result.fold(
                         onSuccess = { "${kind.title} is ready" },
-                        onFailure = { _ -> result.exceptionOrNull()?.message?.take(200) ?: "Could not install ${kind.title}" },
+                        onFailure = { error -> downloadFailureMessage(error.message, "Install") },
                     ),
                 )
             }
@@ -1960,6 +1971,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 agentUpdateDownloadedBytes = null,
                 agentUpdateTotalBytes = null,
                 agentUpdateBytesPerSecond = null,
+                agentUpdateFailedKind = null,
             )
         }
         agentUpdateJob?.cancel()
@@ -1996,9 +2008,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     installedAgentVersions = installer.installedAgentVersions(),
                     agentUpdates = if (result.isSuccess) current.agentUpdates - kind else current.agentUpdates,
                     agentUpdating = null,
+                    agentUpdateFailedKind = if (result.isFailure) kind else null,
                     agentUpdateMessage = result.fold(
                         onSuccess = { "${kind.title} updated to ${update.latestVersion}" },
-                        onFailure = { error -> error.message?.take(220) ?: "Could not update ${kind.title}" },
+                        onFailure = { error -> downloadFailureMessage(error.message, "Update") },
                     ),
                     agentUpdateProgress = if (result.isSuccess) 1f else 0f,
                     agentUpdateDownloadedBytes = null,
@@ -2028,9 +2041,23 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun startAntigravityLogin() {
-        if (_state.value.agentInstalling != null || _state.value.isRunning) return
+        // Issue 12: never fail silently. If sign-in cannot start now,
+        // say why on screen instead of swallowing the tap.
+        if (_state.value.agentInstalling != null || _state.value.isRunning) {
+            _state.update {
+                it.copy(toastMessage = "Wait for the current task to finish, then tap Sign in.")
+            }
+            return
+        }
         lastOpenedAntigravityAuthUrl = null
-        viewModelScope.launch { antigravityAuthController.beginLogin() }
+        viewModelScope.launch {
+            runCatching { antigravityAuthController.beginLogin() }
+                .onFailure {
+                    _state.update {
+                        it.copy(toastMessage = "Sign-in failed. Tap Sign in to try again.")
+                    }
+                }
+        }
     }
 
     fun submitAntigravityCode(code: String) {
@@ -2041,27 +2068,56 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun logoutAntigravity() {
         viewModelScope.launch {
             runCatching { antigravityAuthController.logout() }
-                .onFailure { error -> _state.update { it.copy(toastMessage = error.message ?: "Could not sign out") } }
+                .onFailure {
+                    _state.update {
+                        it.copy(toastMessage = "Sign-out failed. Tap Sign out to try again.")
+                    }
+                }
         }
     }
 
     fun startAntigravityAddAccount() {
-        if (_state.value.agentInstalling != null || _state.value.isRunning) return
+        if (_state.value.agentInstalling != null || _state.value.isRunning) {
+            _state.update {
+                it.copy(toastMessage = "Wait for the current task to finish, then tap Add account.")
+            }
+            return
+        }
         lastOpenedAntigravityAuthUrl = null
-        viewModelScope.launch { antigravityAuthController.beginAddAccount() }
+        viewModelScope.launch {
+            runCatching { antigravityAuthController.beginAddAccount() }
+                .onFailure {
+                    _state.update {
+                        it.copy(toastMessage = "Sign-in failed. Tap Sign in to try again.")
+                    }
+                }
+        }
     }
 
     fun switchAntigravityAccount(email: String) {
         val success = antigravityAuthController.activateAccount(email)
-        if (success) {
-            _state.update { it.copy(toastMessage = "Switched to $email") }
+        _state.update {
+            it.copy(
+                toastMessage = if (success) {
+                    "Switched to $email"
+                } else {
+                    "That account needs sign-in again. Tap Sign in."
+                },
+            )
         }
     }
 
     fun removeAntigravityAccount(email: String) {
         viewModelScope.launch {
-            antigravityAuthController.removeAccount(email)
-            _state.update { it.copy(toastMessage = "Removed $email") }
+            runCatching { antigravityAuthController.removeAccount(email) }
+                .onSuccess {
+                    _state.update { it.copy(toastMessage = "Removed $email") }
+                }
+                .onFailure {
+                    _state.update {
+                        it.copy(toastMessage = "Account could not be removed. Try again.")
+                    }
+                }
         }
     }
 

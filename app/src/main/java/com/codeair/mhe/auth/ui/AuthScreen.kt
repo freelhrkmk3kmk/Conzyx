@@ -424,7 +424,7 @@ fun AuthScreen(
                 // Continue as guest / offline fallback
                 TextButton(onClick = onContinueAsGuest) {
                     Text(
-                        "Continue as Guest (Offline Mode)",
+                        "Guest mode",
                         fontSize = 13.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

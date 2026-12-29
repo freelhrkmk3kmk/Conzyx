@@ -285,7 +285,7 @@ fun ProductOnboardingScreen(
                             shape = RoundedCornerShape(12.dp),
                             colors = darkButtonColors(),
                         ) {
-                            Text("I have an account", fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+                            Text("Sign in", fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
                         }
                         TextButton(onClick = { showRestore = true }) {
                             Text(stringResource(R.string.restore_from_backup), fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
@@ -312,7 +312,7 @@ fun ProductOnboardingScreen(
                                 containerColor = PocketOrange, contentColor = Color.Black,
                             ),
                         ) {
-                            Text("Create my first project", fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+                            Text("Create project", fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
                         }
                     }
                 }
