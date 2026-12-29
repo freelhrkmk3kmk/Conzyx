@@ -2458,16 +2458,17 @@ private fun StartupErrorScreen(
                     }
                 },
                 actions = {
-                    IconButton(onClick = onToggleTheme) {
-                        Icon(
-                            if (themeMode == AppThemeMode.DARK) Icons.Default.LightMode else Icons.Default.DarkMode,
-                            contentDescription = "Toggle theme",
-                        )
-                    }
+                    // Right cluster: back first, then other actions.
                     IconButton(onClick = onBackToSetup) {
                         Icon(
                             Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = "Back to setup",
+                        )
+                    }
+                    IconButton(onClick = onToggleTheme) {
+                        Icon(
+                            if (themeMode == AppThemeMode.DARK) Icons.Default.LightMode else Icons.Default.DarkMode,
+                            contentDescription = "Toggle theme",
                         )
                     }
                 },
@@ -2559,13 +2560,14 @@ private fun formatDownloadBytes(bytes: Long): String =
 data class HeaderMenuItem(val label: String, val enabled: Boolean = true, val onClick: () -> Unit)
 
 /**
- * The one header on every screen: hamburger left, page name beside it,
- * optional visible New chat button or chat plus icon button, existing actions, back on the
- * right, then the three-dot menu. A long page name shrinks to fit in
- * full; it is never cut with an ellipsis. [isWorking] keeps the
- * existing working-state spinner in the action row.
- * [workspaceMenuItems], when supplied (chat top bar with a project
- * open), adds a Workspace icon button left of the back control.
+ * The one header on every screen: hamburger left, page name beside it.
+ * Papa order 29 Dec 2026: in the right cluster back is first from the
+ * left. On chat screens the right cluster is exactly back, chat plus,
+ * three-dot menu, with no icon before or between them, so the
+ * scratchpad pill, working spinner and Workspace grid sit in the left
+ * cluster beside the page name. On other screens existing actions sit
+ * after back and before the three-dot menu. A long page name shrinks
+ * to fit in full; it is never cut with an ellipsis.
  * Back is never an overflow-menu item and never sits top-left.
  */
 @Composable
@@ -2584,22 +2586,12 @@ fun ConzyxHeader(
 ) {
     var menuExpanded by remember { mutableStateOf(false) }
     var workspaceMenuExpanded by remember { mutableStateOf(false) }
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .then(if (applyStatusBarsPadding) Modifier.statusBarsPadding() else Modifier)
-            .height(48.dp)
-            .padding(horizontal = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        IconButton(onClick = onMenuClick, modifier = Modifier.size(40.dp)) {
-            Icon(Icons.Default.Menu, contentDescription = "Open menu")
-        }
-        if (title.isNullOrBlank()) {
-            Spacer(Modifier.weight(1f))
-        } else {
-            HeaderPageTitle(title, Modifier.weight(1f))
-        }
+    val chatPlus = onNewChat != null && chatPlusIcon
+    // Existing actions other than back, chat plus and the three-dot
+    // menu: New chat text button, headerAction (scratchpad pill on
+    // workspace chat, refresh on Projects GitHub), working spinner and
+    // Workspace grid. Their placement is decided by the clusters below.
+    val otherActions: @Composable () -> Unit = {
         if (onNewChat != null && !chatPlusIcon) {
             OutlinedButton(
                 onClick = onNewChat,
@@ -2630,15 +2622,14 @@ fun ConzyxHeader(
                 IconButton(onClick = { workspaceMenuExpanded = true }, modifier = Modifier.size(40.dp)) {
                     Icon(Icons.Default.Dashboard, contentDescription = "Workspace")
                 }
-                // Material3 aligns the menu's right edge with its anchor's
-                // right edge. The Workspace icon sits one 40dp three-dot
-                // button plus the 4dp row padding left of the screen edge,
-                // so shift the menu right to sit flush with the edge. With
-                // back and chat plus icons after it, the shift grows.
+                // On chat screens the Workspace grid sits in the left
+                // cluster beside the title, so its menu anchors there.
+                // Elsewhere it sits after back, one three-dot button
+                // plus row padding left of the screen edge.
                 AnimatedDropdownMenu(
                     expanded = workspaceMenuExpanded,
                     onDismissRequest = { workspaceMenuExpanded = false },
-                    offset = DpOffset(if (chatPlusIcon) 124.dp else 44.dp, 0.dp),
+                    offset = DpOffset(if (chatPlus) 0.dp else 44.dp, 0.dp),
                 ) {
                     workspaceMenuItems.forEach { item ->
                         DropdownMenuItem(
@@ -2653,13 +2644,42 @@ fun ConzyxHeader(
                 }
             }
         }
+    }
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .then(if (applyStatusBarsPadding) Modifier.statusBarsPadding() else Modifier)
+            .height(48.dp)
+            .padding(horizontal = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        IconButton(onClick = onMenuClick, modifier = Modifier.size(40.dp)) {
+            Icon(Icons.Default.Menu, contentDescription = "Open menu")
+        }
+        if (chatPlus) {
+            // LEFT CLUSTER: page name, then scratchpad pill, working
+            // spinner and Workspace grid beside it, then empty space.
+            // Nothing from here may enter the right cluster.
+            if (!title.isNullOrBlank()) {
+                HeaderPageTitle(title, Modifier.weight(1f, fill = false))
+            }
+            otherActions()
+            Spacer(Modifier.weight(1f))
+        } else if (title.isNullOrBlank()) {
+            Spacer(Modifier.weight(1f))
+        } else {
+            HeaderPageTitle(title, Modifier.weight(1f))
+        }
+        // RIGHT CLUSTER: back first from the left. Chat screens then
+        // show chat plus and the three-dot menu only. Other screens
+        // show existing actions after back, three-dot menu last.
         if (onBack != null) {
             IconButton(onClick = onBack, modifier = Modifier.size(40.dp)) {
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
             }
         }
-        if (onNewChat != null && chatPlusIcon) {
-            IconButton(onClick = onNewChat, modifier = Modifier.size(40.dp)) {
+        if (chatPlus) {
+            IconButton(onClick = { onNewChat?.invoke() }, modifier = Modifier.size(40.dp)) {
                 Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) {
                     Icon(
                         Icons.AutoMirrored.Filled.Chat,
@@ -2682,6 +2702,8 @@ fun ConzyxHeader(
                     }
                 }
             }
+        } else {
+            otherActions()
         }
         Box {
             IconButton(onClick = { menuExpanded = true }, modifier = Modifier.size(40.dp)) {
@@ -3433,17 +3455,18 @@ private fun ProviderSetupScreen(
                     }
                 },
                 actions = {
+                    // Right cluster: back first, then other actions.
+                    if (handleBack != null) {
+                        IconButton(onClick = handleBack) {
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back")
+                        }
+                    }
                     if (onToggleTheme != null) {
                         IconButton(onClick = onToggleTheme) {
                             Icon(
                                 if (themeMode == AppThemeMode.DARK) Icons.Default.LightMode else Icons.Default.DarkMode,
                                 contentDescription = "Toggle theme",
                             )
-                        }
-                    }
-                    if (handleBack != null) {
-                        IconButton(onClick = handleBack) {
-                            Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back")
                         }
                     }
                 },
@@ -9202,20 +9225,6 @@ private fun LiveClaudeProcess(
                 maxLines = 1,
                 softWrap = false,
             )
-            Surface(
-                shape = RoundedCornerShape(10.dp),
-                color = if (isRunning) PocketGreen else MaterialTheme.colorScheme.surfaceVariant,
-            ) {
-                Text(
-                    if (isRunning) "Live" else "Done",
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = if (isRunning) Color(0xFF061400) else MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
-                    maxLines = 1,
-                    softWrap = false,
-                )
-            }
         }
         ClaudeActivityDisclosure(
             items = processItems,
