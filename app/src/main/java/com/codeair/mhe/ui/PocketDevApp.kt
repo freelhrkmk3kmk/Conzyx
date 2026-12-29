@@ -2600,31 +2600,7 @@ fun ConzyxHeader(
         } else {
             HeaderPageTitle(title, Modifier.weight(1f))
         }
-        if (onNewChat != null && chatPlusIcon) {
-            IconButton(onClick = onNewChat, modifier = Modifier.size(40.dp)) {
-                Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) {
-                    Icon(
-                        Icons.AutoMirrored.Filled.Chat,
-                        contentDescription = "Project chats",
-                        modifier = Modifier.size(22.dp),
-                    )
-                    Surface(
-                        shape = RoundedCornerShape(50),
-                        color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.align(Alignment.BottomEnd).size(13.dp),
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(
-                                Icons.Default.Add,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onPrimary,
-                                modifier = Modifier.size(11.dp),
-                            )
-                        }
-                    }
-                }
-            }
-        } else if (onNewChat != null) {
+        if (onNewChat != null && !chatPlusIcon) {
             OutlinedButton(
                 onClick = onNewChat,
                 modifier = Modifier.height(36.dp),
@@ -2657,11 +2633,12 @@ fun ConzyxHeader(
                 // Material3 aligns the menu's right edge with its anchor's
                 // right edge. The Workspace icon sits one 40dp three-dot
                 // button plus the 4dp row padding left of the screen edge,
-                // so shift the menu 44dp right to sit flush with the edge.
+                // so shift the menu right to sit flush with the edge. With
+                // back and chat plus icons after it, the shift grows.
                 AnimatedDropdownMenu(
                     expanded = workspaceMenuExpanded,
                     onDismissRequest = { workspaceMenuExpanded = false },
-                    offset = DpOffset(44.dp, 0.dp),
+                    offset = DpOffset(if (chatPlusIcon) 124.dp else 44.dp, 0.dp),
                 ) {
                     workspaceMenuItems.forEach { item ->
                         DropdownMenuItem(
@@ -2681,6 +2658,30 @@ fun ConzyxHeader(
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
             }
         }
+        if (onNewChat != null && chatPlusIcon) {
+            IconButton(onClick = onNewChat, modifier = Modifier.size(40.dp)) {
+                Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) {
+                    Icon(
+                        Icons.AutoMirrored.Filled.Chat,
+                        contentDescription = "Project chats",
+                        modifier = Modifier.size(22.dp),
+                    )
+                    Surface(
+                        shape = RoundedCornerShape(50),
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.align(Alignment.BottomEnd).size(13.dp),
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                Icons.Default.Add,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onPrimary,
+                                modifier = Modifier.size(11.dp),
+                            )
+                        }
+                    }
+                }
+            }
         Box {
             IconButton(onClick = { menuExpanded = true }, modifier = Modifier.size(40.dp)) {
                 Icon(Icons.Default.MoreVert, contentDescription = "More options")
