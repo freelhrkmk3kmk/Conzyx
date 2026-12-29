@@ -18,6 +18,7 @@ import com.codeair.mhe.runtime.AndroidAppInstaller
 import com.codeair.mhe.runtime.AntigravityAuthStatus
 import com.codeair.mhe.runtime.DownloadSpeedTracker
 import com.codeair.mhe.runtime.downloadFailureMessage
+import com.codeair.mhe.runtime.installFailureMessage
 import com.codeair.mhe.runtime.NotificationCoordinator
 import com.codeair.mhe.runtime.RuntimeInstallProgress
 import com.codeair.mhe.runtime.RuntimeInstaller
@@ -584,7 +585,8 @@ class RuntimeCoordinator(
             host.updateState {
                 it.copy(
                     appUpdateStatus = AppUpdateStatus.ERROR,
-                    appUpdateError = "Could not open the Android installer: ${error.message ?: error.javaClass.simpleName}. Tap Install update to try again.",
+                    // Issue 9: never show the raw gateway reason or path.
+                    appUpdateError = installFailureMessage(error.message),
                 )
             }
         }

@@ -28,7 +28,14 @@ class SafetyGateway(
     // Allowed root for APK installs when no workspace root resolves.
     // Installs carry no project: the OTA updater downloads into the
     // app-private updates dir, so that dir is the install root.
-    private val apkInstallRoot: File? = null
+    private val apkInstallRoot: File? = null,
+    // Extra app-owned install roots (Issue 9): older builds downloaded
+    // the update APK into the app's external files updates dir
+    // (Android/data/<pkg>/files/updates), which is still the app's own
+    // folder, never a shared or foreign path. An install path must sit
+    // inside one of these roots or the workspace root; anything outside
+    // every root is still a hard deny.
+    private val apkInstallRoots: List<File> = emptyList()
 ) {
 
     data class SafetyDecision(
@@ -58,10 +65,13 @@ class SafetyGateway(
         // for it: without the updates-dir fallback every absolute install
         // path failed closed here (OTA update 3.5.24). A missing updates
         // root still fails closed; traversal and symlink checks still apply.
-        val auditRoot = if (operation is SafetyOperation.ApkInstall && effectiveRoot == null) {
-            apkInstallRoot
+        val auditRoots: List<File?> = if (operation is SafetyOperation.ApkInstall) {
+            // Any one app-owned root may contain the APK: the workspace
+            // (agent-built APK), the internal updates dir, or the app's
+            // external updates dir. Outside all of them still denies.
+            listOf(effectiveRoot, apkInstallRoot) + apkInstallRoots
         } else {
-            effectiveRoot
+            listOf(effectiveRoot)
         }
         val pathToAudit: String? = when (operation) {
             is SafetyOperation.FileOp -> operation.path
@@ -71,13 +81,18 @@ class SafetyGateway(
             else -> null
         }
         if (pathToAudit != null) {
-            when (val pathResult = pathAuditor.audit(pathToAudit, auditRoot)) {
-                is PathSecurityAuditor.PathAuditResult.Rejected -> {
-                    val reason = "Path rejected (${pathResult.kind}): ${pathResult.reason}"
-                    audit(operation, categoryOf(operation), AuditDecision.BLOCKED_DANGEROUS, reason, sessionId, projectId)
-                    return SafetyDecision(SafetyVerdict.DENY, reason, null, categoryOf(operation))
-                }
-                is PathSecurityAuditor.PathAuditResult.Safe -> Unit
+            val roots = auditRoots.filterNotNull().distinctBy { it.path }
+            // No root at all fails closed inside the auditor (null root).
+            val results = if (roots.isEmpty()) {
+                listOf(pathAuditor.audit(pathToAudit, null))
+            } else {
+                roots.map { pathAuditor.audit(pathToAudit, it) }
+            }
+            if (results.none { it is PathSecurityAuditor.PathAuditResult.Safe }) {
+                val rejected = results.filterIsInstance<PathSecurityAuditor.PathAuditResult.Rejected>().first()
+                val reason = "Path rejected (${rejected.kind}): ${rejected.reason}"
+                audit(operation, categoryOf(operation), AuditDecision.BLOCKED_DANGEROUS, reason, sessionId, projectId)
+                return SafetyDecision(SafetyVerdict.DENY, reason, null, categoryOf(operation))
             }
         }
 

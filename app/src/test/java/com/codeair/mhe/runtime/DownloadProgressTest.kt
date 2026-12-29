@@ -138,4 +138,16 @@ class DownloadProgressTest {
         failures = downloadFailuresAfterAttempt(failures, madeProgress = false)
         assertFalse(downloadShouldRetry(failures, 15))
     }
+
+    @Test
+    fun `issue 9 install failure message never shows raw gateway error`() {
+        val raw = "Path rejected ABSOLUTE_ESCAPE: /storage/emulated/0/Android/data/" +
+            "com.codeair.mhe/files/updates/mobile-harness-offline.apk is outside the workspace"
+        val message = installFailureMessage(raw)
+        assertFalse(message.contains("ABSOLUTE_ESCAPE"))
+        assertFalse(message.contains("/storage"))
+        assertFalse(message.contains("Path rejected"))
+        assertTrue(message.contains("Install update"))
+        assertFalse(installFailureMessage(null).contains("null"))
+    }
 }

@@ -528,6 +528,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             slug?.takeIf { it.isNotBlank() }?.let { File("/workspace/$it") }
         },
         apkInstallRoot = File(application.filesDir, "updates"),
+        // Issue 9: older builds kept the update APK in the app's own
+        // external files updates dir; that folder is app-owned too.
+        apkInstallRoots = listOfNotNull(
+            application.getExternalFilesDir(null)?.let { File(it, "updates") },
+        ),
     )
 
 

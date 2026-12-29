@@ -131,6 +131,22 @@ fun downloadFailureMessage(raw: String?, what: String = "Download"): String {
 }
 
 /**
+ * A failed install start always shows one short, clean English message.
+ * Raw gateway reasons (ABSOLUTE_ESCAPE, file paths, exception names)
+ * stay in the audit log and never reach the screen (Issue 9).
+ */
+fun installFailureMessage(raw: String?): String {
+    val value = raw.orEmpty().lowercase()
+    return when {
+        "no space" in value || "storage" in value ->
+            "Install could not start. Free up storage, then tap Install update again."
+        "permission" in value || "unknown apps" in value ->
+            "Install could not start. Allow installs for Conzyx, then tap Install update again."
+        else -> "Install could not start. Tap Install update to try again."
+    }
+}
+
+/**
  * Resume offset for an interrupted download: only a 206 Partial
  * Content reply honours the Range request, so only then do the bytes
  * already on disk count. A 200 reply restarts the file from zero.

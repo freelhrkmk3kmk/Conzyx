@@ -277,6 +277,91 @@ class SafetyGatewayTest {
     }
 
     @Test
+    fun `issue 9 external updates apk passes and outside every root still denied`() {
+        // Screenshot path shape: the app's own external files updates dir.
+        val internalUpdates = tempFolder.newFolder("files", "updates")
+        val externalUpdates = tempFolder.newFolder("Android-data-files", "updates")
+        val updateGateway = SafetyGateway(
+            policyEngine = policyEngine,
+            workspaceRoot = null,
+            workspaceRootResolver = { null },
+            apkInstallRoot = internalUpdates,
+            apkInstallRoots = listOf(externalUpdates)
+        )
+        val externalApk = File(externalUpdates, "mobile-harness-offline.apk").absolutePath
+        // Path audit passes; only the consent baseline remains (PROMPT).
+        assertEquals(
+            SafetyVerdict.PROMPT,
+            updateGateway.authorize(SafetyOperation.ApkInstall(externalApk)).verdict
+        )
+        val internalApk = File(internalUpdates, "mobile-harness-online.apk").absolutePath
+        assertEquals(
+            SafetyVerdict.PROMPT,
+            updateGateway.authorize(SafetyOperation.ApkInstall(internalApk)).verdict
+        )
+        // Outside every app-owned root: still a hard deny, even with consent.
+        policyEngine.grantPermission(PermissionCategory.INSTALL_APK, PermissionLevel.ALWAYS)
+        assertEquals(
+            SafetyVerdict.DENY,
+            updateGateway.authorize(SafetyOperation.ApkInstall("/sdcard/Download/evil.apk")).verdict
+        )
+        // Traversal out of the updates dir is still denied.
+        assertEquals(
+            SafetyVerdict.DENY,
+            updateGateway.authorize(
+                SafetyOperation.ApkInstall(File(externalUpdates, "../evil.apk").path)
+            ).verdict
+        )
+    }
+
+    @Test
+    fun `issue 9 workspace built apk passes alongside updates root`() {
+        val updatesDir = tempFolder.newFolder("updates-ws")
+        val builtApk = File(workspaceRoot, "app/build/outputs/apk/debug/app-debug.apk").absolutePath
+        val installGateway = SafetyGateway(
+            policyEngine = policyEngine,
+            workspaceRoot = workspaceRoot,
+            apkInstallRoot = updatesDir
+        )
+        assertEquals(
+            SafetyVerdict.PROMPT,
+            installGateway.authorize(SafetyOperation.ApkInstall(builtApk)).verdict
+        )
+    }
+
+    @Test
+    fun `issue 9 explicit install tap once grant allows only that apk`() {
+        val updatesDir = tempFolder.newFolder("updates-once")
+        val updateGateway = SafetyGateway(
+            policyEngine = policyEngine,
+            workspaceRoot = null,
+            workspaceRootResolver = { null },
+            apkInstallRoot = updatesDir
+        )
+        val apk = File(updatesDir, "mobile-harness-online.apk").absolutePath
+        val operation = SafetyOperation.ApkInstall(apk)
+        assertEquals(
+            SafetyVerdict.PROMPT,
+            updateGateway.authorize(operation, sessionId = "user-install-tap").verdict
+        )
+        updateGateway.recordGrant(
+            operation,
+            PermissionLevel.ONCE,
+            sessionId = "user-install-tap",
+            targetPattern = updateGateway.narrowPatternFor(operation)
+        )
+        assertEquals(
+            SafetyVerdict.ALLOW,
+            updateGateway.authorize(operation, sessionId = "user-install-tap").verdict
+        )
+        // Single use: the next install prompts again.
+        assertEquals(
+            SafetyVerdict.PROMPT,
+            updateGateway.authorize(operation, sessionId = "user-install-tap").verdict
+        )
+    }
+
+    @Test
     fun `decisions are written to the audit log`() {
         gateway.authorize(SafetyOperation.ShellExec("rm -rf /", "project"))
         gateway.authorize(SafetyOperation.FileOp(FileOpKind.READ, "src/Main.kt"))

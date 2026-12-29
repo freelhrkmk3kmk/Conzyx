@@ -4982,6 +4982,10 @@ private fun ProjectsScreen(
                 Column(
                     Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 10.dp).imePadding(),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
+                    // Issue 9 anchoring: every line anchors to the start
+                    // edge, full width, left aligned. Nothing hugs the
+                    // right edge or gets clipped.
+                    horizontalAlignment = Alignment.Start,
                 ) {
                     ProjectSubScreenBar(title = "App update", onBack = { projectSubScreen = ProjectSubScreen.LIST })
                         val canInstall = Build.VERSION.SDK_INT < Build.VERSION_CODES.O || context.packageManager.canRequestPackageInstalls()
@@ -4992,7 +4996,7 @@ private fun ProjectsScreen(
                         val total = state.appUpdateTotalBytes
                         val downloaded = state.appUpdateDownloadedBytes
                         val progress = if (total > 0) (downloaded.toFloat() / total).coerceIn(0f, 1f) else 0f
-                    Text("What is new", fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                    Text("What is new", fontWeight = FontWeight.SemiBold, fontSize = 13.sp, textAlign = TextAlign.Start, modifier = Modifier.fillMaxWidth())
                     // The What's-new list is the REAL release notes from the
                     // manifest / GitHub release body, split into lines.
                     // Blank notes fall back to one honest line, never to
@@ -5002,26 +5006,28 @@ private fun ProjectsScreen(
                         .filter { it.isNotBlank() }
                         .toList()
                     if (whatsNew.isEmpty()) {
-                        Text("Get the latest improvements and fixes for Conzyx.", fontSize = 13.sp)
+                        Text("Get the latest improvements and fixes for Conzyx.", fontSize = 13.sp, textAlign = TextAlign.Start, modifier = Modifier.fillMaxWidth())
                     } else {
-                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp), horizontalAlignment = Alignment.Start, modifier = Modifier.fillMaxWidth()) {
                             whatsNew.forEach { line ->
-                                Text("• $line", fontSize = 13.sp)
+                                Text("• $line", fontSize = 13.sp, textAlign = TextAlign.Start, modifier = Modifier.fillMaxWidth())
                             }
                         }
                     }
-                    if (update.sizeBytes > 0) Text("Download size: ${formatMegabytes(update.sizeBytes)}", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
+                    if (update.sizeBytes > 0) Text("Download size: ${formatMegabytes(update.sizeBytes)}", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp, textAlign = TextAlign.Start, modifier = Modifier.fillMaxWidth())
                     Text(
                         "The update also arrives as a system notification if you close the app.",
                         fontSize = 12.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Start,
+                        modifier = Modifier.fillMaxWidth(),
                     )
                     if (!canInstall && readyToInstall) {
                         Surface(shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.65f)) {
                             Row(Modifier.padding(12.dp), verticalAlignment = Alignment.Top) {
                                 Icon(Icons.Default.Warning, null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(20.dp))
                                 Spacer(Modifier.width(8.dp))
-                                Text("Allow ‘Install unknown apps’ for Conzyx. Without this permission, Android will not install the update.", fontSize = 13.sp)
+                                Text("Allow ‘Install unknown apps’ for Conzyx. Without this permission, Android will not install the update.", fontSize = 13.sp, textAlign = TextAlign.Start, modifier = Modifier.weight(1f))
                             }
                         }
                     }
@@ -5037,19 +5043,22 @@ private fun ProjectsScreen(
                             ),
                             fontSize = 12.sp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Start,
+                            modifier = Modifier.fillMaxWidth(),
                         )
                     }
-                    if (readyToInstall) Text("Download verified. Tap Install update to open the Android installer.", color = MaterialTheme.colorScheme.primary, fontSize = 13.sp)
-                    if (installing) Text("Android installer opened. Tap Install in the system prompt to finish. If no prompt appeared, tap Open installer again.", color = MaterialTheme.colorScheme.primary, fontSize = 13.sp)
-                    state.appUpdateError?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 13.sp) }
+                    if (readyToInstall) Text("Download verified. Tap Install update to open the Android installer.", color = MaterialTheme.colorScheme.primary, fontSize = 13.sp, textAlign = TextAlign.Start, modifier = Modifier.fillMaxWidth())
+                    if (installing) Text("Android installer opened. Tap Install in the system prompt to finish. If no prompt appeared, tap Open installer again.", color = MaterialTheme.colorScheme.primary, fontSize = 13.sp, textAlign = TextAlign.Start, modifier = Modifier.fillMaxWidth())
+                    state.appUpdateError?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 13.sp, textAlign = TextAlign.Start, modifier = Modifier.fillMaxWidth()) }
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                         if (downloading) {
-                            TextButton(onClick = onCancelUpdateDownload) {
-                                Text("Cancel", color = MaterialTheme.colorScheme.error)
+                            OutlinedButton(onClick = onCancelUpdateDownload, modifier = Modifier.weight(1f).height(52.dp)) {
+                                Text("Cancel", color = MaterialTheme.colorScheme.error, textAlign = TextAlign.Center)
                             }
                         }
-                        TextButton(onClick = { projectSubScreen = ProjectSubScreen.LIST }) { Text("Later") }
-                        Spacer(Modifier.weight(1f))
+                        OutlinedButton(onClick = { projectSubScreen = ProjectSubScreen.LIST }, modifier = Modifier.weight(1f).height(52.dp)) {
+                            Text("Later", textAlign = TextAlign.Center)
+                        }
                         Button(
                             enabled = !downloading,
                             colors = pocketCtaColors(),
@@ -5065,9 +5074,9 @@ private fun ProjectsScreen(
                                     onInstallUpdate()
                                 }
                             },
-                            modifier = Modifier.height(52.dp),
+                            modifier = Modifier.weight(1f).height(52.dp),
                         ) {
-                            Text(when {
+                            Text(textAlign = TextAlign.Center, text = when {
                                 downloading -> "Downloading…"
                                 !canInstall && (readyToInstall || installing) -> "Grant permission"
                                 readyToInstall -> "Install update"
