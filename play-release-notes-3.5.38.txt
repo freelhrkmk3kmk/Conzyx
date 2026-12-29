@@ -1,0 +1,1 @@
+Setup runs once. Skill commands added. Download progress fixed.
