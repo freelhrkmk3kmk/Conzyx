@@ -7502,10 +7502,15 @@ private fun FilesTab(
 internal enum class ChatSubScreen { CHAT, PLAN, APPROVALS }
 
 /** Old saved RUN state from before the inline process change restores to chat. */
-private val ChatSubScreenSaver = androidx.compose.runtime.saveable.Saver<ChatSubScreen, String>(
-    save = { it.name },
-    restore = { runCatching { ChatSubScreen.valueOf(it) }.getOrDefault(ChatSubScreen.CHAT) },
-)
+private val ChatSubScreenSaver =
+    androidx.compose.runtime.saveable.Saver<androidx.compose.runtime.MutableState<ChatSubScreen>, String>(
+        save = { it.value.name },
+        restore = {
+            mutableStateOf(
+                runCatching { ChatSubScreen.valueOf(it) }.getOrDefault(ChatSubScreen.CHAT),
+            )
+        },
+    )
 
 /** Parent sub-screen for back navigation (null = chat). */
 internal fun chatSubScreenParent(sub: ChatSubScreen): ChatSubScreen? = when (sub) {
