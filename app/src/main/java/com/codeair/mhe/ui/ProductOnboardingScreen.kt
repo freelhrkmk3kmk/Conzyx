@@ -285,7 +285,7 @@ fun ProductOnboardingScreen(
                             shape = RoundedCornerShape(12.dp),
                             colors = darkButtonColors(),
                         ) {
-                            Text("Sign in", fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+                            Text("Đăng nhập", fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
                         }
                         TextButton(onClick = { showRestore = true }) {
                             Text(stringResource(R.string.restore_from_backup), fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
@@ -300,7 +300,7 @@ fun ProductOnboardingScreen(
                                 containerColor = PocketOrange, contentColor = Color.Black,
                             ),
                         ) {
-                            Text("Continue", fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+                            Text("Tiếp tục", fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
                         }
                     }
                     else -> {

@@ -297,7 +297,7 @@ fun GlobalSearchDialog(
                         enabled = !isSearching && query.isNotBlank(),
                         shape = RoundedCornerShape(10.dp),
                     ) {
-                        Text("Preview", maxLines = 1, softWrap = false)
+                        Text("Xem trước", maxLines = 1, softWrap = false)
                     }
                 }
 
@@ -434,7 +434,7 @@ fun GlobalSearchDialog(
                 FilterChip(
                     selected = showReplace,
                     onClick = { showReplace = !showReplace },
-                    label = { Text("Replace", fontSize = 11.sp) },
+                    label = { Text("Thay thế", fontSize = 11.sp) },
                     colors = searchChipColors(),
                 )
                 Spacer(Modifier.weight(1f))

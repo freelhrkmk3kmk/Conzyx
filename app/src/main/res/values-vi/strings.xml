@@ -1,0 +1,15 @@
+<resources>
+    <string name="app_name">Conzyx</string>
+    <string name="agents">Tác nhân AI</string>
+    <string name="agent_setup">Cài đặt tác nhân</string>
+    <string name="backup_restore">Sao lưu &amp; Khôi phục</string>
+    <string name="backup_restore_note">Dự án, chat và cài đặt trong 1 file. Đặt mật khẩu để mã hóa và lưu kèm API key. Khôi phục không xoá dữ liệu hiện có.</string>
+    <string name="backup_password">Mật khẩu (tùy chọn)</string>
+    <string name="create_backup">Tạo bản sao lưu</string>
+    <string name="restore_backup">Khôi phục</string>
+    <string name="backup_done">Đã lưu bản sao lưu</string>
+    <string name="restore_done">Khôi phục hoàn tất</string>
+    <string name="restore_from_backup">Khôi phục từ sao lưu</string>
+    <string name="whats_new">Có gì mới</string>
+    <string name="got_it">Đã hiểu</string>
+</resources>

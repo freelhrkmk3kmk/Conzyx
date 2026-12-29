@@ -1374,7 +1374,7 @@ fun PreviewTab(
                                         modifier = Modifier.weight(1f),
                                     )
                                     TextButton(onClick = { pageError = null; webView?.reload() }) {
-                                        Text("Retry", fontSize = 12.sp)
+                                        Text("Thử lại", fontSize = 12.sp)
                                     }
                                 }
                             }
@@ -1807,7 +1807,7 @@ fun PreviewTab(
                     showExtensionsModal = false
                     scriptOutputText = null
                 }) {
-                    Text("Close")
+                    Text("Đóng")
                 }
             },
         )
@@ -1884,7 +1884,7 @@ fun PreviewTab(
             },
             dismissButton = {
                 TextButton(onClick = { showAiDebuggerDialog = false }) {
-                    Text("Cancel")
+                    Text("Huỷ")
                 }
             },
             title = {

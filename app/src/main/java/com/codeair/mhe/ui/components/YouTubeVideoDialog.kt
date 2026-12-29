@@ -301,7 +301,7 @@ fun YouTubeVideoForm(
             onClick = onDismiss,
             modifier = Modifier.fillMaxWidth(),
         ) {
-            Text("Cancel", color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("Huỷ", color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Button(
             onClick = {

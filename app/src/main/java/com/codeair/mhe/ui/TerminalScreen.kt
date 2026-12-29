@@ -339,7 +339,7 @@ fun TerminalScreen(
                         ),
                         shape = RoundedCornerShape(10.dp),
                     ) {
-                        Text("Stop", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
+                        Text("Dừng", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
                     }
                 }
                 Button(
@@ -352,7 +352,7 @@ fun TerminalScreen(
                     contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
                     shape = RoundedCornerShape(10.dp),
                 ) {
-                    Text("Clear", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
+                    Text("Xoá sạch", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
                 }
                 Button(
                     onClick = { subScreen = TerminalSubScreen.KEYS },
@@ -1152,7 +1152,7 @@ private fun TerminalLogScreen(
                     ),
                     modifier = Modifier.weight(1f).heightIn(min = 40.dp),
                     shape = RoundedCornerShape(AstryxRadiusElement),
-                ) { Text("Share", maxLines = 1, softWrap = false) }
+                ) { Text("Chia sẻ", maxLines = 1, softWrap = false) }
             }
         }
     }
@@ -1219,7 +1219,7 @@ private fun TerminalKeyMapRow(key: String, description: String, onRun: () -> Uni
         }
         Spacer(Modifier.width(10.dp))
         Text(description, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
-        Text("Run", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = PocketOrange, maxLines = 1, softWrap = false)
+        Text("Chạy", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = PocketOrange, maxLines = 1, softWrap = false)
     }
 }
 
@@ -1409,9 +1409,9 @@ fun EmbeddedTerminalPanel(
                                 onInput(input)
                                 input = ""
                             }
-                        }) { Text("Send", color = Color.White) }
+                        }) { Text("Gửi", color = Color.White) }
                         TextButton(onClick = onStop) {
-                            Text("Stop", color = PocketOrange)
+                            Text("Dừng", color = PocketOrange)
                         }
                     }
                 }

@@ -245,7 +245,7 @@ fun MetaAutomationDialog(
                                 OutlinedButton(
                                     onClick = { viewModel.back() },
                                     enabled = state.questionIndex > 0,
-                                ) { Text("Back", maxLines = 1, softWrap = false) }
+                                ) { Text("Quay lại", maxLines = 1, softWrap = false) }
                                 Spacer(Modifier.width(8.dp))
                                 Button(
                                     onClick = { viewModel.answer(draft) },
@@ -321,8 +321,8 @@ fun MetaAutomationDialog(
                         }
                         Spacer(Modifier.height(8.dp))
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                            TextButton(onClick = { viewModel.uninstall() }, enabled = !state.busy) { Text("Uninstall", maxLines = 1, softWrap = false) }
-                            TextButton(onClick = { viewModel.reset() }, enabled = !state.busy) { Text("Reset", maxLines = 1, softWrap = false) }
+                            TextButton(onClick = { viewModel.uninstall() }, enabled = !state.busy) { Text("Gỡ cài đặt", maxLines = 1, softWrap = false) }
+                            TextButton(onClick = { viewModel.reset() }, enabled = !state.busy) { Text("Đặt lại", maxLines = 1, softWrap = false) }
                         }
                     }
 
@@ -346,7 +346,7 @@ fun MetaAutomationDialog(
                             enabled = !state.busy,
                             colors = ButtonDefaults.buttonColors(containerColor = PocketOrange, contentColor = Color.Black),
                             modifier = Modifier.fillMaxWidth(),
-                        ) { Text("Continue", maxLines = 1, softWrap = false) }
+                        ) { Text("Tiếp tục", maxLines = 1, softWrap = false) }
                     }
 
                     MetaAutomationPhase.RUNNING -> {
@@ -443,19 +443,19 @@ private fun BridgeControlsRow(
                 enabled = state.phase == MetaAutomationPhase.NOT_INSTALLED && !state.busy,
                 colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF2A2A2A), contentColor = Color.White),
                 modifier = Modifier.weight(1f),
-            ) { Text("Install", maxLines = 1, softWrap = false) }
+            ) { Text("Cài đặt", maxLines = 1, softWrap = false) }
             Button(
                 onClick = { viewModel.start() },
                 enabled = state.phase == MetaAutomationPhase.READY && !state.busy,
                 colors = ButtonDefaults.buttonColors(containerColor = PocketOrange, contentColor = Color.Black),
                 modifier = Modifier.weight(1f),
-            ) { Text("Start", maxLines = 1, softWrap = false) }
+            ) { Text("Bắt đầu", maxLines = 1, softWrap = false) }
             Button(
                 onClick = { viewModel.stop() },
                 enabled = state.phase == MetaAutomationPhase.RUNNING && !state.busy,
                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error, contentColor = Color.White),
                 modifier = Modifier.weight(1f),
-            ) { Text("Stop", maxLines = 1, softWrap = false) }
+            ) { Text("Dừng", maxLines = 1, softWrap = false) }
         }
     }
 }
@@ -485,7 +485,7 @@ private fun LoginRefreshRow(onRefresh: () -> Unit) {
             onClick = onRefresh,
             colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF2A2A2A), contentColor = Color.White),
             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-        ) { Text("Refresh", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false) }
+        ) { Text("Làm mới", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false) }
     }
 }
 

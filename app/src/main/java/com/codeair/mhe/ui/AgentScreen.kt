@@ -1548,7 +1548,7 @@ private fun AgentAntigravityCard(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(12.dp),
                     ) {
-                        Text("Sign in", maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                        Text("Đăng nhập", maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                     }
                 }
                 AntigravityAuthStatus.AWAITING_CODE -> {
@@ -1597,7 +1597,7 @@ private fun AgentAntigravityCard(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(12.dp),
                     ) {
-                        Text("Sign in", maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                        Text("Đăng nhập", maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                     }
                 }
                 AntigravityAuthStatus.SIGNED_OUT, AntigravityAuthStatus.ERROR -> {
@@ -1606,7 +1606,7 @@ private fun AgentAntigravityCard(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(12.dp),
                     ) {
-                        Text("Sign in", maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                        Text("Đăng nhập", maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                     }
                 }
                 AntigravityAuthStatus.SIGNED_IN -> {
@@ -1628,7 +1628,7 @@ private fun AgentAntigravityCard(
                             modifier = Modifier.weight(1f),
                             shape = RoundedCornerShape(12.dp),
                         ) {
-                            Text("Sign out", fontSize = 12.sp, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                            Text("Đăng xuất", fontSize = 12.sp, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                         }
                     }
                 }
@@ -1928,7 +1928,7 @@ private fun GeminiApiModeSection(
                         modifier = Modifier.weight(1f),
                         shape = RoundedCornerShape(12.dp),
                     ) {
-                        Text("Save", fontSize = 12.sp, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                        Text("Lưu", fontSize = 12.sp, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                     }
                 }
                 if (keySaved) {
@@ -1950,7 +1950,7 @@ private fun GeminiApiModeSection(
                             onClick = onClearKey,
                             contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
                         ) {
-                            Text("Remove", fontSize = 11.sp, maxLines = 1)
+                            Text("Gỡ bỏ", fontSize = 11.sp, maxLines = 1)
                         }
                     }
                 } else {
@@ -2678,7 +2678,7 @@ private fun AgentCustomCard(
         OutlinedTextField(
             value = model,
             onValueChange = { model = it },
-            label = { Text("Model") },
+            label = { Text("Mô hình") },
             placeholder = {
                 Text(
                     if (apiType == "anthropic-messages") "claude-sonnet-4-6"
@@ -2879,6 +2879,22 @@ internal fun defaultModelsForProvider(kind: ProviderKind): List<DiscoveredModel>
     )
     ProviderKind.OPENCODE_ZEN -> listOf(
         DiscoveredModel(ProviderKind.OPENCODE_ZEN.defaultModel, "OpenCode Zen default"),
+    )
+    ProviderKind.KILO_FREE -> listOf(
+        DiscoveredModel("kilo-auto/free", "Kilo Auto Free"),
+        DiscoveredModel("openrouter/free", "OpenRouter Free"),
+        DiscoveredModel("nvidia/nemotron-3.5-super-vl:free", "Nemotron 3.5 Super VL (Free)"),
+        DiscoveredModel("nvidia/nemotron-3.5-lightning:free", "Nemotron 3.5 Lightning (Free)"),
+        DiscoveredModel("nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free", "Nemotron 3 Nano Reasoning (Free)"),
+        DiscoveredModel("prime-intellect/intellect-4:free", "Intellect 4 (Free)"),
+        DiscoveredModel("upstage/solar-mini-4-5-free", "Solar Mini 4.5 (Free)"),
+        DiscoveredModel("recursive/flint-v1.1:free", "Flint v1.1 (Free)"),
+        DiscoveredModel("~recursive/flint-latest:free", "Flint Latest (Free)"),
+        DiscoveredModel("scaledown/toolcall:free", "ScaleDown ToolCall (Free)"),
+        DiscoveredModel("liquid/lfm-3-1.7b:free", "Liquid LFM 3 1.7B (Free)"),
+        DiscoveredModel("particle-ai/particle-1:free", "Particle 1 (Free)"),
+        DiscoveredModel("reflection/beam-contributor", "Beam Contributor (Free)"),
+        DiscoveredModel("stealth/glyph-cluster", "Glyph Cluster (Free)"),
     )
     ProviderKind.NVIDIA_NIM -> listOf(
         DiscoveredModel("nvidia/llama-3.1-nemotron-70b-instruct", "Nemotron 70B Instruct (flagship)"),

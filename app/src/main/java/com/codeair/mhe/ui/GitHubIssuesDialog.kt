@@ -435,7 +435,7 @@ private fun PullRequestCard(
                         },
                         contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
                     ) {
-                        Text("Open", fontSize = 11.sp)
+                        Text("Mở", fontSize = 11.sp)
                     }
                 }
             }

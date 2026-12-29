@@ -386,7 +386,7 @@ private fun TrickStreakScreen(
             contentPadding = PaddingValues(vertical = 12.dp),
             colors = ButtonDefaults.buttonColors(containerColor = PocketOrange, contentColor = Color.Black),
         ) {
-            Text("Continue", maxLines = 1, softWrap = false)
+            Text("Tiếp tục", maxLines = 1, softWrap = false)
         }
         Text(
             if (tricksBuilt < 25) "Next badge: Trick Master at 25 tricks built." else "Trick Master earned.",
@@ -496,11 +496,11 @@ fun TricksScreen(onOpenDrawer: () -> Unit = {}) {
                         context.startActivity(Intent.createChooser(sendIntent, "Share daily report"))
                         reportText = null
                     },
-                ) { Text("Share", maxLines = 1, softWrap = false) }
+                ) { Text("Chia sẻ", maxLines = 1, softWrap = false) }
             },
             dismissButton = {
                 TextButton(onClick = { reportText = null }) {
-                    Text("Close", maxLines = 1, softWrap = false)
+                    Text("Đóng", maxLines = 1, softWrap = false)
                 }
             },
         )
@@ -913,12 +913,12 @@ private fun TrickDetailScreen(
             text = { Text("This removes ${trick.name}. You can build it again later.") },
             confirmButton = {
                 TextButton(onClick = { showDeleteConfirm = false; onDelete() }) {
-                    Text("Delete", color = MaterialTheme.colorScheme.error, maxLines = 1, softWrap = false)
+                    Text("Xoá", color = MaterialTheme.colorScheme.error, maxLines = 1, softWrap = false)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showDeleteConfirm = false }) {
-                    Text("Cancel", maxLines = 1, softWrap = false)
+                    Text("Huỷ", maxLines = 1, softWrap = false)
                 }
             },
         )
@@ -1244,7 +1244,7 @@ private fun BuildTrickScreen(
                 }
             },
             confirmButton = {
-                TextButton(onClick = { showChatPicker = false }) { Text("Cancel", maxLines = 1, softWrap = false) }
+                TextButton(onClick = { showChatPicker = false }) { Text("Huỷ", maxLines = 1, softWrap = false) }
             },
         )
     }
@@ -1267,7 +1267,7 @@ private fun BuildTrickScreen(
                 }
             },
             confirmButton = {
-                TextButton(onClick = { showTriggerPicker = false }) { Text("Cancel", maxLines = 1, softWrap = false) }
+                TextButton(onClick = { showTriggerPicker = false }) { Text("Huỷ", maxLines = 1, softWrap = false) }
             },
         )
     }
@@ -1290,7 +1290,7 @@ private fun BuildTrickScreen(
                 }
             },
             confirmButton = {
-                TextButton(onClick = { showActionPicker = false }) { Text("Cancel", maxLines = 1, softWrap = false) }
+                TextButton(onClick = { showActionPicker = false }) { Text("Huỷ", maxLines = 1, softWrap = false) }
             },
         )
     }

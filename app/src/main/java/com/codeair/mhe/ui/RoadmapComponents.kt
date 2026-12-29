@@ -755,7 +755,7 @@ fun AddRoadmapCommentDialog(
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancel")
+                Text("Huỷ")
             }
         },
     )
@@ -965,7 +965,7 @@ fun AgentActivityTimelineDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) { Text("Close") }
+            TextButton(onClick = onDismiss) { Text("Đóng") }
         },
     )
 }

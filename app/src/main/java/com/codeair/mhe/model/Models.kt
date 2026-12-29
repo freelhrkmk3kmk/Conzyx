@@ -41,6 +41,15 @@ enum class ProviderKind(
         fixedBaseUrl = true,
         fixedProtocol = true,
     ),
+    KILO_FREE(
+        "Kilo Gateway (Free · 14 model)",
+        "Miễn phí, không cần API key (~200 lượt/giờ)",
+        ProviderProtocol.OPENAI_CHAT,
+        "https://api.kilo.ai/api/gateway",
+        "kilo-auto/free",
+        fixedBaseUrl = true,
+        fixedProtocol = true,
+    ),
     OPENAI("OpenAI API", "Use your OpenAI API key", ProviderProtocol.OPENAI_CHAT, "https://api.openai.com/v1", "gpt-6.2-sol"),
     CUSTOM("Custom API", "Anthropic-compatible endpoint", ProviderProtocol.ANTHROPIC_GATEWAY, "", "", true),
 }
@@ -102,6 +111,7 @@ val DEEPSEEK_HARNESS_PROVIDERS: Set<ProviderKind> = setOf(
     ProviderKind.KIMI,
     ProviderKind.OPENCODE_ZEN,
     ProviderKind.NVIDIA_NIM,
+    ProviderKind.KILO_FREE,
     ProviderKind.CUSTOM,
 )
 
@@ -109,12 +119,13 @@ val DSH_PROTOCOL_PROVIDERS: Set<ProviderKind> = setOf(
     ProviderKind.KIMI,
     ProviderKind.OPENCODE_ZEN,
     ProviderKind.NVIDIA_NIM,
+    ProviderKind.KILO_FREE,
     ProviderKind.CUSTOM,
 )
 
 fun defaultDshApiForProvider(kind: ProviderKind): String = when (kind) {
     ProviderKind.OPENCODE_ZEN -> "openai-responses"
-    ProviderKind.NVIDIA_NIM -> "openai-completions"
+    ProviderKind.NVIDIA_NIM, ProviderKind.KILO_FREE -> "openai-completions"
     else -> "anthropic-messages"
 }
 
@@ -159,6 +170,7 @@ fun providerProtocolForAgent(profile: ProviderProfile, agent: AgentKind): Provid
 
 /** Every provider name shown on Connect your AI. No provider is hidden. */
 fun allProviderChoices(): List<ProviderKind> = listOf(
+    ProviderKind.KILO_FREE,
     ProviderKind.CUSTOM,
     ProviderKind.ANTHROPIC,
     ProviderKind.LLM_ROUTER,

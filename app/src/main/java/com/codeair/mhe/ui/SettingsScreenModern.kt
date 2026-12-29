@@ -267,9 +267,9 @@ fun SettingsScreen(
                         stackPendingRemoval = null
                         onRemoveDevStack(stack)
                     },
-                ) { Text("Remove", color = MaterialTheme.colorScheme.error) }
+                ) { Text("Gỡ bỏ", color = MaterialTheme.colorScheme.error) }
             },
-            dismissButton = { TextButton(onClick = { stackPendingRemoval = null }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = { stackPendingRemoval = null }) { Text("Huỷ") } },
         )
     }
 
@@ -1146,14 +1146,14 @@ fun SettingsScreen(
                                                                     enabled = state.devStackInstalling == null,
                                                                     modifier = Modifier.weight(1f),
                                                                 ) {
-                                                                    Text("Update", fontSize = 12.sp)
+                                                                    Text("Cập nhật", fontSize = 12.sp)
                                                                 }
                                                                 OutlinedButton(
                                                                     onClick = { stackPendingRemoval = stack },
                                                                     enabled = state.devStackInstalling == null,
                                                                     modifier = Modifier.weight(1f),
                                                                 ) {
-                                                                    Text("Remove", color = MaterialTheme.colorScheme.error, fontSize = 12.sp)
+                                                                    Text("Gỡ bỏ", color = MaterialTheme.colorScheme.error, fontSize = 12.sp)
                                                                 }
                                                             }
                                                         }
@@ -1633,7 +1633,7 @@ fun SettingsScreen(
                         ) {
                             Icon(Icons.Default.DeleteSweep, contentDescription = "Clear logs", modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.error)
                             Spacer(Modifier.width(4.dp))
-                            Text("Clear", color = MaterialTheme.colorScheme.error, fontSize = 12.sp)
+                            Text("Xoá sạch", color = MaterialTheme.colorScheme.error, fontSize = 12.sp)
                         }
                     }
                 }
@@ -1669,7 +1669,7 @@ fun SettingsScreen(
                                 selectedCategory = null
                                 selectedDecision = null
                             },
-                            label = { Text("All", fontSize = 11.sp) },
+                            label = { Text("Tất cả", fontSize = 11.sp) },
                         )
                     }
                     val filterCategories = listOf(
@@ -2011,7 +2011,7 @@ private fun EnvironmentUpdateCenter() {
                                     },
                                     modifier = Modifier.weight(1f),
                                 ) {
-                                    Text("Cancel", color = MaterialTheme.colorScheme.error)
+                                    Text("Huỷ", color = MaterialTheme.colorScheme.error)
                                 }
                             } else if (installedState?.rollbackAvailable == true) {
                                 OutlinedButton(
@@ -2444,7 +2444,7 @@ private fun GeneralPickerDialog(
             }
         },
         confirmButton = {},
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel", maxLines = 1, softWrap = false) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Huỷ", maxLines = 1, softWrap = false) } },
     )
 }
 
@@ -2513,9 +2513,9 @@ private fun LicensesDialog(onDismiss: () -> Unit) {
         },
         confirmButton = {
             if (selected != null) {
-                TextButton(onClick = { selected = null; selectedText = null }) { Text("Back", maxLines = 1, softWrap = false) }
+                TextButton(onClick = { selected = null; selectedText = null }) { Text("Quay lại", maxLines = 1, softWrap = false) }
             } else {
-                TextButton(onClick = onDismiss) { Text("Close", maxLines = 1, softWrap = false) }
+                TextButton(onClick = onDismiss) { Text("Đóng", maxLines = 1, softWrap = false) }
             }
         },
     )
@@ -3034,7 +3034,7 @@ private fun AccountSectionContent(
                         colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF2A2A2A), contentColor = Color.White),
                         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
                     ) {
-                        Text("Edit", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
+                        Text("Sửa", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
                     }
                 }
 
@@ -3045,7 +3045,7 @@ private fun AccountSectionContent(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text("Provider", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("Nhà cung cấp", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Surface(
                         shape = RoundedCornerShape(6.dp),
                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f),
@@ -3248,7 +3248,7 @@ private fun AccountSectionContent(
                 modifier = Modifier.fillMaxWidth(),
                 colors = ButtonDefaults.buttonColors(containerColor = PocketOrange, contentColor = Color.Black),
             ) {
-                Text("Sign in", fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
+                Text("Đăng nhập", fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
             }
         }
     }

@@ -79,8 +79,9 @@ class ProviderApiClient {
         openRouterAllowFallbacks: Boolean = true,
         customHeaders: Map<String, String> = emptyMap(),
     ): ConnectionValidation = withContext(Dispatchers.IO) {
-        if (baseUrl.isBlank() || model.isBlank() || apiKey.isBlank()) {
-            return@withContext ConnectionValidation.Failure("Base URL, model, and API key are required.")
+        val keylessAllowed = baseUrl.contains("api.kilo.ai", ignoreCase = true)
+        if (baseUrl.isBlank() || model.isBlank() || (apiKey.isBlank() && !keylessAllowed)) {
+            return@withContext ConnectionValidation.Failure("Cần nhập Base URL, model và API key.")
         }
         val endpoint = messagesEndpoint(baseUrl, protocol)
         val body = validationBody(model, protocol, openRouterProviderOrder, openRouterAllowFallbacks)

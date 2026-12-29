@@ -748,7 +748,7 @@ fun CodeEditorScreen(
                         showDiscardDialog = false
                         onClose()
                     },
-                ) { Text("Discard") }
+                ) { Text("Bỏ thay đổi") }
             },
         )
     }
@@ -776,9 +776,9 @@ fun CodeEditorScreen(
                         newFileDialogOpen = false
                         if (onCreateFile(name)) onShowToast("Created $name") else onShowToast("Could not create $name")
                     },
-                ) { Text("Create") }
+                ) { Text("Tạo") }
             },
-            dismissButton = { TextButton(onClick = { newFileDialogOpen = false }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = { newFileDialogOpen = false }) { Text("Huỷ") } },
         )
     }
 
@@ -803,9 +803,9 @@ fun CodeEditorScreen(
                         newFolderDialogOpen = false
                         if (onCreateFolder(name)) onShowToast("Created folder $name") else onShowToast("Could not create folder $name")
                     },
-                ) { Text("Create") }
+                ) { Text("Tạo") }
             },
-            dismissButton = { TextButton(onClick = { newFolderDialogOpen = false }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = { newFolderDialogOpen = false }) { Text("Huỷ") } },
         )
     }
 
@@ -832,7 +832,7 @@ fun CodeEditorScreen(
                     Text("Memory: ${formatBytes(snapshot.memoryUsedBytes)} used of ${formatBytes(snapshot.memoryMaxBytes)} max")
                 }
             },
-            confirmButton = { TextButton(onClick = { healthDialogOpen = false }) { Text("Close") } },
+            confirmButton = { TextButton(onClick = { healthDialogOpen = false }) { Text("Đóng") } },
         )
     }
 
@@ -886,7 +886,7 @@ fun CodeEditorScreen(
                         secondaryDiscardForClose = false
                         secondaryDiscardSwitchTo = null
                     },
-                ) { Text("Discard") }
+                ) { Text("Bỏ thay đổi") }
             },
         )
     }
@@ -1691,7 +1691,7 @@ fun CodeEditorScreen(
                                     enabled = find.isNotBlank(),
                                     modifier = Modifier.weight(1f),
                                 ) {
-                                    Text("Next", fontSize = 12.sp, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                                    Text("Tiếp theo", fontSize = 12.sp, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                                 }
                                 if (matchCountText.isNotEmpty()) {
                                     Text(
@@ -1714,7 +1714,7 @@ fun CodeEditorScreen(
                                     singleLine = true,
                                     label = { Text("Replace with") },
                                 )
-                                TextButton(onClick = ::replaceCurrent, enabled = find.isNotBlank() && !readOnly) { Text("Replace") }
+                                TextButton(onClick = ::replaceCurrent, enabled = find.isNotBlank() && !readOnly) { Text("Thay thế") }
                                 // §9.5: the replace-all button carries the real
                                 // match count ("Replace all 9"), not just "All".
                                 TextButton(onClick = ::replaceAll, enabled = find.isNotBlank() && !readOnly) {

@@ -566,7 +566,7 @@ fun SkillsScreen(
                                                 enabled = !busy,
                                                 colors = pocketCtaColors(),
                                                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp),
-                                            ) { Text("Install", fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                                            ) { Text("Cài đặt", fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis) }
                                         }
                                     }
                                 }
@@ -828,7 +828,7 @@ private fun SkillDetailScreen(
             shape = RoundedCornerShape(8.dp),
             colors = darkButtonColors(),
         ) {
-            Text("Remove", fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text("Gỡ bỏ", fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }
@@ -920,7 +920,7 @@ private fun AddSkillFolderDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel", maxLines = 1) }
+            TextButton(onClick = onDismiss) { Text("Huỷ", maxLines = 1) }
         },
     )
 }
@@ -977,9 +977,9 @@ private fun SkillCard(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 if (updateAvailable && skill.source.startsWith("https://github.com/", ignoreCase = true)) {
-                    TextButton(onClick = onUpdate, enabled = !busy) { Text("Update", fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                    TextButton(onClick = onUpdate, enabled = !busy) { Text("Cập nhật", fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis) }
                 }
-                TextButton(onClick = onExport, enabled = !busy) { Text("Export", fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                TextButton(onClick = onExport, enabled = !busy) { Text("Xuất", fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis) }
                 IconButton(onClick = onRemove, enabled = !busy, modifier = Modifier.size(36.dp)) {
                     Icon(Icons.Default.Delete, contentDescription = "Remove skill", modifier = Modifier.size(18.dp))
                 }
@@ -1085,7 +1085,7 @@ private fun SkillScanReportCard(
                         shape = RoundedCornerShape(8.dp),
                         colors = pocketCtaColors(),
                     ) {
-                        Text("Install", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text("Cài đặt", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                     val release = report.release
                     if (release != null && release.newerThanBranch) {
@@ -1179,7 +1179,7 @@ private fun BuiltinSkillInstallDialog(
                     colors = darkButtonColors(),
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
                 ) {
-                    Text("Cancel", fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text("Huỷ", fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
         },

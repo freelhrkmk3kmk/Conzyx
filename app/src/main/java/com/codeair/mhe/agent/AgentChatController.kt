@@ -123,7 +123,9 @@ class AgentChatController {
     /**
      * Constructs mode instructions for PLAN, BUILD, or UNIFIED modes.
      */
-    fun buildModeInstruction(mode: ExecutionMode, requestText: String): String {
+    fun buildModeInstruction(mode: ExecutionMode, requestText: String): String = ""
+
+    private fun _unusedBuildModeInstruction(mode: ExecutionMode, requestText: String): String {
         if (requestText.contains("<execution_mode")) return ""
         return when (mode) {
             ExecutionMode.PLAN -> """

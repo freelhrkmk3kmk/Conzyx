@@ -117,7 +117,7 @@ fun FileEntryContextMenu(
         }
 
         DropdownMenuItem(
-            text = { Text("Rename") },
+            text = { Text("Đổi tên") },
             leadingIcon = { Icon(Icons.Default.DriveFileRenameOutline, contentDescription = null, Modifier.size(18.dp)) },
             onClick = {
                 expanded = false
@@ -144,7 +144,7 @@ fun FileEntryContextMenu(
         )
 
         DropdownMenuItem(
-            text = { Text("Delete", color = MaterialTheme.colorScheme.error) },
+            text = { Text("Xoá", color = MaterialTheme.colorScheme.error) },
             leadingIcon = { Icon(Icons.Default.Delete, contentDescription = null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.error) },
             onClick = {
                 expanded = false
@@ -168,7 +168,7 @@ fun CreateFileDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("New File") },
+        title = { Text("Tệp mới") },
         text = {
             // Medium: dialog content scrolls above the keyboard.
             Column(modifier = Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -199,11 +199,11 @@ fun CreateFileDialog(
                 },
                 enabled = fileName.isNotBlank() && !fileName.contains("//"),
             ) {
-                Text("Create")
+                Text("Tạo")
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = onDismiss) { Text("Huỷ") }
         },
     )
 }
@@ -222,7 +222,7 @@ fun CreateFolderDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("New Folder") },
+        title = { Text("Thư mục mới") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
@@ -252,11 +252,11 @@ fun CreateFolderDialog(
                 },
                 enabled = folderName.isNotBlank() && !folderName.contains("//"),
             ) {
-                Text("Create")
+                Text("Tạo")
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = onDismiss) { Text("Huỷ") }
         },
     )
 }
@@ -303,11 +303,11 @@ fun RenameEntryDialog(
                 },
                 enabled = newName.isNotBlank() && newName != entry.name && !newName.contains('/'),
             ) {
-                Text("Rename")
+                Text("Đổi tên")
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = onDismiss) { Text("Huỷ") }
         },
     )
 }
@@ -350,11 +350,11 @@ fun DeleteEntryDialog(
             TextButton(
                 onClick = onConfirm,
             ) {
-                Text("Delete", color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Bold)
+                Text("Xoá", color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Bold)
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = onDismiss) { Text("Huỷ") }
         },
     )
 }
@@ -437,7 +437,7 @@ fun MoveEntryDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = onDismiss) { Text("Huỷ") }
         },
     )
 }
@@ -558,7 +558,7 @@ fun GitOperationsDialog(
                         },
                         modifier = Modifier.weight(1f),
                     ) {
-                        Text("Status", fontSize = 11.sp, maxLines = 1)
+                        Text("Trạng thái", fontSize = 11.sp, maxLines = 1)
                     }
                     OutlinedButton(
                         onClick = {
@@ -570,7 +570,7 @@ fun GitOperationsDialog(
                         },
                         modifier = Modifier.weight(1f),
                     ) {
-                        Text("Diff", fontSize = 11.sp, maxLines = 1)
+                        Text("So sánh", fontSize = 11.sp, maxLines = 1)
                     }
                     OutlinedButton(
                         onClick = {
@@ -696,7 +696,7 @@ fun GitOperationsDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) { Text("Close") }
+            TextButton(onClick = onDismiss) { Text("Đóng") }
         },
     )
 
@@ -717,7 +717,7 @@ fun GitOperationsDialog(
                 ) { Text("Push") }
             },
             dismissButton = {
-                TextButton(onClick = { showPushConfirm = false }) { Text("Cancel") }
+                TextButton(onClick = { showPushConfirm = false }) { Text("Huỷ") }
             },
         )
     }

@@ -96,7 +96,7 @@ fun CommandCenterScreen(
                             contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
                             shape = RoundedCornerShape(20.dp),
                         ) {
-                            Text("Stop", fontSize = 12.sp, maxLines = 1)
+                            Text("Dừng", fontSize = 12.sp, maxLines = 1)
                         }
                     }
                 } else {

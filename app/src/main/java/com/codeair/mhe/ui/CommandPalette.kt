@@ -191,13 +191,13 @@ fun CommandPalette(
                 FilterChip(
                     selected = selectedCategory == null,
                     onClick = { selectedCategory = null },
-                    label = { Text("All", fontSize = 11.sp) },
+                    label = { Text("Tất cả", fontSize = 11.sp) },
                     colors = searchChipColors(),
                 )
                 FilterChip(
                     selected = selectedCategory == PaletteActionCategory.EDITOR,
                     onClick = { selectedCategory = if (selectedCategory == PaletteActionCategory.EDITOR) null else PaletteActionCategory.EDITOR },
-                    label = { Text("Editor", fontSize = 11.sp) },
+                    label = { Text("Trình sửa mã", fontSize = 11.sp) },
                     colors = searchChipColors(),
                 )
                 FilterChip(
@@ -209,7 +209,7 @@ fun CommandPalette(
                 FilterChip(
                     selected = selectedCategory == PaletteActionCategory.FILE,
                     onClick = { selectedCategory = if (selectedCategory == PaletteActionCategory.FILE) null else PaletteActionCategory.FILE },
-                    label = { Text("Files", fontSize = 11.sp) },
+                    label = { Text("Tệp", fontSize = 11.sp) },
                     colors = searchChipColors(),
                 )
                 FilterChip(

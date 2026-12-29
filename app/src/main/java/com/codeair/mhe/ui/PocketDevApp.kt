@@ -987,7 +987,7 @@ private fun AntigravityOnboardingScreen(
                         )
                     }
                     Button(onClick = onContinue, modifier = Modifier.fillMaxWidth().height(52.dp)) {
-                        Text("Continue")
+                        Text("Tiếp tục")
                     }
                 }
             }
@@ -1296,7 +1296,7 @@ private fun PermissionSummaryRow(
         when {
             complete -> Icon(Icons.Default.Check, "Complete", tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
             active -> Text("Required", color = MaterialTheme.colorScheme.primary, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
-            else -> Text("Next", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
+            else -> Text("Tiếp theo", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
         }
     }
 }
@@ -1555,7 +1555,7 @@ private fun RuntimeSetupPromptScreen(
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (step > 1) {
                     OutlinedButton(onClick = { step -= 1 }, modifier = Modifier.weight(1f).height(52.dp)) {
-                        Text("Back")
+                        Text("Quay lại")
                     }
                 }
                 Button(
@@ -3706,10 +3706,10 @@ private fun ProviderChoiceStep(
         Spacer(Modifier.height(20.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             if (onBack != null) {
-                OutlinedButton(onClick = onBack, modifier = Modifier.weight(1f).height(52.dp)) { Text("Back") }
+                OutlinedButton(onClick = onBack, modifier = Modifier.weight(1f).height(52.dp)) { Text("Quay lại") }
             }
             Button(onClick = onContinue, modifier = Modifier.weight(1f).height(52.dp), shape = RoundedCornerShape(14.dp)) {
-                Text("Continue", fontWeight = FontWeight.Bold)
+                Text("Tiếp tục", fontWeight = FontWeight.Bold)
             }
         }
         Spacer(Modifier.height(24.dp))
@@ -3731,6 +3731,7 @@ private fun ProviderChoiceRow(
         ProviderKind.KIMI -> Color(0xFF8B7CF6)
         ProviderKind.OPENCODE_ZEN -> Color(0xFF22C55E)
         ProviderKind.NVIDIA_NIM -> Color(0xFF76B900)
+        ProviderKind.KILO_FREE -> Color(0xFF10B981)
         ProviderKind.OPENAI -> Color(0xFF10A37F)
         ProviderKind.CUSTOM -> PocketOrange
     }
@@ -3755,6 +3756,7 @@ private fun ProviderChoiceRow(
                     ProviderKind.CUSTOM -> Icons.Default.Code
                     ProviderKind.LLM_ROUTER -> Icons.Default.Hub
                     ProviderKind.NVIDIA_NIM -> Icons.Default.Memory
+                    ProviderKind.KILO_FREE -> Icons.Default.AutoAwesome
                     ProviderKind.OPENCODE_ZEN -> Icons.Default.Terminal
                     else -> Icons.Default.AutoAwesome
                 },
@@ -4108,7 +4110,7 @@ private fun ProviderCredentialsStep(
                 onClick = { if (models.isEmpty()) discoverModels() else showModels = true },
                 enabled = baseUrl.isNotBlank() && hasKey && !isDiscovering && !isValidating,
                 modifier = Modifier.height(54.dp),
-            ) { Text("Models") }
+            ) { Text("Mô hình") }
             Button(
                     onClick = {
                         if (model.isBlank()) { discoverModels(); return@Button }
@@ -4234,7 +4236,7 @@ private fun ClaudeSubscriptionCredentialsStep(
                 enabled = hasToken,
                 modifier = Modifier.fillMaxWidth().height(54.dp),
             ) {
-                Text("Continue")
+                Text("Tiếp tục")
             }
     }
 }
@@ -5052,7 +5054,7 @@ private fun ProjectsScreen(
                                 FilterChip(
                                     selected = repositoryOwnerFilter == null,
                                     onClick = { repositoryOwnerFilter = null },
-                                    label = { Text("All", fontSize = 12.sp) },
+                                    label = { Text("Tất cả", fontSize = 12.sp) },
                                 )
                                 FilterChip(
                                     selected = repositoryOwnerFilter == "personal",
@@ -5119,10 +5121,10 @@ private fun ProjectsScreen(
                         } else {
                             if (state.githubAuthStatus == GitHubAuthStatus.CONNECTED) {
                                 // Proper styled buttons, not plain text.
-                                Button(onClick = { projectSubScreen = ProjectSubScreen.IMPORT }, modifier = Modifier.weight(1f).height(48.dp)) { Text("Close") }
-                                OutlinedButton(onClick = { onDisconnectGitHub(); projectSubScreen = ProjectSubScreen.IMPORT }, modifier = Modifier.weight(1f).height(48.dp)) { Text("Disconnect") }
+                                Button(onClick = { projectSubScreen = ProjectSubScreen.IMPORT }, modifier = Modifier.weight(1f).height(48.dp)) { Text("Đóng") }
+                                OutlinedButton(onClick = { onDisconnectGitHub(); projectSubScreen = ProjectSubScreen.IMPORT }, modifier = Modifier.weight(1f).height(48.dp)) { Text("Ngắt kết nối") }
                             } else if (state.githubAuthStatus != GitHubAuthStatus.STARTING) {
-                                TextButton(onClick = { projectSubScreen = ProjectSubScreen.IMPORT }) { Text("Cancel") }
+                                TextButton(onClick = { projectSubScreen = ProjectSubScreen.IMPORT }) { Text("Huỷ") }
                             }
                         }
                     }
@@ -5203,7 +5205,7 @@ private fun ProjectsScreen(
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                         if (downloading) {
                             OutlinedButton(onClick = onCancelUpdateDownload, modifier = Modifier.weight(1f).height(52.dp)) {
-                                Text("Cancel", color = MaterialTheme.colorScheme.error, textAlign = TextAlign.Center)
+                                Text("Huỷ", color = MaterialTheme.colorScheme.error, textAlign = TextAlign.Center)
                             }
                         }
                         OutlinedButton(onClick = { projectSubScreen = ProjectSubScreen.LIST }, modifier = Modifier.weight(1f).height(52.dp)) {
@@ -5352,7 +5354,7 @@ private fun ProjectsScreen(
                                 Text("Conzyx ${update.versionName}", fontWeight = FontWeight.Bold)
                                 Text("A new update is ready", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
-                            Text("Update", color = PocketOrange, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                            Text("Cập nhật", color = PocketOrange, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                         }
                     }
                 }
@@ -5574,7 +5576,7 @@ private fun ProjectCard(
                 IconButton(onClick = { menuOpen = true }) { Icon(Icons.Default.MoreVert, "Project options") }
                 AnimatedDropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                     DropdownMenuItem(
-                        text = { Text("New chat", maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis) },
+                        text = { Text("Chat mới", maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis) },
                         leadingIcon = { Icon(Icons.AutoMirrored.Filled.Chat, null) },
                         onClick = { menuOpen = false; onNewChat() },
                     )
@@ -5598,8 +5600,8 @@ private fun ProjectCard(
             onDismissRequest = { showRename = false },
             title = { Text("Rename project") },
             text = { OutlinedTextField(renameText, { renameText = it }, label = { Text("Project name") }, singleLine = true) },
-            confirmButton = { TextButton(onClick = { onRename(renameText); showRename = false }, enabled = renameText.isNotBlank()) { Text("Save") } },
-            dismissButton = { TextButton(onClick = { showRename = false }) { Text("Cancel") } },
+            confirmButton = { TextButton(onClick = { onRename(renameText); showRename = false }, enabled = renameText.isNotBlank()) { Text("Lưu") } },
+            dismissButton = { TextButton(onClick = { showRename = false }) { Text("Huỷ") } },
         )
     }
     if (showDelete) {
@@ -5607,8 +5609,8 @@ private fun ProjectCard(
             onDismissRequest = { showDelete = false },
             title = { Text("Delete this project?") },
             text = { Text("Its chats, files, attachments, changes, and terminal history will be permanently removed.") },
-            confirmButton = { TextButton(onClick = { onDelete(); showDelete = false }) { Text("Delete", color = MaterialTheme.colorScheme.error) } },
-            dismissButton = { TextButton(onClick = { showDelete = false }) { Text("Cancel") } },
+            confirmButton = { TextButton(onClick = { onDelete(); showDelete = false }) { Text("Xoá", color = MaterialTheme.colorScheme.error) } },
+            dismissButton = { TextButton(onClick = { showDelete = false }) { Text("Huỷ") } },
         )
     }
 }
@@ -5995,7 +5997,7 @@ private fun WorkspaceScreen(
                     showTerminalLeavePrompt = false
                     onTerminalStop()
                     onBack()
-                }) { Text("Stop") }
+                }) { Text("Dừng") }
             },
             dismissButton = {
                 androidx.compose.material3.TextButton(onClick = {
@@ -6317,7 +6319,7 @@ private fun WorkspaceScreen(
                 }
             },
             confirmButton = { Button(onClick = onTerminalConfirm) { Text("Run anyway") } },
-            dismissButton = { TextButton(onClick = onTerminalCancel) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = onTerminalCancel) { Text("Huỷ") } },
         )
     }
     Scaffold(
@@ -7097,7 +7099,7 @@ private fun ChatSwitcherDialog(
                     Button(onClick = onCreate, enabled = true, modifier = Modifier.fillMaxWidth(), colors = pocketCtaColors()) {
                         Icon(Icons.Default.Add, null)
                         Spacer(Modifier.width(8.dp))
-                        Text("New chat")
+                        Text("Chat mới")
                     }
                 }
                 if (!switchingEnabled) {
@@ -7166,7 +7168,7 @@ private fun ChatSwitcherDialog(
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("Close") } },
+        confirmButton = { TextButton(onClick = onDismiss) { Text("Đóng") } },
     )
 
     if (renamingChatId != null) {
@@ -7190,12 +7192,12 @@ private fun ChatSwitcherDialog(
                     },
                     enabled = renameTitle.isNotBlank(),
                 ) {
-                    Text("Save")
+                    Text("Lưu")
                 }
             },
             dismissButton = {
                 TextButton(onClick = { renamingChatId = null }) {
-                    Text("Cancel")
+                    Text("Huỷ")
                 }
             },
         )
@@ -7213,12 +7215,12 @@ private fun ChatSwitcherDialog(
                         deletingChatId = null
                     },
                 ) {
-                    Text("Delete", color = MaterialTheme.colorScheme.error)
+                    Text("Xoá", color = MaterialTheme.colorScheme.error)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { deletingChatId = null }) {
-                    Text("Cancel")
+                    Text("Huỷ")
                 }
             },
         )
@@ -7414,7 +7416,7 @@ private fun FilesTab(
                             )
                         }
                         if (fileQuery.isNotEmpty()) {
-                            TextButton(onClick = { fileQuery = "" }) { Text("Clear") }
+                            TextButton(onClick = { fileQuery = "" }) { Text("Xoá sạch") }
                         }
                         if (fileQuery.isNotBlank()) {
                             Surface(
@@ -7475,7 +7477,7 @@ private fun FilesTab(
                         Button(onClick = onRefresh, shape = RoundedCornerShape(12.dp)) {
                             Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text("Retry")
+                            Text("Thử lại")
                         }
                     }
                 }
@@ -7811,7 +7813,7 @@ private fun VoiceStatusDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Status") },
+        title = { Text("Trạng thái") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Agent: ${agentKind.title}")
@@ -7835,7 +7837,7 @@ private fun VoiceStatusDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) { Text("Close") }
+            TextButton(onClick = onDismiss) { Text("Đóng") }
         },
     )
 }
@@ -8239,7 +8241,7 @@ private fun ChatTab(
                         )
                     }
                     TextButton(onClick = onResetEmergencyKillSwitch) {
-                        Text("Reset", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.error)
+                        Text("Đặt lại", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.error)
                     }
                 }
             }
@@ -8469,7 +8471,7 @@ private fun ChatTab(
                         )
                     }
                     if (!readOnlyBlocked) {
-                        TextButton(onClick = onContinueHere) { Text("Open") }
+                        TextButton(onClick = onContinueHere) { Text("Mở") }
                     }
                 }
             }
@@ -9076,7 +9078,7 @@ private fun ModeExplanationCard(
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("New chat", fontWeight = FontWeight.Bold, fontSize = 16.sp, color = MaterialTheme.colorScheme.onSurface)
+            Text("Chat mới", fontWeight = FontWeight.Bold, fontSize = 16.sp, color = MaterialTheme.colorScheme.onSurface)
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.Center,
@@ -9128,7 +9130,7 @@ private fun ModeExplanationCard(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(Modifier.weight(1f)) {
-                    Text("Model", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface, maxLines = 1, softWrap = false)
+                    Text("Mô hình", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface, maxLines = 1, softWrap = false)
                     Text(
                         if (modelName.isNotBlank()) "$modelName (${agentKind.title}), full tools"
                         else "${agentKind.title}, full tools",
@@ -10132,7 +10134,7 @@ private fun ChangesTab(
                                 modifier = Modifier.height(44.dp),
                                 shape = RoundedCornerShape(8.dp),
                                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp),
-                            ) { Text("Create", fontSize = 13.sp) }
+                            ) { Text("Tạo", fontSize = 13.sp) }
                         }
                         if (checkpoints.isEmpty()) {
                             Text("No checkpoints yet.", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -10168,7 +10170,7 @@ private fun ChangesTab(
                                             colors = androidx.compose.material3.ButtonDefaults.textButtonColors(
                                                 contentColor = MaterialTheme.colorScheme.error,
                                             ),
-                                        ) { Text("Delete", fontSize = 12.sp) }
+                                        ) { Text("Xoá", fontSize = 12.sp) }
                                     }
                                 }
                             }
