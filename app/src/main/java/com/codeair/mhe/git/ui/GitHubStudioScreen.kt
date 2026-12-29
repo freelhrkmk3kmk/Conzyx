@@ -239,11 +239,28 @@ fun GitHubStudioScreen(
         topBar = {
             ConzyxHeader(
                 onMenuClick = onOpenDrawer,
+                title = when (subScreen) {
+                    GitHubSubScreen.HUB -> null
+                    GitHubSubScreen.REPOSITORIES -> "Repositories"
+                    GitHubSubScreen.STAGING -> "Staging"
+                    GitHubSubScreen.BRANCHES -> "Branches"
+                    GitHubSubScreen.COMMITS -> "Commits"
+                    GitHubSubScreen.CHECKPOINTS -> "Checkpoints"
+                    GitHubSubScreen.RELEASES -> "Releases"
+                    GitHubSubScreen.WORKFLOWS -> "Workflows"
+                    GitHubSubScreen.PULL_REQUESTS -> "Pull requests"
+                    GitHubSubScreen.ISSUES -> "Issues"
+                    GitHubSubScreen.AUTONOMOUS -> "Autonomous"
+                },
                 menuItems = listOf(
                     HeaderMenuItem("View diff") { viewingDiff = true },
                     HeaderMenuItem("Refresh") { onRefresh() },
                 ),
-                onBack = onBack,
+                onBack = if (subScreen == GitHubSubScreen.HUB) {
+                    onBack
+                } else {
+                    { subScreen = githubSubScreenParent(subScreen) ?: GitHubSubScreen.HUB }
+                },
             )
         }
     ) { paddingValues ->
@@ -289,7 +306,6 @@ fun GitHubStudioScreen(
                         onOpen = { subScreen = it },
                     )
                     GitHubSubScreen.REPOSITORIES -> Column(Modifier.fillMaxSize()) {
-                        GitHubSubScreenBar("Repositories") { subScreen = GitHubSubScreen.HUB }
                         ReposSection(
                             repo = connectedRepo,
                             repositories = repositories,
@@ -301,7 +317,6 @@ fun GitHubStudioScreen(
                         )
                     }
                     GitHubSubScreen.STAGING -> Column(Modifier.fillMaxSize()) {
-                        GitHubSubScreenBar("Staging") { subScreen = GitHubSubScreen.HUB }
                         StagingTab(
                             statusInfo = statusInfo,
                             onStageFile = onStageFile,
@@ -315,7 +330,6 @@ fun GitHubStudioScreen(
                         )
                     }
                     GitHubSubScreen.BRANCHES -> Column(Modifier.fillMaxSize()) {
-                        GitHubSubScreenBar("Branches") { subScreen = GitHubSubScreen.HUB }
                         BranchesTab(
                             branches = branches,
                             currentBranch = statusInfo.currentBranch,
@@ -330,11 +344,9 @@ fun GitHubStudioScreen(
                         )
                     }
                     GitHubSubScreen.COMMITS -> Column(Modifier.fillMaxSize()) {
-                        GitHubSubScreenBar("Commits") { subScreen = GitHubSubScreen.HUB }
                         CommitsTab(commits = commits, onResetToCommit = onResetToCommit)
                     }
                     GitHubSubScreen.CHECKPOINTS -> Column(Modifier.fillMaxSize()) {
-                        GitHubSubScreenBar("Checkpoints") { subScreen = GitHubSubScreen.HUB }
                         CheckpointsTab(
                             checkpoints = checkpoints,
                             onRestoreCheckpoint = onRestoreCheckpoint,
@@ -342,15 +354,12 @@ fun GitHubStudioScreen(
                         )
                     }
                     GitHubSubScreen.RELEASES -> Column(Modifier.fillMaxSize()) {
-                        GitHubSubScreenBar("Releases") { subScreen = GitHubSubScreen.HUB }
                         ReleasesSection(releases)
                     }
                     GitHubSubScreen.WORKFLOWS -> Column(Modifier.fillMaxSize()) {
-                        GitHubSubScreenBar("Workflows") { subScreen = GitHubSubScreen.HUB }
                         ActionsSection(workflowRuns)
                     }
                     GitHubSubScreen.PULL_REQUESTS -> Column(Modifier.fillMaxSize()) {
-                        GitHubSubScreenBar("Pull requests") { subScreen = GitHubSubScreen.HUB }
                         if (connectedRepo == null) {
                             NoLinkedRepo(onImport = { showImport = true })
                         } else {
@@ -358,7 +367,6 @@ fun GitHubStudioScreen(
                         }
                     }
                     GitHubSubScreen.ISSUES -> Column(Modifier.fillMaxSize()) {
-                        GitHubSubScreenBar("Issues") { subScreen = GitHubSubScreen.HUB }
                         if (connectedRepo == null) {
                             NoLinkedRepo(onImport = { showImport = true })
                         } else {
@@ -370,7 +378,6 @@ fun GitHubStudioScreen(
                         }
                     }
                     GitHubSubScreen.AUTONOMOUS -> Column(Modifier.fillMaxSize()) {
-                        GitHubSubScreenBar("Autonomous") { subScreen = GitHubSubScreen.ISSUES }
                         AutonomousWorkflowTab(
                             issues = issues,
                             workflowState = workflowState,
@@ -379,27 +386,6 @@ fun GitHubStudioScreen(
                     }
                 }
             }
-        }
-    }
-}
-
-/** Back bar for a GitHub sub-screen: a short title, back arrow at the right end. */
-@Composable
-private fun GitHubSubScreenBar(title: String, onBack: () -> Unit) {
-    Row(
-        Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            title,
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.Bold,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f),
-        )
-        IconButton(onClick = onBack) {
-            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
         }
     }
 }

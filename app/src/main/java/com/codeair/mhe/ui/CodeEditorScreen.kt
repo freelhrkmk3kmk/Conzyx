@@ -145,30 +145,6 @@ internal fun editorSubScreenParent(sub: EditorSubScreen): EditorSubScreen? = whe
     else -> EditorSubScreen.EDITOR
 }
 
-/**
- * Back bar for an editor sub-screen: a short title, back arrow at the right end.
- * Every sub-screen shows this at the top so the way back is always visible.
- */
-@Composable
-private fun EditorSubScreenBar(title: String, onBack: () -> Unit) {
-    Row(
-        Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            title,
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.Bold,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f),
-        )
-        IconButton(onClick = onBack) {
-            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
-        }
-    }
-}
-
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -1119,7 +1095,20 @@ fun CodeEditorScreen(
                         },
                     )
                 },
+                title = when (subScreen) {
+                    EditorSubScreen.EDITOR -> null
+                    EditorSubScreen.FIND -> "Find and replace"
+                    EditorSubScreen.SYMBOLS -> "Symbols"
+                    EditorSubScreen.SEARCH -> "Search files"
+                    EditorSubScreen.DIAGNOSTICS -> "Code Diagnostics (${diagnostics.size})"
+                    EditorSubScreen.COMMANDS -> "Commands"
+                },
                 isWorking = saving,
+                onBack = if (subScreen != EditorSubScreen.EDITOR) {
+                    { subScreen = EditorSubScreen.EDITOR }
+                } else {
+                    null
+                },
             )
         },
     ) { padding ->
@@ -1593,7 +1582,6 @@ fun CodeEditorScreen(
             }
                 }
                 EditorSubScreen.FIND -> {
-                    EditorSubScreenBar("Find and replace") { subScreen = EditorSubScreen.EDITOR }
                     // E2: every match offset (case-insensitive, non-overlapping,
                     // inside the searched range when "Sel" is on), so the bar
                     // can show the current position ("4 of 9") and list hits.
@@ -1783,7 +1771,6 @@ fun CodeEditorScreen(
                 }
 
                 EditorSubScreen.SYMBOLS -> {
-                    EditorSubScreenBar("Symbols") { subScreen = EditorSubScreen.EDITOR }
                     Column(
                         Modifier
                             .fillMaxSize()
@@ -1893,7 +1880,6 @@ fun CodeEditorScreen(
                 }
 
                 EditorSubScreen.SEARCH -> {
-                    EditorSubScreenBar("Search files") { subScreen = EditorSubScreen.EDITOR }
                     if (workspaceDir != null) {
                     GlobalSearchDialog(
                         workspaceDir = workspaceDir,
@@ -1918,7 +1904,6 @@ fun CodeEditorScreen(
                 }
 
                 EditorSubScreen.DIAGNOSTICS -> {
-                    EditorSubScreenBar("Code Diagnostics (${diagnostics.size})") { subScreen = EditorSubScreen.EDITOR }
                     Column(
                         Modifier
                             .fillMaxSize()
@@ -1973,7 +1958,6 @@ fun CodeEditorScreen(
                 }
 
                 EditorSubScreen.COMMANDS -> {
-                    EditorSubScreenBar("Commands") { subScreen = EditorSubScreen.EDITOR }
                     CommandPalette(
                         workspaceFiles = workspaceFiles,
                         hasActiveEditor = true,

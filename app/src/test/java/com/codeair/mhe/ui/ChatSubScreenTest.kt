@@ -5,9 +5,9 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 /**
- * Chat hub navigation: the message list stays the root; the plan, the live
- * run and a pending approval each open their own screen and come back to
- * the chat. Pins the back chain so a future screen cannot strand the user.
+ * Chat hub navigation: the message list stays the root; the plan and a
+ * pending approval open their own screens and come back to the chat.
+ * The live process stays inline, with no separate run route.
  */
 class ChatSubScreenTest {
 
@@ -17,9 +17,8 @@ class ChatSubScreenTest {
     }
 
     @Test
-    fun `plan run and approvals go back to chat`() {
+    fun `plan and approvals go back to chat`() {
         assertEquals(ChatSubScreen.CHAT, chatSubScreenParent(ChatSubScreen.PLAN))
-        assertEquals(ChatSubScreen.CHAT, chatSubScreenParent(ChatSubScreen.RUN))
         assertEquals(ChatSubScreen.CHAT, chatSubScreenParent(ChatSubScreen.APPROVALS))
     }
 }

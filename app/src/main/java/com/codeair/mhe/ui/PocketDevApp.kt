@@ -250,6 +250,8 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.KeyboardType
@@ -725,8 +727,8 @@ fun PocketDevApp(
         state.readOnlyProject != null -> ReadOnlyProjectScreen(
             state = state,
             onBack = viewModel::closeReadOnlyProject,
-            onSwitchChat = viewModel::switchReadOnlyChat,
             onContinueHere = viewModel::activateReadOnlyProject,
+            onNewChat = viewModel::openReadOnlyProjectNewChat,
             onOpenDrawer = { drawerScope.launch { drawerState.open() } },
         )
         state.activeProject != null && state.workspaceVisible -> AnimatedVisibility(
@@ -750,9 +752,6 @@ fun PocketDevApp(
             onKeepFileChange = viewModel::keepFileChange,
             onResumeTask = viewModel::resumeInterruptedTask,
             onCreateChat = viewModel::createChat,
-            onSwitchChat = viewModel::switchChat,
-            onRenameChat = viewModel::renameChat,
-            onDeleteChat = viewModel::deleteChat,
             onTerminalRun = viewModel::requestProjectTerminalCommand,
             onTerminalInput = viewModel::sendProjectTerminalInput,
             onTerminalInterrupt = viewModel::interruptProjectTerminalCommand,
@@ -2554,41 +2553,64 @@ private fun formatDownloadBytes(bytes: Long): String =
 data class HeaderMenuItem(val label: String, val enabled: Boolean = true, val onClick: () -> Unit)
 
 /**
- * The clean header on every screen (Freebuff layout): hamburger left,
- * empty middle, one three-dot right. Every other header action lives
- * inside the three-dot menu. [isWorking] keeps the existing
- * working-state spinner next to the three-dot while the agent runs.
+ * The one header on every screen: hamburger left, page name beside it,
+ * optional visible New chat button, existing actions, back on the
+ * right, then the three-dot menu. A long page name shrinks to fit in
+ * full; it is never cut with an ellipsis. [isWorking] keeps the
+ * existing working-state spinner in the action row.
  * [workspaceMenuItems], when supplied (chat top bar with a project
- * open), adds a Workspace icon button left of the three-dot menu that
- * opens a popup with those workspace destinations.
- * Back is a standalone control on the RIGHT, immediately before the
- * three-dot menu: back is never an overflow-menu item and never sits
- * top-left. Screens with no three-dot menu get back at the right end
- * of their own top bar instead.
+ * open), adds a Workspace icon button left of the back control.
+ * Back is never an overflow-menu item and never sits top-left.
  */
 @Composable
 fun ConzyxHeader(
     onMenuClick: () -> Unit,
     menuItems: List<HeaderMenuItem>,
+    title: String? = null,
+    onNewChat: (() -> Unit)? = null,
     isWorking: Boolean = false,
     workspaceMenuItems: List<HeaderMenuItem>? = null,
     modifier: Modifier = Modifier,
-    // Standalone back control on the right, immediately before the
-    // three-dot menu. Back is never an overflow-menu item and never
-    // sits top-left.
     onBack: (() -> Unit)? = null,
     headerAction: @Composable () -> Unit = {},
+    applyStatusBarsPadding: Boolean = true,
 ) {
     var menuExpanded by remember { mutableStateOf(false) }
     var workspaceMenuExpanded by remember { mutableStateOf(false) }
     Row(
-        modifier = modifier.fillMaxWidth().statusBarsPadding().height(48.dp).padding(horizontal = 4.dp),
+        modifier = modifier
+            .fillMaxWidth()
+            .then(if (applyStatusBarsPadding) Modifier.statusBarsPadding() else Modifier)
+            .height(48.dp)
+            .padding(horizontal = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         IconButton(onClick = onMenuClick, modifier = Modifier.size(40.dp)) {
             Icon(Icons.Default.Menu, contentDescription = "Open menu")
         }
-        Spacer(Modifier.weight(1f))
+        if (title.isNullOrBlank()) {
+            Spacer(Modifier.weight(1f))
+        } else {
+            HeaderPageTitle(title, Modifier.weight(1f))
+        }
+        if (onNewChat != null) {
+            OutlinedButton(
+                onClick = onNewChat,
+                modifier = Modifier.height(36.dp),
+                shape = RoundedCornerShape(10.dp),
+                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 0.dp),
+            ) {
+                Text(
+                    "New chat",
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    softWrap = false,
+                    textAlign = TextAlign.Center,
+                )
+            }
+            Spacer(Modifier.width(4.dp))
+        }
         headerAction()
         if (isWorking) {
             CircularProgressIndicator(
@@ -2648,6 +2670,39 @@ fun ConzyxHeader(
                 }
             }
         }
+    }
+}
+
+/** Page name beside the hamburger. Font shrinks until the full name fits. */
+@Composable
+private fun HeaderPageTitle(title: String, modifier: Modifier = Modifier) {
+    val textMeasurer = rememberTextMeasurer()
+    BoxWithConstraints(modifier = modifier.padding(end = 6.dp), contentAlignment = Alignment.CenterStart) {
+        val maxWidthPx = with(LocalDensity.current) { maxWidth.roundToPx() }
+        val fontSize = remember(title, maxWidthPx) {
+            val baseSize = 18f
+            val measured = textMeasurer.measure(
+                text = title,
+                style = TextStyle(fontSize = baseSize.sp, fontWeight = FontWeight.SemiBold),
+                maxLines = 1,
+                softWrap = false,
+                constraints = Constraints(maxWidth = Int.MAX_VALUE),
+            ).size.width
+            if (measured <= maxWidthPx || measured == 0) {
+                baseSize.sp
+            } else {
+                (baseSize * maxWidthPx / measured).coerceAtLeast(6f).sp
+            }
+        }
+        Text(
+            text = title,
+            fontSize = fontSize,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+            softWrap = false,
+            overflow = TextOverflow.Visible,
+        )
     }
 }
 
@@ -4515,13 +4570,63 @@ private fun ProjectsScreen(
             onOpenDrawer = onOpenDrawer,
         )
     } else if (projectSubScreen != ProjectSubScreen.LIST) {
+        Scaffold(
+            topBar = {
+                ConzyxHeader(
+                    onMenuClick = onOpenDrawer,
+                    title = when (projectSubScreen) {
+                        ProjectSubScreen.NEW -> "New project"
+                        ProjectSubScreen.IMPORT -> "Import project"
+                        ProjectSubScreen.IMPORT_GIT -> "Clone Git repository"
+                        ProjectSubScreen.IMPORT_GITHUB -> "GitHub"
+                        ProjectSubScreen.UPDATE -> "App update"
+                        ProjectSubScreen.LIST -> null
+                    },
+                    menuItems = listOf(
+                        HeaderMenuItem("Search projects") { showGlobalSearch = true },
+                        HeaderMenuItem("New chat") { onCreateQuickProject() },
+                        HeaderMenuItem("Toggle theme") { onToggleTheme() },
+                        HeaderMenuItem("Settings") { onSettings() },
+                    ),
+                    headerAction = {
+                        if (projectSubScreen == ProjectSubScreen.IMPORT_GITHUB &&
+                            state.githubAuthStatus == GitHubAuthStatus.CONNECTED
+                        ) {
+                            IconButton(
+                                onClick = onRefreshGitHub,
+                                enabled = !state.githubRepositoriesLoading,
+                                modifier = Modifier.size(40.dp),
+                            ) {
+                                Icon(Icons.Default.Refresh, "Refresh repositories")
+                            }
+                        }
+                    },
+                    onBack = {
+                        when (projectSubScreen) {
+                            ProjectSubScreen.NEW -> {
+                                projectSubScreen = ProjectSubScreen.LIST
+                                startFrom = "blank"
+                                defaultBranch = "main"
+                                autoCheckpoints = true
+                                selectedSkillTemplate = ""
+                                selectedFolderUri = null
+                                selectedFolderName = null
+                                selectedTemplate = com.codeair.mhe.workspace.ProjectTemplate.NONE
+                            }
+                            ProjectSubScreen.IMPORT_GIT,
+                            ProjectSubScreen.IMPORT_GITHUB -> projectSubScreen = ProjectSubScreen.IMPORT
+                            else -> projectSubScreen = ProjectSubScreen.LIST
+                        }
+                    },
+                )
+            },
+        ) { padding ->
         when (projectSubScreen) {
             ProjectSubScreen.NEW -> {
                 Column(
-                    Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 10.dp).imePadding(),
+                    Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 10.dp).imePadding(),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    ProjectSubScreenBar(title = "New project", onBack = { projectSubScreen = ProjectSubScreen.LIST; startFrom = "blank"; defaultBranch = "main"; autoCheckpoints = true; selectedSkillTemplate = ""; selectedFolderUri = null; selectedFolderName = null; selectedTemplate = com.codeair.mhe.workspace.ProjectTemplate.NONE })
                     OutlinedTextField(
                         value = name,
                         onValueChange = { name = it },
@@ -4713,10 +4818,9 @@ private fun ProjectsScreen(
             }
             ProjectSubScreen.IMPORT -> {
                 Column(
-                    Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 10.dp).imePadding(),
+                    Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 10.dp).imePadding(),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    ProjectSubScreenBar(title = "Import project", onBack = { projectSubScreen = ProjectSubScreen.LIST })
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         ImportSourceButton(
                             icon = Icons.Default.Folder,
@@ -4777,10 +4881,9 @@ private fun ProjectsScreen(
             }
             ProjectSubScreen.IMPORT_GIT -> {
                 Column(
-                    Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 10.dp).imePadding(),
+                    Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 10.dp).imePadding(),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    ProjectSubScreenBar(title = "Clone Git repository", onBack = { projectSubScreen = ProjectSubScreen.IMPORT })
                     Text("Paste a public HTTPS repository URL. Its complete Git history and current branch will be kept.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.5.sp)
                     OutlinedTextField(
                         value = gitUrl,
@@ -4817,17 +4920,9 @@ private fun ProjectsScreen(
                     }
                 }
                 Column(
-                    Modifier.fillMaxSize().statusBarsPadding().padding(horizontal = 18.dp, vertical = 10.dp).imePadding(),
+                    Modifier.fillMaxSize().padding(padding).padding(horizontal = 18.dp, vertical = 10.dp).imePadding(),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    ProjectSubScreenBar(title = "GitHub", onBack = { projectSubScreen = ProjectSubScreen.IMPORT }) {
-                        // Refresh lives on the right side of the header.
-                        if (state.githubAuthStatus == GitHubAuthStatus.CONNECTED) {
-                            IconButton(onClick = onRefreshGitHub, enabled = !state.githubRepositoriesLoading) {
-                                Icon(Icons.Default.Refresh, "Refresh repositories")
-                            }
-                        }
-                    }
                     val clipboard = LocalClipboardManager.current
                     val myLogin = state.githubLogin.orEmpty()
                     val repositoryOwners = state.githubRepositories
@@ -4980,14 +5075,13 @@ private fun ProjectsScreen(
             ProjectSubScreen.UPDATE -> {
                 state.appUpdate?.let { update ->
                 Column(
-                    Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 10.dp).imePadding(),
+                    Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 10.dp).imePadding(),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                     // Issue 9 anchoring: every line anchors to the start
                     // edge, full width, left aligned. Nothing hugs the
                     // right edge or gets clipped.
                     horizontalAlignment = Alignment.Start,
                 ) {
-                    ProjectSubScreenBar(title = "App update", onBack = { projectSubScreen = ProjectSubScreen.LIST })
                         val canInstall = Build.VERSION.SDK_INT < Build.VERSION_CODES.O || context.packageManager.canRequestPackageInstalls()
                         val downloading = state.appUpdateStatus == AppUpdateStatus.DOWNLOADING
                         val installing = state.appUpdateStatus == AppUpdateStatus.INSTALLING
@@ -5090,6 +5184,7 @@ private fun ProjectsScreen(
                 }
             }
             ProjectSubScreen.LIST -> {}
+        }
         }
     } else {
     Scaffold(
@@ -5283,29 +5378,6 @@ private fun ProjectsScreen(
         }
     }
     } // else: project list
-}
-
-/** Back bar for a Projects sub-screen: short title, optional action
- * icons, back arrow at the right end. */
-@Composable
-private fun ProjectSubScreenBar(title: String, onBack: () -> Unit, actions: @Composable RowScope.() -> Unit = {}) {
-    Row(
-        Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            title,
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.Bold,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f),
-        )
-        actions()
-        IconButton(onClick = onBack) {
-            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
-        }
-    }
 }
 
 @Composable
@@ -5658,43 +5730,38 @@ private fun RecentsScreen(
 private fun ReadOnlyProjectScreen(
     state: AppUiState,
     onBack: () -> Unit,
-    onSwitchChat: (String) -> Unit,
     onContinueHere: () -> Unit,
+    onNewChat: () -> Unit,
     onOpenDrawer: () -> Unit = {},
 ) {
     BackHandler(onBack = onBack)
     val project = state.readOnlyProject ?: return
     val activeChat = state.readOnlyProjectChats.firstOrNull { it.id == state.readOnlyChatId }
     val listState = rememberLazyListState()
-    var showChats by rememberSaveable { mutableStateOf(false) }
+    var chatSubScreen by rememberSaveable(saver = ChatSubScreenSaver) { mutableStateOf(ChatSubScreen.CHAT) }
 
     LaunchedEffect(state.readOnlyChatId) {
         if (state.readOnlyMessages.isNotEmpty()) listState.scrollToItem(state.readOnlyMessages.lastIndex)
-    }
-
-    if (showChats) {
-        ChatSwitcherDialog(
-            chats = state.readOnlyProjectChats,
-            activeChatId = state.readOnlyChatId,
-            switchingEnabled = true,
-            allowCreate = false,
-            onDismiss = { showChats = false },
-            onCreate = {},
-            onSwitch = { chatId ->
-                onSwitchChat(chatId)
-                showChats = false
-            },
-        )
     }
 
     Scaffold(
         topBar = {
             ConzyxHeader(
                 onMenuClick = onOpenDrawer,
+                title = when (chatSubScreen) {
+                    ChatSubScreen.PLAN -> "Plan"
+                    ChatSubScreen.APPROVALS -> "Approval"
+                    ChatSubScreen.CHAT -> activeChat?.title?.takeIf { it.isNotBlank() } ?: project.name
+                },
+                onNewChat = onNewChat,
                 menuItems = listOf(
-                    HeaderMenuItem("Project chats") { showChats = true },
+                    HeaderMenuItem("Open project") { onContinueHere() },
                 ),
-                onBack = onBack,
+                onBack = if (chatSubScreen != ChatSubScreen.CHAT) {
+                    { chatSubScreen = ChatSubScreen.CHAT }
+                } else {
+                    onBack
+                },
             )
         },
     ) { padding ->
@@ -5722,6 +5789,8 @@ private fun ReadOnlyProjectScreen(
                 readOnly = true,
                 readOnlyBlocked = false,
                 onContinueHere = onContinueHere,
+                chatSubScreen = chatSubScreen,
+                onChatSubScreenChange = { chatSubScreen = it },
             )
         }
     }
@@ -5745,9 +5814,6 @@ private fun WorkspaceScreen(
     onKeepFileChange: (String) -> Unit,
     onResumeTask: () -> Unit,
     onCreateChat: () -> Unit,
-    onSwitchChat: (String) -> Unit,
-    onRenameChat: (String, String) -> Unit = { _, _ -> },
-    onDeleteChat: (String) -> Unit = {},
     onTerminalRun: (String) -> Unit,
     onTerminalInput: (String) -> Unit,
     onTerminalInterrupt: () -> Unit,
@@ -5928,6 +5994,7 @@ private fun WorkspaceScreen(
     }
 
     var selectedTab by rememberSaveable { mutableStateOf(WorkspaceTab.CHAT) }
+    var chatSubScreen by rememberSaveable(saver = ChatSubScreenSaver) { mutableStateOf(ChatSubScreen.CHAT) }
     LaunchedEffect(selectedTab) { onSelectedTabChanged(selectedTab) }
     // Agent terminal sync: bash opens the live terminal panel inside
     // chat. No tab jump, no auto return. Other projects only badge.
@@ -5981,7 +6048,6 @@ private fun WorkspaceScreen(
             selectedTab = WorkspaceTab.PREVIEW
         }
     }
-    var showChats by rememberSaveable { mutableStateOf(false) }
     var showCommandPalette by rememberSaveable { mutableStateOf(false) }
     // Modes shows the Build/Unified/Plan pills below and the Scratchpad
     // pill in the header together; toggling Modes off hides both.
@@ -6085,31 +6151,6 @@ private fun WorkspaceScreen(
         return
     }
 
-    if (showChats) {
-        ChatSwitcherDialog(
-            chats = state.projectChats,
-            activeChatId = state.activeChatId,
-            pendingApproval = state.pendingApproval != null,
-            switchingEnabled = !state.isRunning,
-            onDismiss = { showChats = false },
-            onCreate = {
-                onCreateChat()
-                // While a task is running, keep the switcher open so the newly
-                // created conversation is visible without detaching live task output.
-                if (!state.isRunning) {
-                    showChats = false
-                    selectedTab = WorkspaceTab.CHAT
-                }
-            },
-            onSwitch = { chatId ->
-                onSwitchChat(chatId)
-                showChats = false
-                selectedTab = WorkspaceTab.CHAT
-            },
-            onRename = onRenameChat,
-            onDelete = onDeleteChat,
-        )
-    }
     if (showCommandPalette) {
         WorkspaceCommandPalette(
             onDismiss = { showCommandPalette = false },
@@ -6183,6 +6224,21 @@ private fun WorkspaceScreen(
             if (selectedTab != WorkspaceTab.PREVIEW && selectedTab != WorkspaceTab.TERMINAL && selectedTab != WorkspaceTab.STUDIO) {
                 ConzyxHeader(
                     onMenuClick = onOpenDrawer,
+                    title = when {
+                        selectedTab == WorkspaceTab.CHAT && chatSubScreen == ChatSubScreen.PLAN -> "Plan"
+                        selectedTab == WorkspaceTab.CHAT && chatSubScreen == ChatSubScreen.APPROVALS -> "Approval"
+                        selectedTab == WorkspaceTab.CHAT ->
+                            state.projectChats.firstOrNull { it.id == state.activeChatId }?.title
+                                ?.takeIf { it.isNotBlank() }
+                                ?: state.activeProject?.name
+                                ?: "Chat"
+                        else -> selectedTab.label
+                    },
+                    onNewChat = {
+                        chatSubScreen = ChatSubScreen.CHAT
+                        selectedTab = WorkspaceTab.CHAT
+                        onCreateChat()
+                    },
                     menuItems = buildList {
                         if (isAndroidProject) {
                             add(
@@ -6207,7 +6263,6 @@ private fun WorkspaceScreen(
                             )
                         }
                         add(HeaderMenuItem("Command") { selectedTab = WorkspaceTab.COMMAND })
-                        add(HeaderMenuItem("Project chats") { showChats = true })
                         add(HeaderMenuItem("Command palette") { showCommandPalette = true })
                     },
                     isWorking = state.isRunning,
@@ -6230,7 +6285,11 @@ private fun WorkspaceScreen(
                             )
                         }
                     },
-                    onBack = requestLeave,
+                    onBack = if (selectedTab == WorkspaceTab.CHAT && chatSubScreen != ChatSubScreen.CHAT) {
+                        { chatSubScreen = ChatSubScreen.CHAT }
+                    } else {
+                        requestLeave
+                    },
                     // Workspace quick-switch, on the chat top bar only:
                     // Chat is the current screen, so it is not listed.
                     workspaceMenuItems = if (selectedTab == WorkspaceTab.CHAT) {
@@ -6363,6 +6422,8 @@ private fun WorkspaceScreen(
                     onSend = onSend,
                     onStop = onStop,
                     onApproval = onApproval,
+                    chatSubScreen = chatSubScreen,
+                    onChatSubScreenChange = { chatSubScreen = it },
                     listState = chatListState,
                     taskStartedAtMillis = state.workSegmentStartedAtMillis ?: state.taskStartedAtMillis,
                     taskFinishedAtMillis = state.taskFinishedAtMillis,
@@ -6631,6 +6692,7 @@ private fun WorkspaceScreen(
                     // page, then clear the request.
                     openUrlRequest = metaAutomationUrlRequest,
                     onOpenUrlRequestConsumed = onOpenUrlRequestConsumed,
+                    onOpenDrawer = onOpenDrawer,
                 )
                 }
                 // CDP live entry (Phase A): floating button at the top of the
@@ -6901,160 +6963,6 @@ private data class PaletteRow(
     val kind: String,
     val run: () -> Unit,
 )
-
-@Composable
-private fun ChatSwitcherDialog(
-    chats: List<ProjectChat>,
-    activeChatId: String?,
-    switchingEnabled: Boolean,
-    onDismiss: () -> Unit,
-    onCreate: () -> Unit,
-    onSwitch: (String) -> Unit,
-    onRename: (String, String) -> Unit = { _, _ -> },
-    onDelete: (String) -> Unit = {},
-    allowCreate: Boolean = true,
-    pendingApproval: Boolean = false,
-) {
-    var renamingChatId by rememberSaveable { mutableStateOf<String?>(null) }
-    var renameTitle by rememberSaveable { mutableStateOf("") }
-    var deletingChatId by rememberSaveable { mutableStateOf<String?>(null) }
-
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text("Project chats") },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                if (allowCreate) {
-                    Button(onClick = onCreate, enabled = true, modifier = Modifier.fillMaxWidth(), colors = pocketCtaColors()) {
-                        Icon(Icons.Default.Add, null)
-                        Spacer(Modifier.width(8.dp))
-                        Text("New chat")
-                    }
-                }
-                if (!switchingEnabled) {
-                    Text("New conversations can be created now. Switch to them after the running task finishes.", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-                // Medium: no empty state — zero chats used to show only the
-                // "New chat" button with no explanation.
-                if (chats.isEmpty()) {
-                    Text("No chats yet. Tap New chat to start your first conversation.", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-                LazyColumn(Modifier.fillMaxWidth().heightIn(max = 380.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    items(chats, key = { it.id }) { chat ->
-                        Surface(
-                            modifier = Modifier.fillMaxWidth().clickable(enabled = switchingEnabled) { onSwitch(chat.id) },
-                            shape = RoundedCornerShape(12.dp),
-                            color = if (chat.id == activeChatId) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
-                        ) {
-                            Row(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Icon(Icons.Default.AutoAwesome, null, modifier = Modifier.size(18.dp))
-                                Spacer(Modifier.width(10.dp))
-                                Column(Modifier.weight(1f)) {
-                                    Text(chat.title, fontWeight = if (chat.id == activeChatId) FontWeight.SemiBold else FontWeight.Normal, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                    Text(
-                                        if (chat.id == activeChatId && pendingApproval) "Approval needed in this chat"
-                                        else if (chat.id == activeChatId) "Current chat" else "Saved conversation",
-                                        fontSize = 11.sp,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
-                                }
-                                if (allowCreate && switchingEnabled) {
-                                    IconButton(
-                                        onClick = {
-                                            renamingChatId = chat.id
-                                            renameTitle = chat.title
-                                        },
-                                        modifier = Modifier.size(48.dp),
-                                    ) {
-                                        Icon(Icons.Default.Edit, contentDescription = "Rename chat", modifier = Modifier.size(16.dp))
-                                    }
-                                    if (chats.size > 1) {
-                                        IconButton(
-                                            onClick = {
-                                                deletingChatId = chat.id
-                                            },
-                                            modifier = Modifier.size(48.dp),
-                                        ) {
-                                            Icon(
-                                                Icons.Default.Delete,
-                                                contentDescription = "Delete chat",
-                                                tint = MaterialTheme.colorScheme.error,
-                                                modifier = Modifier.size(16.dp),
-                                            )
-                                        }
-                                    }
-                                }
-                                if (chat.id == activeChatId && pendingApproval) {
-                                    Surface(shape = RoundedCornerShape(10.dp), color = PocketOrange) {
-                                        Text("1 approval", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color(0xFF241107), modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp), maxLines = 1, softWrap = false)
-                                    }
-                                } else if (chat.id == activeChatId) {
-                                    Icon(Icons.Default.Check, "Current", tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("Close") } },
-    )
-
-    if (renamingChatId != null) {
-        AlertDialog(
-            onDismissRequest = { renamingChatId = null },
-            title = { Text("Rename chat") },
-            text = {
-                OutlinedTextField(
-                    value = renameTitle,
-                    onValueChange = { renameTitle = it },
-                    label = { Text("Chat title") },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        renamingChatId?.let { id -> onRename(id, renameTitle) }
-                        renamingChatId = null
-                    },
-                    enabled = renameTitle.isNotBlank(),
-                ) {
-                    Text("Save")
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { renamingChatId = null }) {
-                    Text("Cancel")
-                }
-            },
-        )
-    }
-
-    if (deletingChatId != null) {
-        AlertDialog(
-            onDismissRequest = { deletingChatId = null },
-            title = { Text("Delete this chat?") },
-            text = { Text("All messages and roadmap progress in this conversation will be permanently deleted.") },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        deletingChatId?.let { id -> onDelete(id) }
-                        deletingChatId = null
-                    },
-                ) {
-                    Text("Delete", color = MaterialTheme.colorScheme.error)
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { deletingChatId = null }) {
-                    Text("Cancel")
-                }
-            },
-        )
-    }
-}
 
 @Composable
 private fun FilesTab(
@@ -7588,36 +7496,21 @@ private fun FilesTab(
     }
 }
 
-/** Chat sub-screens: the message list stays one job (chat); the plan,
- * the live run and a pending approval each get their own screen, reached
- * from a short row in the chat. Mirrors AgentSubScreen. */
-internal enum class ChatSubScreen { CHAT, PLAN, RUN, APPROVALS }
+/** Chat sub-screens: the message list stays one job (chat); the plan
+ * and a pending approval each get their own screen. The live process
+ * stays inline in the chat. Mirrors AgentSubScreen. */
+internal enum class ChatSubScreen { CHAT, PLAN, APPROVALS }
+
+/** Old saved RUN state from before the inline process change restores to chat. */
+private val ChatSubScreenSaver = androidx.compose.runtime.saveable.Saver<ChatSubScreen, String>(
+    save = { it.name },
+    restore = { runCatching { ChatSubScreen.valueOf(it) }.getOrDefault(ChatSubScreen.CHAT) },
+)
 
 /** Parent sub-screen for back navigation (null = chat). */
 internal fun chatSubScreenParent(sub: ChatSubScreen): ChatSubScreen? = when (sub) {
     ChatSubScreen.CHAT -> null
     else -> ChatSubScreen.CHAT
-}
-
-/** Back bar for a chat sub-screen: short title, back arrow at the right end. */
-@Composable
-private fun ChatSubScreenBar(title: String, onBack: () -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            title,
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.Bold,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f),
-        )
-        IconButton(onClick = onBack) {
-            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
-        }
-    }
 }
 
 /** One-line row that opens a chat sub-screen: title + subtitle + chevron. */
@@ -7690,6 +7583,8 @@ private fun ChatTab(
     onSend: (String) -> Unit,
     onStop: () -> Unit,
     onApproval: (Boolean) -> Unit,
+    chatSubScreen: ChatSubScreen = ChatSubScreen.CHAT,
+    onChatSubScreenChange: (ChatSubScreen) -> Unit = {},
     listState: LazyListState,
     taskStartedAtMillis: Long?,
     taskFinishedAtMillis: Long?,
@@ -7928,9 +7823,8 @@ private fun ChatTab(
             }
         }
     }
-    var chatSubScreen by rememberSaveable { mutableStateOf(ChatSubScreen.CHAT) }
     BackHandler(enabled = chatSubScreen != ChatSubScreen.CHAT) {
-        chatSubScreenParent(chatSubScreen)?.let { chatSubScreen = it }
+        chatSubScreenParent(chatSubScreen)?.let { onChatSubScreenChange(it) }
     }
     val activeRoadmapMessage = messages.lastOrNull { !it.fromUser && it.roadmap != null }
     val pendingApproval = approval?.takeIf { lastTaskOutcome == null }
@@ -7938,10 +7832,9 @@ private fun ChatTab(
         when (chatSubScreen) {
             ChatSubScreen.PLAN -> {
                 Column(
-                    Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 10.dp).imePadding(),
+                    Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 10.dp).imePadding(),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    ChatSubScreenBar(title = "Plan", onBack = { chatSubScreen = ChatSubScreen.CHAT })
                     activeRoadmapMessage?.roadmap?.let { roadmap ->
                         RoadmapCard(
                             roadmap = roadmap,
@@ -7955,35 +7848,11 @@ private fun ChatTab(
                     }
                 }
             }
-            ChatSubScreen.RUN -> {
-                Column(
-                    Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 10.dp).imePadding(),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    ChatSubScreenBar(title = "Run", onBack = { chatSubScreen = ChatSubScreen.CHAT })
-                    LiveClaudeProcess(
-                        processItems = liveProcess,
-                        isRunning = isRunning,
-                        startedAtMillis = taskStartedAtMillis,
-                        finishedAtMillis = taskFinishedAtMillis,
-                        thinkingActive = thinkingActive,
-                        workflowRuns = workflowRuns,
-                    )
-                    if (isRunning) {
-                        OutlinedButton(
-                            onClick = onStop,
-                            modifier = Modifier.fillMaxWidth().height(52.dp),
-                            shape = RoundedCornerShape(12.dp),
-                        ) { Text("Stop run", color = MaterialTheme.colorScheme.error) }
-                    }
-                }
-            }
             ChatSubScreen.APPROVALS -> {
                 Column(
-                    Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 10.dp).imePadding(),
+                    Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 10.dp).imePadding(),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    ChatSubScreenBar(title = "Approval", onBack = { chatSubScreen = ChatSubScreen.CHAT })
                     pendingApproval?.let { request ->
                         ApprovalCard(request, onApproval, onApprovalWithLevel)
                     }
@@ -8238,17 +8107,29 @@ private fun ChatTab(
                                 lastTaskOutcome?.finishedAtMillis,
                             ),
                             roadmapCompact = true,
-                            onOpenPlan = { chatSubScreen = ChatSubScreen.PLAN },
+                            onOpenPlan = { onChatSubScreenChange(ChatSubScreen.PLAN) },
                         )
                     }
                 }
                 if (liveProcess.isNotEmpty() || thinkingActive) {
                     item(key = "live-claude-process") {
-                        ChatNavRow(
-                            title = if (thinkingActive) "Thinking…" else "Working…",
-                            subtitle = "Tap to watch the run",
-                            onClick = { chatSubScreen = ChatSubScreen.RUN },
-                        )
+                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            LiveClaudeProcess(
+                                processItems = liveProcess,
+                                isRunning = isRunning,
+                                startedAtMillis = taskStartedAtMillis,
+                                finishedAtMillis = taskFinishedAtMillis,
+                                thinkingActive = thinkingActive,
+                                workflowRuns = workflowRuns,
+                            )
+                            if (isRunning) {
+                                OutlinedButton(
+                                    onClick = onStop,
+                                    modifier = Modifier.fillMaxWidth().height(52.dp),
+                                    shape = RoundedCornerShape(12.dp),
+                                ) { Text("Stop run", color = MaterialTheme.colorScheme.error) }
+                            }
+                        }
                     }
                 }
                 // A recorded task outcome means the task is finished: a stale
@@ -8259,7 +8140,7 @@ private fun ChatTab(
                         ChatNavRow(
                             title = "Approval needed",
                             subtitle = "Review and approve or deny",
-                            onClick = { chatSubScreen = ChatSubScreen.APPROVALS },
+                            onClick = { onChatSubScreenChange(ChatSubScreen.APPROVALS) },
                         )
                     }
                 }

@@ -823,12 +823,14 @@ fun AgentScreen(
         topBar = {
             ConzyxHeader(
                 onMenuClick = onOpenDrawer,
+                title = stringResource(R.string.agent_setup),
                 // Menu matches the screen showing. The list has no
                 // extra actions; setup only checks for updates.
                 menuItems = listOf(
                     HeaderMenuItem("Check for updates") { onCheckAgentUpdates() },
                 ),
                 isWorking = state.isRunning,
+                onBack = onOpenDrawer,
             )
         },
     ) { padding ->
@@ -840,12 +842,6 @@ fun AgentScreen(
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-                    item {
-                        AgentSubScreenBar(
-                            title = stringResource(R.string.agent_setup),
-                            onBack = onOpenDrawer,
-                        )
-                    }
                     // ── 1b. Compact 3-Way Segmented Engine Selector ──
                     item {
                         Column(modifier = Modifier.fillMaxWidth()) {
@@ -1278,30 +1274,6 @@ fun AgentScreen(
     }
 }
 
-
-/**
- * Back bar for an Agents sub-screen: a short title, back arrow at the right end.
- * Every sub-screen shows this at the top so the way back is always visible.
- */
-@Composable
-private fun AgentSubScreenBar(title: String, onBack: () -> Unit) {
-    Row(
-        Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            title,
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.Bold,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f),
-        )
-        IconButton(onClick = onBack) {
-            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
-        }
-    }
-}
 
 @Composable
 private fun AgentAntigravityCard(

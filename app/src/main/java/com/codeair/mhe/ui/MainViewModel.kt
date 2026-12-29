@@ -2661,6 +2661,14 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         openProject(project)
     }
 
+    /** Header New chat on a read-only project: open that same project and create the chat directly. */
+    fun openReadOnlyProjectNewChat() {
+        val project = _state.value.readOnlyProject ?: return
+        closeReadOnlyProject()
+        openProject(project)
+        createChat()
+    }
+
     /** Routes a notification tap into the existing project workspace instead of creating a second navigation stack. */
     fun handleNotificationRoute(route: String?) {
         val normalized = route?.trim().orEmpty()

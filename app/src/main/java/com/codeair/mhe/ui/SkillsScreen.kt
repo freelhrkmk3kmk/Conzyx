@@ -144,30 +144,6 @@ internal fun skillSubScreenParent(sub: SkillSubScreen): SkillSubScreen? = when (
 }
 
 
-/**
- * Back bar for a Skills sub-screen: a short title, back arrow at the right end.
- * Every sub-screen shows this at the top so the way back is always visible.
- */
-@Composable
-private fun SkillsSubScreenBar(title: String, onBack: () -> Unit) {
-    Row(
-        Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            title,
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.Bold,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f),
-        )
-        IconButton(onClick = onBack) {
-            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
-        }
-    }
-}
-
 /** One row that opens a Skills sub-screen. Short label, chevron, nothing else. */
 @Composable
 private fun SkillsNavRow(title: String, subtitle: String, onClick: () -> Unit) {
@@ -306,6 +282,15 @@ fun SkillsScreen(
             Column {
                 ConzyxHeader(
                     onMenuClick = onOpenDrawer,
+                    title = when (effectiveSkillSub) {
+                        SkillSubScreen.LIST -> null
+                        SkillSubScreen.DETAIL -> detailSkill?.let { templateDisplayName(it.name) }
+                        SkillSubScreen.FOLDERS -> "Skill folders"
+                        SkillSubScreen.FIND -> "Find skills"
+                        SkillSubScreen.ADD -> "Add skill"
+                        SkillSubScreen.TEMPLATES -> "Built-in templates"
+                        SkillSubScreen.UPDATES -> "Skill updates"
+                    },
                     menuItems = buildList {
                         if (skillSub == SkillSubScreen.LIST) {
                             add(HeaderMenuItem("Add skill") { skillSub = SkillSubScreen.ADD })
@@ -315,7 +300,11 @@ fun SkillsScreen(
                         }
                         add(HeaderMenuItem("New chat") { onNewChat() })
                     },
-                    onBack = { if (skillSub != SkillSubScreen.LIST) backSkills() },
+                    onBack = if (effectiveSkillSub != SkillSubScreen.LIST) {
+                        { backSkills() }
+                    } else {
+                        null
+                    },
                 )
             }
         },
@@ -326,7 +315,6 @@ fun SkillsScreen(
                     val selectedSkill = detailSkill
                     if (selectedSkill != null) {
                         Column(Modifier.fillMaxSize().padding(padding)) {
-                            SkillsSubScreenBar(templateDisplayName(selectedSkill.name), onBack = { backSkills() })
                             SkillDetailScreen(
                                 skill = selectedSkill,
                                 busy = busy,
@@ -341,7 +329,6 @@ fun SkillsScreen(
                 }
                 SkillSubScreen.FOLDERS -> {
                     Column(Modifier.fillMaxSize().padding(padding)) {
-                        SkillsSubScreenBar("Skill folders", onBack = { backSkills() })
                         SkillFoldersScreen(
                             folders = foldersShown,
                             folderCounts = folderCounts,
@@ -355,7 +342,6 @@ fun SkillsScreen(
                         contentPadding = PaddingValues(18.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        item { SkillsSubScreenBar("Find skills", onBack = { backSkills() }) }
                         // GitHub search has its own box here; the entry
                         // box filters installed skills only.
                         item {
@@ -438,7 +424,6 @@ fun SkillsScreen(
                         contentPadding = PaddingValues(18.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        item { SkillsSubScreenBar("Add skill", onBack = { backSkills() }) }
                         // GitHub URL: scan the repo before installing, or
                         // import it directly.
                         item {
@@ -533,7 +518,6 @@ fun SkillsScreen(
                         contentPadding = PaddingValues(18.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        item { SkillsSubScreenBar("Built-in templates", onBack = { backSkills() }) }
                         // §7.3–§7.8: the six built-in skill templates. Each installs
                         // a real SKILL.md that the agent actually gets as context.
                         items(BUILTIN_SKILL_TEMPLATES, key = { "template:${it.name}" }) { template ->
@@ -596,7 +580,6 @@ fun SkillsScreen(
                         contentPadding = PaddingValues(18.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        item { SkillsSubScreenBar("Skill updates", onBack = { backSkills() }) }
                         item {
                             Surface(
                                 modifier = Modifier.fillMaxWidth(),

@@ -312,6 +312,7 @@ fun PreviewTab(
     // (e.g. the Threads / Freelancer login page). Consumed exactly once.
     openUrlRequest: String? = null,
     onOpenUrlRequestConsumed: () -> Unit = {},
+    onOpenDrawer: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val effectiveOnSaveVisualSnapshot: (android.graphics.Bitmap, String, String, (VisualSnapshot) -> Unit) -> Unit =
@@ -569,6 +570,47 @@ fun PreviewTab(
     // Applying statusBarsPadding() again adds a large blank strip above the browser toolbar.
     Box(Modifier.fillMaxSize()) {
     Column(Modifier.fillMaxSize()) {
+        if (subScreen != BrowserSubScreen.BROWSER) {
+            ConzyxHeader(
+                onMenuClick = onOpenDrawer,
+                title = when (subScreen) {
+                    BrowserSubScreen.BROWSER -> null
+                    BrowserSubScreen.TABS -> "Tabs"
+                    BrowserSubScreen.HISTORY -> "History"
+                    BrowserSubScreen.VIEWPORT -> "Viewport"
+                    BrowserSubScreen.PAGE_TOOLS -> "Page Tools"
+                },
+                menuItems = listOf(
+                    HeaderMenuItem("Tabs (${tabs.size})") { subScreen = BrowserSubScreen.TABS },
+                    HeaderMenuItem("History (${historyList.size})") { subScreen = BrowserSubScreen.HISTORY },
+                    HeaderMenuItem("Find in page") {
+                        subScreen = BrowserSubScreen.BROWSER
+                        showFindInPage = true
+                    },
+                    HeaderMenuItem("Viewport") { subScreen = BrowserSubScreen.VIEWPORT },
+                    HeaderMenuItem("Page Tools") { subScreen = BrowserSubScreen.PAGE_TOOLS },
+                    HeaderMenuItem("Desktop site") { toggleDesktopSite() },
+                    HeaderMenuItem(if (isBookmarked) "Remove bookmark" else "Bookmark page") { toggleBookmark() },
+                    HeaderMenuItem("Zoom in") { webView?.zoomIn() },
+                    HeaderMenuItem("Zoom out") { webView?.zoomOut() },
+                    HeaderMenuItem("Clear browsing data") {
+                        webView?.clearCache(true)
+                        webView?.clearHistory()
+                        CookieManager.getInstance().removeAllCookies(null)
+                        historyList = emptyList()
+                        Toast.makeText(context, "Browser cache and data cleared", Toast.LENGTH_SHORT).show()
+                    },
+                    HeaderMenuItem("Inspect UI with AI") {
+                        val target = address.ifBlank { url.orEmpty() }
+                        onAttachVisualInspection(target, "Browser UI preview at $target")
+                        Toast.makeText(context, "Attached visual preview context to Agent", Toast.LENGTH_SHORT).show()
+                    },
+                ),
+                onBack = { subScreen = BrowserSubScreen.BROWSER },
+                applyStatusBarsPadding = false,
+            )
+        }
+        Box(Modifier.weight(1f).fillMaxWidth()) {
         when (subScreen) {
             BrowserSubScreen.BROWSER -> {
                 Surface(
@@ -1597,6 +1639,7 @@ fun PreviewTab(
                 onBack = { subScreen = BrowserSubScreen.BROWSER },
             )
         }
+        }
 }
 
     // Extensions & User Scripts Modal
@@ -1921,30 +1964,6 @@ fun PreviewTab(
 }
 
 /**
- * Back bar for a Browser sub-screen: a short title, back arrow at the right end.
- * Every sub-screen shows this at the top so the way back is always visible.
- */
-@Composable
-private fun BrowserSubScreenBar(title: String, onBack: () -> Unit) {
-    Row(
-        Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            title,
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.Bold,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f),
-        )
-        IconButton(onClick = onBack) {
-            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
-        }
-    }
-}
-
-/**
  * One row that opens a Browser sub-screen. Short label, chevron, nothing else.
  */
 @Composable
@@ -2000,7 +2019,6 @@ private fun BrowserTabsScreen(
             .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        BrowserSubScreenBar(title = "Tabs", onBack = onBack)
         LazyColumn(
             Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -2079,7 +2097,6 @@ private fun BrowserHistoryScreen(
             .fillMaxSize()
             .padding(horizontal = 16.dp, vertical = 8.dp),
     ) {
-        BrowserSubScreenBar(title = "History", onBack = onBack)
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -2154,7 +2171,6 @@ private fun BrowserViewportScreen(
             .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        BrowserSubScreenBar(title = "Viewport", onBack = onBack)
         ViewportPreset.ALL.forEach { preset ->
             Surface(
                 shape = RoundedCornerShape(AstryxRadiusContainer),
@@ -2207,7 +2223,6 @@ private fun BrowserPageToolsScreen(
             .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        BrowserSubScreenBar(title = "Page Tools", onBack = onBack)
         BrowserNavRow(title = "AI Visual Debugger", onClick = onOpenAiDebugger)
         BrowserNavRow(
             title = "DOM Inspector",

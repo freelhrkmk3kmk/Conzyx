@@ -109,26 +109,6 @@ import com.codeair.mhe.ui.theme.PocketOrange
  */
 internal enum class TerminalSubScreen { TERMINAL, SESSIONS, QUICK_COMMANDS, KEYS, LOG }
 
-/** Back bar shared by the Terminal sub-screens; back returns to TERMINAL. */
-@Composable
-private fun TerminalSubScreenBar(title: String, onBack: () -> Unit) {
-    Row(
-        Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            title,
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.Bold,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f),
-        )
-        IconButton(onClick = onBack) {
-            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
-        }
-    }
-}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -251,13 +231,35 @@ fun TerminalScreen(
         modifier = if (compactHeader) Modifier else Modifier.statusBarsPadding(),
         contentWindowInsets = if (compactHeader) WindowInsets(0, 0, 0, 0) else ScaffoldDefaults.contentWindowInsets,
         topBar = {
-            if (!compactHeader) {
+            if (subScreen != TerminalSubScreen.TERMINAL || !compactHeader) {
                 ConzyxHeader(
                     onMenuClick = onOpenDrawer,
+                    title = when (subScreen) {
+                        TerminalSubScreen.TERMINAL -> null
+                        TerminalSubScreen.SESSIONS -> "Sessions"
+                        TerminalSubScreen.QUICK_COMMANDS -> "Quick commands"
+                        TerminalSubScreen.KEYS -> "Keyboard map"
+                        TerminalSubScreen.LOG -> "Output log"
+                    },
                     menuItems = buildList {
-                        add(HeaderMenuItem("Search terminal output") { searchOpen = !searchOpen })
+                        add(
+                            HeaderMenuItem("Search terminal output") {
+                                if (subScreen == TerminalSubScreen.TERMINAL) {
+                                    searchOpen = !searchOpen
+                                } else {
+                                    searchOpen = true
+                                    subScreen = TerminalSubScreen.TERMINAL
+                                }
+                            },
+                        )
                         if (showThemeAction) add(HeaderMenuItem("Toggle theme") { onToggleTheme() })
                     },
+                    onBack = if (subScreen != TerminalSubScreen.TERMINAL) {
+                        { subScreen = TerminalSubScreen.TERMINAL }
+                    } else {
+                        null
+                    },
+                    applyStatusBarsPadding = !compactHeader,
                 )
             }
         },
@@ -758,7 +760,6 @@ fun TerminalScreen(
                 }
                 TerminalSubScreen.SESSIONS -> {
                     Column(Modifier.fillMaxSize()) {
-                        TerminalSubScreenBar("Sessions") { subScreen = TerminalSubScreen.TERMINAL }
                         Column(
                             Modifier
                                 .fillMaxSize()
@@ -832,7 +833,6 @@ fun TerminalScreen(
                 }
                 TerminalSubScreen.QUICK_COMMANDS -> {
                     Column(Modifier.fillMaxSize()) {
-                        TerminalSubScreenBar("Quick commands") { subScreen = TerminalSubScreen.TERMINAL }
                         Column(
                             Modifier
                                 .fillMaxSize()
@@ -853,7 +853,6 @@ fun TerminalScreen(
                 }
                 TerminalSubScreen.KEYS -> {
                     Column(Modifier.fillMaxSize()) {
-                        TerminalSubScreenBar("Keyboard map") { subScreen = TerminalSubScreen.TERMINAL }
                         // HTML §5.7 keyboard command map. Every row runs its
                         // real action on the command line (or on the running
                         // job), then returns to Terminal. Commands run once
@@ -1047,7 +1046,6 @@ private fun TerminalLogScreen(
     val clipboard = LocalClipboardManager.current
     val logText = remember(lines) { formatTerminalLog(lines) }
     Column(Modifier.fillMaxSize()) {
-        TerminalSubScreenBar("Output log", onBack)
         Column(
             verticalArrangement = Arrangement.spacedBy(6.dp),
             modifier = Modifier
