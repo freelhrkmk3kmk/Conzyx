@@ -364,7 +364,7 @@ fun TerminalScreen(
                     contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
                     shape = RoundedCornerShape(10.dp),
                 ) {
-                    Text("Keys", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
+                    Text("Phím tắt", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
                 }
                 // Deliberate extra, not in the HTML: the only path to the
                 // timestamped Output log phone.
@@ -374,7 +374,7 @@ fun TerminalScreen(
                     contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
                     shape = RoundedCornerShape(10.dp),
                 ) {
-                    Text("Log", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
+                    Text("Nhật ký", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
                 }
             }
             // Stop confirmation (HTML §5.6): real elapsed time, and the
@@ -390,7 +390,7 @@ fun TerminalScreen(
                 }
                 AlertDialog(
                     onDismissRequest = { showStopDialog = false },
-                    title = { Text("Still running", maxLines = 1, softWrap = false) },
+                    title = { Text("Vẫn đang chạy", maxLines = 1, softWrap = false) },
                     text = {
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text(
@@ -402,13 +402,13 @@ fun TerminalScreen(
                                 lineHeight = 18.sp,
                             )
                             Text(
-                                "On stop — Process ends, output stays, checkpoint is kept.",
+                                "Khi dừng — Tiến trình kết thúc, kết quả và điểm lưu vẫn giữ nguyên.",
                                 fontSize = 12.sp,
                                 lineHeight = 17.sp,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                             Text(
-                                "Stopping never deletes files. You can rerun the same command right after.",
+                                "Dừng không bao giờ xoá tệp. Bạn có thể chạy lại ngay sau đó.",
                                 fontSize = 12.sp,
                                 lineHeight = 17.sp,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -426,7 +426,7 @@ fun TerminalScreen(
                                 contentColor = MaterialTheme.colorScheme.onError,
                             ),
                         ) {
-                            Text("Stop command", maxLines = 1, softWrap = false)
+                            Text("Dừng lệnh", maxLines = 1, softWrap = false)
                         }
                     },
                     dismissButton = {
@@ -437,7 +437,7 @@ fun TerminalScreen(
                                 contentColor = MaterialTheme.colorScheme.onSurface,
                             ),
                         ) {
-                            Text("Keep running", maxLines = 1, softWrap = false)
+                            Text("Tiếp tục chạy", maxLines = 1, softWrap = false)
                         }
                     },
                 )
@@ -468,7 +468,7 @@ fun TerminalScreen(
                             decorationBox = { innerTextField ->
                                 if (searchQuery.isEmpty()) {
                                     Text(
-                                        "Filter terminal output...",
+                                        "Lọc đầu ra terminal...",
                                         fontSize = 12.sp,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
                                     )
@@ -746,7 +746,7 @@ fun TerminalScreen(
             // HTML §5.11 footer note (project terminal only).
             if (projectScoped) {
                 Text(
-                    "Commands run inside this project only. Long jobs can be stopped any time.",
+                    "Lệnh chỉ chạy trong dự án này. Có thể dừng bất cứ lúc nào.",
                     fontSize = 11.sp,
                     lineHeight = 15.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -826,7 +826,7 @@ fun TerminalScreen(
                             ) {
                                 Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp))
                                 Spacer(Modifier.width(8.dp))
-                                Text("New session", fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                                Text("Phiên mới", fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                             }
                         }
                     }
@@ -866,7 +866,7 @@ fun TerminalScreen(
                             verticalArrangement = Arrangement.spacedBy(4.dp),
                         ) {
                             Text(
-                                "Keys the on screen keyboard sends to the terminal.",
+                                "Các phím mà bàn phím ảo gửi vào terminal.",
                                 fontSize = 12.sp,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -926,7 +926,7 @@ fun TerminalScreen(
                             // No Down row (HTML §5.7): the ↓ key still moves
                             // to the next command from the helper row.
                             Text(
-                                "Keys edit the command line above or stop the running job. Commands run once, not in an interactive shell.",
+                                "Các phím giúp sửa dòng lệnh hoặc dừng tác vụ đang chạy.",
                                 fontSize = 12.sp,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -1056,7 +1056,7 @@ private fun TerminalLogScreen(
         ) {
                 if (lines.isEmpty() && currentCommand == null) {
                     Text(
-                        "No terminal output yet.",
+                        "Chưa có dữ liệu xuất từ terminal.",
                         fontSize = 12.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -1139,7 +1139,7 @@ private fun TerminalLogScreen(
                 ),
                 modifier = Modifier.weight(1f).heightIn(min = 40.dp),
                 shape = RoundedCornerShape(AstryxRadiusElement),
-            ) { Text("Copy log", maxLines = 1, softWrap = false) }
+            ) { Text("Sao chép nhật ký", maxLines = 1, softWrap = false) }
             if (onShareLogToChat != null) {
                 Button(
                     onClick = {
@@ -1318,7 +1318,7 @@ fun EmbeddedTerminalPanel(
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
-                    if (expanded) "Close" else "Open",
+                    if (expanded) "Close" else "Mở",
                     color = Color.White,
                     fontSize = 12.sp,
                     fontWeight = FontWeight.SemiBold,
@@ -1395,7 +1395,7 @@ fun EmbeddedTerminalPanel(
                                 Box(contentAlignment = Alignment.CenterStart) {
                                     if (input.isEmpty()) {
                                         Text(
-                                            "Type input",
+                                            "Nhập dữ liệu",
                                             color = Color.White.copy(alpha = 0.5f),
                                             fontSize = 13.sp,
                                         )

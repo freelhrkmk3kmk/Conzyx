@@ -934,7 +934,7 @@ private fun AntigravityOnboardingScreen(
             Text("BƯỚC 5 / 5", color = PocketOrange, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
             Text("Kết nối tài khoản Google", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
             Text(
-                "Conzyx runs Google's official agy CLI inside its private Linux environment. Google handles authentication and agy owns the saved session.",
+                "Conzyx chạy agy CLI chính thức trong môi trường Linux riêng. Google xử lý xác thực và lưu phiên.",
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             when (state.antigravityAuth.status) {
@@ -1955,7 +1955,7 @@ private fun RuntimeInstallationScreen(
             Spacer(Modifier.height(16.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    "INSTALLING",
+                    "ĐANG CÀI ĐẶT",
                     fontSize = 10.sp,
                     fontWeight = FontWeight.Bold,
                     color = PocketOrange,
@@ -2834,8 +2834,8 @@ private fun ConzyxDrawer(
             DrawerNavItem("Terminal", Icons.Default.Terminal, false) { onOpenTerminal(); onClose() }
             DrawerNavItem("GitHub", Icons.Default.Code, false) { onOpenGitHub(); onClose() }
             DrawerNavItem("Settings", Icons.Default.Settings, currentScreen == RootScreen.SETTINGS) { onNavigate(RootScreen.SETTINGS); onClose() }
-            DrawerNavItem("Meta bridge", Icons.Default.SmartToy, false) { onOpenMetaBridge(); onClose() }
-            DrawerNavItem("My Tricks", Icons.Default.Bolt, currentScreen == RootScreen.TRICKS, badge = tricks.size.toString(), subtitle = "${tricks.size} tricks built") { onNavigate(RootScreen.TRICKS); onClose() }
+            DrawerNavItem("Cầu nối Meta", Icons.Default.SmartToy, false) { onOpenMetaBridge(); onClose() }
+            DrawerNavItem("Mẹo của tôi", Icons.Default.Bolt, currentScreen == RootScreen.TRICKS, badge = tricks.size.toString(), subtitle = "${tricks.size} tricks built") { onNavigate(RootScreen.TRICKS); onClose() }
             if (recents.isNotEmpty()) {
                 Spacer(Modifier.height(8.dp))
                 Text(
@@ -4281,7 +4281,7 @@ private fun YouTubeBriefScreen(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                "YouTube Brief",
+                "Tóm tắt YouTube",
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
                 maxLines = 1,
@@ -6485,7 +6485,7 @@ private fun WorkspaceScreen(
                             onClick = onDismissInterruptedSession,
                             modifier = Modifier.size(32.dp),
                         ) {
-                            Icon(Icons.Default.Close, contentDescription = "Dismiss", tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(16.dp))
+                            Icon(Icons.Default.Close, contentDescription = "Bỏ qua", tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(16.dp))
                         }
                     }
                 }
@@ -6878,13 +6878,13 @@ private fun WorkspaceCommandPalette(
                 add(PaletteRow("cmd_${command.name}", command.title, "Workspace screen", "Screen") { onSelect(command) })
             }
             if (normalized.isBlank() || "open checkpoints".contains(normalized) || "checkpoint".contains(normalized)) {
-                add(PaletteRow("act_checkpoints", "Open Checkpoints", "${projectName ?: "Project"} project", "Action") { onOpenCheckpoints() })
+                add(PaletteRow("act_checkpoints", "Open Checkpoints", "${projectName ?: "Project"} project", "Hành động") { onOpenCheckpoints() })
             }
             if (normalized.isBlank() || "save a checkpoint now".contains(normalized) || "checkpoint".contains(normalized)) {
-                add(PaletteRow("act_checkpoint", "Save a checkpoint now", "Snapshot of the current project", "Action") { onSaveCheckpoint() })
+                add(PaletteRow("act_checkpoint", "Save a checkpoint now", "Snapshot of the current project", "Hành động") { onSaveCheckpoint() })
             }
             if (normalized.isBlank() || "check github workflows".contains(normalized) || "workflow".contains(normalized)) {
-                add(PaletteRow("act_workflows", "Check GitHub workflows", "Open GitHub Studio", "Action") { onOpenWorkflows() })
+                add(PaletteRow("act_workflows", "Check GitHub workflows", "Open GitHub Studio", "Hành động") { onOpenWorkflows() })
             }
             if (normalized.isNotBlank()) {
                 skills.filter {
@@ -7363,10 +7363,10 @@ private fun FilesTab(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         IconButton(onClick = { targetParentDir = null; showCreateFileDialog = true }) {
-                            Icon(Icons.Default.Add, "New file")
+                            Icon(Icons.Default.Add, "Tệp mới")
                         }
                         IconButton(onClick = { targetParentDir = null; showCreateFolderDialog = true }) {
-                            Icon(Icons.Default.Folder, "New folder")
+                            Icon(Icons.Default.Folder, "Thư mục mới")
                         }
                         if (expandedDirectories.isNotEmpty()) {
                             TextButton(onClick = { expandedDirectories = emptyList() }) {
@@ -7694,7 +7694,7 @@ private fun FilesTab(
     }
 
     entryToMove?.let { entry ->
-        // "Move to" picker rows: the real directories sharing the entry's
+        // "Di chuyển tới" picker rows: the real directories sharing the entry's
         // parent, excluding the entry itself and its descendants, so a
         // folder can never be moved into itself.
         val entryPath = entry.path.trim('/')

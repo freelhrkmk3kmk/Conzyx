@@ -246,7 +246,7 @@ private fun AgentDriveBanner(tabLabel: String, onTakeOver: () -> Unit) {
             )
             Column(Modifier.weight(1f)) {
                 Text(
-                    "Agent is controlling this tab",
+                    "AI đang điều khiển tab này",
                     fontWeight = FontWeight.Bold,
                     fontSize = 13.sp,
                     color = PocketOrange,
@@ -264,7 +264,7 @@ private fun AgentDriveBanner(tabLabel: String, onTakeOver: () -> Unit) {
                 colors = ButtonDefaults.buttonColors(containerColor = PocketOrange, contentColor = Color.White),
                 contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
             ) {
-                Text("Take over", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Text("Tiếp quản", fontSize = 12.sp, fontWeight = FontWeight.Bold)
             }
         }
     }
@@ -577,30 +577,30 @@ fun PreviewTab(
                     BrowserSubScreen.BROWSER -> null
                     BrowserSubScreen.TABS -> "Tabs"
                     BrowserSubScreen.HISTORY -> "History"
-                    BrowserSubScreen.VIEWPORT -> "Viewport"
-                    BrowserSubScreen.PAGE_TOOLS -> "Page Tools"
+                    BrowserSubScreen.VIEWPORT -> "Khung nhìn"
+                    BrowserSubScreen.PAGE_TOOLS -> "Công cụ trang"
                 },
                 menuItems = listOf(
                     HeaderMenuItem("Tabs (${tabs.size})") { subScreen = BrowserSubScreen.TABS },
                     HeaderMenuItem("History (${historyList.size})") { subScreen = BrowserSubScreen.HISTORY },
-                    HeaderMenuItem("Find in page") {
+                    HeaderMenuItem("Tìm trong trang") {
                         subScreen = BrowserSubScreen.BROWSER
                         showFindInPage = true
                     },
-                    HeaderMenuItem("Viewport") { subScreen = BrowserSubScreen.VIEWPORT },
-                    HeaderMenuItem("Page Tools") { subScreen = BrowserSubScreen.PAGE_TOOLS },
-                    HeaderMenuItem("Desktop site") { toggleDesktopSite() },
+                    HeaderMenuItem("Khung nhìn") { subScreen = BrowserSubScreen.VIEWPORT },
+                    HeaderMenuItem("Công cụ trang") { subScreen = BrowserSubScreen.PAGE_TOOLS },
+                    HeaderMenuItem("Trang web cho máy tính") { toggleDesktopSite() },
                     HeaderMenuItem(if (isBookmarked) "Remove bookmark" else "Bookmark page") { toggleBookmark() },
-                    HeaderMenuItem("Zoom in") { webView?.zoomIn() },
-                    HeaderMenuItem("Zoom out") { webView?.zoomOut() },
-                    HeaderMenuItem("Clear browsing data") {
+                    HeaderMenuItem("Phóng to") { webView?.zoomIn() },
+                    HeaderMenuItem("Thu nhỏ") { webView?.zoomOut() },
+                    HeaderMenuItem("Xoá dữ liệu duyệt web") {
                         webView?.clearCache(true)
                         webView?.clearHistory()
                         CookieManager.getInstance().removeAllCookies(null)
                         historyList = emptyList()
                         Toast.makeText(context, "Browser cache and data cleared", Toast.LENGTH_SHORT).show()
                     },
-                    HeaderMenuItem("Inspect UI with AI") {
+                    HeaderMenuItem("Kiểm tra giao diện bằng AI") {
                         val target = address.ifBlank { url.orEmpty() }
                         onAttachVisualInspection(target, "Browser UI preview at $target")
                         Toast.makeText(context, "Attached visual preview context to Agent", Toast.LENGTH_SHORT).show()
@@ -737,7 +737,7 @@ fun PreviewTab(
                                             Box(contentAlignment = Alignment.Center) {
                                                 Icon(
                                                     imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-                                                    contentDescription = "Go",
+                                                    contentDescription = "Đi",
                                                     modifier = Modifier.size(15.dp),
                                                     tint = MaterialTheme.colorScheme.onPrimary,
                                                 )
@@ -875,7 +875,7 @@ fun PreviewTab(
                                         text = {
                                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                                 Icon(Icons.Default.FindInPage, contentDescription = null, modifier = Modifier.size(18.dp))
-                                                Text("Find in page")
+                                                Text("Tìm trong trang")
                                             }
                                         },
                                         onClick = {
@@ -889,7 +889,7 @@ fun PreviewTab(
                                         text = {
                                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                                 Icon(Icons.Default.Devices, contentDescription = null, modifier = Modifier.size(18.dp))
-                                                Text("Viewport")
+                                                Text("Khung nhìn")
                                             }
                                         },
                                         onClick = {
@@ -903,7 +903,7 @@ fun PreviewTab(
                                         text = {
                                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                                 Icon(Icons.Default.Build, contentDescription = null, modifier = Modifier.size(18.dp))
-                                                Text("Page Tools")
+                                                Text("Công cụ trang")
                                             }
                                         },
                                         onClick = {
@@ -922,9 +922,9 @@ fun PreviewTab(
                                                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                                             ) {
                                                 Icon(Icons.Default.DesktopWindows, contentDescription = null, modifier = Modifier.size(18.dp))
-                                                Text("Desktop site", modifier = Modifier.weight(1f))
+                                                Text("Trang web cho máy tính", modifier = Modifier.weight(1f))
                                                 if (currentTab.isDesktopMode) {
-                                                    Icon(Icons.Default.Check, contentDescription = "Active", tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
+                                                    Icon(Icons.Default.Check, contentDescription = "Đang hoạt động", tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
                                                 }
                                             }
                                         },
@@ -960,7 +960,7 @@ fun PreviewTab(
                                         text = {
                                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                                 Icon(Icons.Default.ZoomIn, contentDescription = null, modifier = Modifier.size(18.dp))
-                                                Text("Zoom in")
+                                                Text("Phóng to")
                                             }
                                         },
                                         onClick = {
@@ -973,7 +973,7 @@ fun PreviewTab(
                                         text = {
                                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                                 Icon(Icons.Default.ZoomOut, contentDescription = null, modifier = Modifier.size(18.dp))
-                                                Text("Zoom out")
+                                                Text("Thu nhỏ")
                                             }
                                         },
                                         onClick = {
@@ -987,7 +987,7 @@ fun PreviewTab(
                                         text = {
                                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                                 Icon(Icons.Default.Delete, contentDescription = null, modifier = Modifier.size(18.dp))
-                                                Text("Clear browsing data")
+                                                Text("Xoá dữ liệu duyệt web")
                                             }
                                         },
                                         onClick = {
@@ -1005,7 +1005,7 @@ fun PreviewTab(
                                         text = {
                                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                                 Icon(Icons.Default.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary)
-                                                Text("Inspect UI with AI")
+                                                Text("Kiểm tra giao diện bằng AI")
                                             }
                                         },
                                         onClick = {
@@ -1333,7 +1333,7 @@ fun PreviewTab(
                                             }
                                             Icon(
                                                 imageVector = Icons.AutoMirrored.Filled.OpenInNew,
-                                                contentDescription = "Open",
+                                                contentDescription = "Mở",
                                                 tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
                                                 modifier = Modifier.size(15.dp),
                                             )
@@ -1652,7 +1652,7 @@ fun PreviewTab(
             title = {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Icon(Icons.Default.Extension, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                    Text("Extensions & Scripts")
+                    Text("Tiện ích & Script")
                 }
             },
             text = {
@@ -1663,7 +1663,7 @@ fun PreviewTab(
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     Text(
-                        "Inject developer tools, user styles, or automated scripts into the active page.",
+                        "Chèn công cụ dev, CSS hoặc script tự động vào trang đang mở.",
                         fontSize = 12.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -1680,8 +1680,8 @@ fun PreviewTab(
                             horizontalArrangement = Arrangement.SpaceBetween,
                         ) {
                             Column(Modifier.weight(1f)) {
-                                Text("Eruda Mobile DevTools", fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
-                                Text("Inspect element, DOM, console, & network", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text("Công cụ dev Eruda trên di động", fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                                Text("Soi phần tử, DOM, console & mạng", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                             Button(
                                 onClick = {
@@ -1699,7 +1699,7 @@ fun PreviewTab(
                                     showExtensionsModal = false
                                 },
                             ) {
-                                Text("Inject", fontSize = 11.sp)
+                                Text("Chèn vào trang", fontSize = 11.sp)
                             }
                         }
                     }
@@ -1716,8 +1716,8 @@ fun PreviewTab(
                             horizontalArrangement = Arrangement.SpaceBetween,
                         ) {
                             Column(Modifier.weight(1f)) {
-                                Text("DOM Element Inspector", fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
-                                Text("Tap any page element to inspect tags & classes", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text("Soi phần tử DOM", fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                                Text("Chạm bất kỳ phần tử nào trên trang để soi thẻ & class", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                             Button(
                                 onClick = {
@@ -1742,8 +1742,8 @@ fun PreviewTab(
                             horizontalArrangement = Arrangement.SpaceBetween,
                         ) {
                             Column(Modifier.weight(1f)) {
-                                Text("Dark Reader CSS", fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
-                                Text("Inverts & styles page into dark mode", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text("CSS nền tối (Dark Reader)", fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                                Text("Đảo màu trang sang chế độ tối", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                             Button(
                                 onClick = {
@@ -1764,13 +1764,13 @@ fun PreviewTab(
                                     showExtensionsModal = false
                                 },
                             ) {
-                                Text("Toggle", fontSize = 11.sp)
+                                Text("Bật/Tắt", fontSize = 11.sp)
                             }
                         }
                     }
 
                     // 3. Custom JavaScript Evaluator
-                    Text("Run Custom Script:", fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                    Text("Chạy script tùy chỉnh:", fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
                     BasicTextField(
                         value = customScriptText,
                         onValueChange = { customScriptText = it },
@@ -1793,7 +1793,7 @@ fun PreviewTab(
                                 }
                             },
                         ) {
-                            Text("Execute JS", fontSize = 11.sp)
+                            Text("Chạy JS", fontSize = 11.sp)
                         }
                     }
 
@@ -1879,7 +1879,7 @@ fun PreviewTab(
                 ) {
                     Icon(Icons.Default.AutoAwesome, null, Modifier.size(16.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text("Ask AI")
+                    Text("Hỏi AI")
                 }
             },
             dismissButton = {
@@ -1890,7 +1890,7 @@ fun PreviewTab(
             title = {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Icon(Icons.Default.AutoAwesome, null, tint = MaterialTheme.colorScheme.primary)
-                    Text("AI Visual Debugger", fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                    Text("Gỡ lỗi giao diện bằng AI", fontWeight = FontWeight.Bold, fontSize = 16.sp)
                 }
             },
             text = {
@@ -1918,17 +1918,17 @@ fun PreviewTab(
                             Text("$netFailCount failed request(s)", fontSize = 11.sp, color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.SemiBold)
                         }
                         if (errCount == 0 && netFailCount == 0) {
-                            Text("No runtime errors detected", fontSize = 11.sp, color = MaterialTheme.colorScheme.primary)
+                            Text("Không phát hiện lỗi khi chạy", fontSize = 11.sp, color = MaterialTheme.colorScheme.primary)
                         }
                     }
                     if (aiDebuggerSnapshot != null) {
                         Text("Screenshot: ${aiDebuggerSnapshot?.screenshotPath}", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                    Text("Describe problem or instruction for AI:", fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                    Text("Mô tả vấn đề hoặc yêu cầu cho AI:", fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
                     OutlinedTextField(
                         value = aiDebuggerNotes,
                         onValueChange = { aiDebuggerNotes = it },
-                        placeholder = { Text("e.g. Fix button height and resolve 404 endpoint", fontSize = 11.sp) },
+                        placeholder = { Text("vd: Sửa chiều cao nút và lỗi 404", fontSize = 11.sp) },
                         modifier = Modifier.fillMaxWidth().height(90.dp),
                         textStyle = LocalTextStyle.current.copy(fontSize = 11.sp),
                     )
@@ -2078,7 +2078,7 @@ private fun BrowserTabsScreen(
         ) {
             Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(8.dp))
-            Text("New tab", fontWeight = FontWeight.Bold)
+            Text("Tab mới", fontWeight = FontWeight.Bold)
         }
     }
 }
@@ -2102,16 +2102,16 @@ private fun BrowserHistoryScreen(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text("Browsing History", fontWeight = FontWeight.Bold, fontSize = 16.sp)
+            Text("Lịch sử duyệt web", fontWeight = FontWeight.Bold, fontSize = 16.sp)
             if (historyList.isNotEmpty()) {
                 TextButton(onClick = onClearHistory) {
-                    Text("Clear all", color = MaterialTheme.colorScheme.error)
+                    Text("Xoá tất cả", color = MaterialTheme.colorScheme.error)
                 }
             }
         }
 
         if (bookmarksList.isNotEmpty()) {
-            Text("Bookmarks", fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp, bottom = 4.dp))
+            Text("Dấu trang", fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp, bottom = 4.dp))
             bookmarksList.forEach { bm ->
                 Row(
                     modifier = Modifier
@@ -2133,7 +2133,7 @@ private fun BrowserHistoryScreen(
 
         if (historyList.isEmpty()) {
             Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) {
-                Text("No recent history", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("Chưa có lịch sử gần đây", color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         } else {
             LazyColumn(Modifier.fillMaxWidth().weight(1f)) {
@@ -2223,7 +2223,7 @@ private fun BrowserPageToolsScreen(
             .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        BrowserNavRow(title = "AI Visual Debugger", onClick = onOpenAiDebugger)
+        BrowserNavRow(title = "Gỡ lỗi giao diện bằng AI", onClick = onOpenAiDebugger)
         BrowserNavRow(
             title = "DOM Inspector",
             onClick = onToggleInspector,
@@ -2251,7 +2251,7 @@ private fun BrowserPageToolsScreen(
                 }
             },
         )
-        BrowserNavRow(title = "Extensions & Scripts", onClick = onOpenExtensions)
+        BrowserNavRow(title = "Tiện ích & Script", onClick = onOpenExtensions)
     }
 }
 

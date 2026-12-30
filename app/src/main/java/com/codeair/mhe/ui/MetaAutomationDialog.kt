@@ -106,7 +106,7 @@ fun MetaAutomationDialog(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("Meta bridge", style = MaterialTheme.typography.titleLarge)
+                        Text("Cầu nối Meta", style = MaterialTheme.typography.titleLarge)
                         // Live badge (ME-2): grey, shown whenever the
                         // bridge is live — the RUNNING phase or workers
                         // actually running — never green.
@@ -119,7 +119,7 @@ fun MetaAutomationDialog(
                                 color = MaterialTheme.colorScheme.surfaceVariant,
                             ) {
                                 Text(
-                                    "Live",
+                                    "Trực tiếp",
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.onSurface,
@@ -143,7 +143,7 @@ fun MetaAutomationDialog(
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Text(
-                        "The bridge runs in a visible tab. Keep it open while it works, it cannot resume on its own after the app is killed.",
+                        "Cầu nối chạy trên tab đang mở. Giữ tab mở khi hoạt động.",
                         style = MaterialTheme.typography.bodyMedium,
                         modifier = Modifier.padding(12.dp),
                     )
@@ -153,7 +153,7 @@ fun MetaAutomationDialog(
                     MetaAutomationPhase.NOT_INSTALLED -> {
                         Spacer(Modifier.height(8.dp))
                         Text(
-                            "Installs the social + job automation harness inside the runtime, " +
+                            "Cài bộ tự động hoá tác vụ vào môi trường Linux, " +
                                 "then asks a few setup questions. Nothing runs until you tap Start.",
                             style = MaterialTheme.typography.bodyMedium,
                         )
@@ -166,14 +166,14 @@ fun MetaAutomationDialog(
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
                             Spacer(Modifier.width(12.dp))
-                            Text("Installing… cloning and setting up.", style = MaterialTheme.typography.bodyMedium)
+                            Text("Đang cài đặt… tải repo và thiết lập.", style = MaterialTheme.typography.bodyMedium)
                         }
                     }
 
                     MetaAutomationPhase.CONFIGURING -> {
                         val question = state.currentQuestion
                         if (question == null) {
-                            Text("Setup is complete.", style = MaterialTheme.typography.bodyMedium)
+                            Text("Cài đặt đã hoàn tất.", style = MaterialTheme.typography.bodyMedium)
                         } else {
                             val total = state.questions.size
                             Spacer(Modifier.height(8.dp))
@@ -258,7 +258,7 @@ fun MetaAutomationDialog(
                             TextButton(
                                 onClick = { viewModel.acceptAllDefaults() },
                                 modifier = Modifier.fillMaxWidth(),
-                            ) { Text("Accept all", maxLines = 1, softWrap = false) }
+                            ) { Text("Chấp nhận tất cả", maxLines = 1, softWrap = false) }
                         }
                     }
 
@@ -296,7 +296,7 @@ fun MetaAutomationDialog(
                         Spacer(Modifier.height(8.dp))
                         // Go-live lead sits above the checklist (ME-11).
                         Text(
-                            "Go live runs in this exact order. A failed step stops the list.",
+                            "Triển khai chạy đúng thứ tự này. Nếu 1 bước lỗi sẽ dừng ngay.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -317,7 +317,7 @@ fun MetaAutomationDialog(
                         LoginRefreshRow(onRefresh = { viewModel.refresh() })
                         Spacer(Modifier.height(8.dp))
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                            TextButton(onClick = { viewModel.reconfigure() }) { Text("Change setup", maxLines = 1, softWrap = false) }
+                            TextButton(onClick = { viewModel.reconfigure() }) { Text("Đổi thiết lập", maxLines = 1, softWrap = false) }
                         }
                         Spacer(Modifier.height(8.dp))
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -339,7 +339,7 @@ fun MetaAutomationDialog(
                             enabled = state.loginUrl != null,
                             colors = ButtonDefaults.buttonColors(containerColor = PocketOrange, contentColor = Color.Black),
                             modifier = Modifier.fillMaxWidth(),
-                        ) { Text("Open login", maxLines = 1, softWrap = false) }
+                        ) { Text("Mở đăng nhập", maxLines = 1, softWrap = false) }
                         Spacer(Modifier.height(8.dp))
                         OutlinedButton(
                             onClick = { viewModel.continueAfterLogin() },
@@ -358,7 +358,7 @@ fun MetaAutomationDialog(
                         )
                         Spacer(Modifier.height(4.dp))
                         Text(
-                            "Runs in the background. Closing this window does not stop it. " +
+                            "Đang chạy nền. Đóng cửa sổ này sẽ không dừng tác vụ. " +
                                 "Stop from here or from the notification.",
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -381,7 +381,7 @@ fun MetaAutomationDialog(
                         Spacer(Modifier.height(8.dp))
                         // Go-live lead sits above the checklist (ME-11).
                         Text(
-                            "Go live runs in this exact order. A failed step stops the list.",
+                            "Triển khai chạy đúng thứ tự này. Nếu 1 bước lỗi sẽ dừng ngay.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -400,7 +400,7 @@ fun MetaAutomationDialog(
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
                             Spacer(Modifier.width(12.dp))
-                            Text("Stopping…", style = MaterialTheme.typography.bodyMedium)
+                            Text("Đang dừng…", style = MaterialTheme.typography.bodyMedium)
                         }
                     }
 
@@ -433,7 +433,7 @@ private fun BridgeControlsRow(
     viewModel: MetaAutomationViewModel,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text("Bridge controls", style = MaterialTheme.typography.titleMedium)
+        Text("Điều khiển cầu nối", style = MaterialTheme.typography.titleMedium)
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -472,9 +472,9 @@ private fun LoginRefreshRow(onRefresh: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f).padding(end = 8.dp)) {
-            Text("Login refresh", style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text("Làm mới đăng nhập", style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(
-                "Refresh if a check fails, then poll again",
+                "Làm mới nếu kiểm tra lỗi rồi thử lại",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
@@ -506,9 +506,9 @@ private fun AuthChecksSection(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text("Auth checks", style = MaterialTheme.typography.titleMedium)
+            Text("Kiểm tra xác thực", style = MaterialTheme.typography.titleMedium)
             TextButton(onClick = onCheckNow, enabled = !busy) {
-                Text("Check now", maxLines = 1, softWrap = false)
+                Text("Kiểm tra ngay", maxLines = 1, softWrap = false)
             }
         }
         listOf("facebook" to "Facebook login", "linkedin" to "LinkedIn login").forEach { (platform, label) ->
@@ -572,7 +572,7 @@ private fun AuthChecksSection(
 @Composable
 private fun GoLiveOrderChecklist(steps: List<MetaGoLiveStep>) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text("Go live order", style = MaterialTheme.typography.titleMedium)
+        Text("Thứ tự triển khai", style = MaterialTheme.typography.titleMedium)
         steps.forEachIndexed { index, step ->
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -655,7 +655,7 @@ private fun PollStatusBlock(state: MetaAutomationUiState) {
             modifier = Modifier.size(8.dp).background(PocketGreen, shape = CircleShape),
         )
         Column(Modifier.weight(1f)) {
-            Text("Polling status", style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text("Đang theo dõi trạng thái", style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(
                 metaPollStatusLine(
                     intervalSeconds = META_POLL_INTERVAL_SECONDS,

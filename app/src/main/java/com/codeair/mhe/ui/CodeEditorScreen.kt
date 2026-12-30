@@ -428,7 +428,7 @@ fun CodeEditorScreen(
         }
         val dir = workspaceDir
         if (dir == null) {
-            onShowToast("No workspace open.")
+            onShowToast("Chưa mở không gian làm việc nào.")
             return
         }
         scope.launch {
@@ -451,7 +451,7 @@ fun CodeEditorScreen(
         val sym = getSymbolUnderCursor()
         val dir = workspaceDir
         if (dir == null) {
-            onShowToast("No workspace open.")
+            onShowToast("Chưa mở không gian làm việc nào.")
             return
         }
         if (sym.isBlank()) {
@@ -577,7 +577,7 @@ fun CodeEditorScreen(
     fun runPaletteCommand(forTests: Boolean) {
         val dir = workspaceDir
         if (dir == null) {
-            onShowToast("No workspace open.")
+            onShowToast("Chưa mở không gian làm việc nào.")
             return
         }
         val command = detectPaletteBuildCommand(dir, forTests)
@@ -709,10 +709,10 @@ fun CodeEditorScreen(
     if (showDiscardDialog) {
         AlertDialog(
             onDismissRequest = { showDiscardDialog = false },
-            title = { Text("Unsaved changes") },
+            title = { Text("Thay đổi chưa lưu") },
             text = {
                 Text(
-                    "Save your changes to " + filePath.substringAfterLast('/') + " before closing?" +
+                    "Lưu thay đổi vào " + filePath.substringAfterLast('/') + " before closing?" +
                         if (secondaryDirty) " Pane 2 (" + secondaryFilePath.substringAfterLast('/') + ") has unsaved changes too — saving will include them." else ""
                 )
             },
@@ -739,7 +739,7 @@ fun CodeEditorScreen(
                             }
                         }
                     },
-                ) { Text("Save & close") }
+                ) { Text("Lưu & đóng") }
             },
             dismissButton = {
                 androidx.compose.material3.TextButton(
@@ -758,14 +758,14 @@ fun CodeEditorScreen(
     if (newFileDialogOpen) {
         AlertDialog(
             onDismissRequest = { newFileDialogOpen = false },
-            title = { Text("New file") },
+            title = { Text("Tệp mới") },
             text = {
                 OutlinedTextField(
                     value = newEntryName,
                     onValueChange = { newEntryName = it },
                     singleLine = true,
-                    label = { Text("File name") },
-                    placeholder = { Text("e.g. notes.txt") },
+                    label = { Text("Tên tệp") },
+                    placeholder = { Text("vd: notes.txt") },
                 )
             },
             confirmButton = {
@@ -785,14 +785,14 @@ fun CodeEditorScreen(
     if (newFolderDialogOpen) {
         AlertDialog(
             onDismissRequest = { newFolderDialogOpen = false },
-            title = { Text("New folder") },
+            title = { Text("Thư mục mới") },
             text = {
                 OutlinedTextField(
                     value = newEntryName,
                     onValueChange = { newEntryName = it },
                     singleLine = true,
-                    label = { Text("Folder name") },
-                    placeholder = { Text("e.g. docs") },
+                    label = { Text("Tên thư mục") },
+                    placeholder = { Text("vd: docs") },
                 )
             },
             confirmButton = {
@@ -815,7 +815,7 @@ fun CodeEditorScreen(
         val snapshot = remember { onCheckRuntimeHealth() }
         AlertDialog(
             onDismissRequest = { healthDialogOpen = false },
-            title = { Text("Runtime Health") },
+            title = { Text("Tình trạng môi trường") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("Storage: ${snapshot.storageStatus} — ${formatBytes(snapshot.storageUsableBytes)} free of ${formatBytes(snapshot.storageTotalBytes)}")
@@ -824,10 +824,10 @@ fun CodeEditorScreen(
                     }
                     Text("Rootfs: ${snapshot.rootfsStatus}")
                     if (snapshot.rootfsMissingPaths.isNotEmpty()) {
-                        Text("Missing: " + snapshot.rootfsMissingPaths.joinToString(", "))
+                        Text("Còn thiếu: " + snapshot.rootfsMissingPaths.joinToString(", "))
                     }
                     if (snapshot.rootfsCorruptedPaths.isNotEmpty()) {
-                        Text("Corrupted: " + snapshot.rootfsCorruptedPaths.joinToString(", "))
+                        Text("Bị hỏng: " + snapshot.rootfsCorruptedPaths.joinToString(", "))
                     }
                     Text("Memory: ${formatBytes(snapshot.memoryUsedBytes)} used of ${formatBytes(snapshot.memoryMaxBytes)} max")
                 }
@@ -845,10 +845,10 @@ fun CodeEditorScreen(
                 secondaryDiscardForClose = false
                 secondaryDiscardSwitchTo = null
             },
-            title = { Text("Pane 2 has unsaved changes") },
+            title = { Text("Khung 2 có thay đổi chưa lưu") },
             text = {
                 Text(
-                    "Save your changes to " + secondaryFilePath.substringAfterLast('/') +
+                    "Lưu thay đổi vào " + secondaryFilePath.substringAfterLast('/') +
                         " before " + if (switching) "switching files?" else "closing split view?"
                 )
             },
@@ -872,7 +872,7 @@ fun CodeEditorScreen(
                             secondaryDiscardSwitchTo = null
                         }
                     },
-                ) { Text("Save & continue") }
+                ) { Text("Lưu & tiếp tục") }
             },
             dismissButton = {
                 TextButton(
@@ -907,7 +907,7 @@ fun CodeEditorScreen(
                 Text("${activeReferences.size} usages found in workspace", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.height(12.dp))
                 if (activeReferences.isEmpty()) {
-                    Text("No external references found in open project files.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("Không tìm thấy tham chiếu nào trong dự án.", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 } else {
                     androidx.compose.foundation.lazy.LazyColumn {
                         items(activeReferences.size) { idx ->
@@ -947,7 +947,7 @@ fun CodeEditorScreen(
                 Text("Implementations of '${getSymbolUnderCursor()}'", style = MaterialTheme.typography.titleLarge)
                 Spacer(Modifier.height(8.dp))
                 if (activeImplementations.isEmpty()) {
-                    Text("No implementations found in workspace.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("Không tìm thấy triển khai nào trong dự án.", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 } else {
                     androidx.compose.foundation.lazy.LazyColumn {
                         items(activeImplementations.size) { idx ->
@@ -990,7 +990,7 @@ fun CodeEditorScreen(
                 Spacer(Modifier.height(8.dp))
                 Text("Incoming Callers (${activeCallers.size}):", fontWeight = FontWeight.Bold, fontSize = 13.sp)
                 if (activeCallers.isEmpty()) {
-                    Text("No incoming callers detected.", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("Không có hàm nào gọi tới.", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 } else {
                     activeCallers.take(6).forEach { caller ->
                         Surface(
@@ -1013,7 +1013,7 @@ fun CodeEditorScreen(
                 Spacer(Modifier.height(12.dp))
                 Text("Outgoing Calls (${activeCallees.size}):", fontWeight = FontWeight.Bold, fontSize = 13.sp)
                 if (activeCallees.isEmpty()) {
-                    Text("No outgoing calls detected.", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("Không có lệnh gọi đi nào.", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 } else {
                     activeCallees.take(6).forEach { callee ->
                         Surface(
@@ -1064,7 +1064,7 @@ fun CodeEditorScreen(
                     add(HeaderMenuItem("Command palette") { subScreen = EditorSubScreen.COMMANDS })
                     add(HeaderMenuItem("Diagnostics (${diagnostics.size})") { subScreen = EditorSubScreen.DIAGNOSTICS })
                     add(HeaderMenuItem("Go to definition") { subScreen = EditorSubScreen.SYMBOLS })
-                    add(HeaderMenuItem("Find references") { subScreen = EditorSubScreen.SYMBOLS })
+                    add(HeaderMenuItem("Tìm nơi tham chiếu") { subScreen = EditorSubScreen.SYMBOLS })
                     add(
                         HeaderMenuItem("Undo rename") {
                             scope.launch {
@@ -1074,8 +1074,8 @@ fun CodeEditorScreen(
                             }
                         },
                     )
-                    add(HeaderMenuItem("Find implementations") { subScreen = EditorSubScreen.SYMBOLS })
-                    add(HeaderMenuItem("Call hierarchy") { subScreen = EditorSubScreen.SYMBOLS })
+                    add(HeaderMenuItem("Tìm phần triển khai") { subScreen = EditorSubScreen.SYMBOLS })
+                    add(HeaderMenuItem("Cây gọi hàm") { subScreen = EditorSubScreen.SYMBOLS })
                     add(HeaderMenuItem("Fold/unfold block") { toggleFoldAtCursor() })
                     add(HeaderMenuItem("Fold all blocks (${foldableRanges.size})") { activeFolds = foldableRanges.toSet() })
                     add(HeaderMenuItem("Unfold all blocks") { activeFolds = emptySet() })
@@ -1084,7 +1084,7 @@ fun CodeEditorScreen(
                     }
                     add(HeaderMenuItem(if (wordWrap) "Word wrap: On" else "Word wrap: Off") { wordWrap = !wordWrap })
                     add(HeaderMenuItem("Symbol outline") { subScreen = EditorSubScreen.SYMBOLS })
-                    add(HeaderMenuItem("Go to line") { subScreen = EditorSubScreen.SYMBOLS })
+                    add(HeaderMenuItem("Tới dòng") { subScreen = EditorSubScreen.SYMBOLS })
                     if (openTabs.size > 1) {
                         add(HeaderMenuItem("Close other tabs") { onCloseOtherTabs(filePath) })
                         add(HeaderMenuItem("Close all tabs") { onCloseAllTabs() })
@@ -1222,7 +1222,7 @@ fun CodeEditorScreen(
                     shape = RoundedCornerShape(12.dp),
                 ) {
                     Text(
-                        "File limit note: Files over 1 MB open read only to keep the editor fast.",
+                        "Lưu ý: Tệp lớn hơn 1 MB sẽ mở chế độ chỉ đọc để giữ tốc độ mượt.",
                         Modifier.padding(11.dp),
                         fontSize = 12.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -1382,7 +1382,7 @@ fun CodeEditorScreen(
                                             onClick = { switchMenuOpen = true },
                                             contentPadding = PaddingValues(horizontal = 6.dp, vertical = 2.dp),
                                         ) {
-                                            Text("Switch tab", fontSize = 11.sp)
+                                            Text("Chuyển tab", fontSize = 11.sp)
                                         }
                                         AnimatedDropdownMenu(
                                             expanded = switchMenuOpen,
@@ -1461,7 +1461,7 @@ fun CodeEditorScreen(
 
             // E1: the HTML's explanatory row, below the code block.
             Text(
-                "Tap a line to edit / Hierarchy is tappable, parent blocks fold together",
+                "Chạm dòng để sửa / Có thể thu gọn khối lệnh",
                 Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp),
                 fontSize = 11.5.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -1583,7 +1583,7 @@ fun CodeEditorScreen(
                 }
                 EditorSubScreen.FIND -> {
                     // E2: every match offset (case-insensitive, non-overlapping,
-                    // inside the searched range when "Sel" is on), so the bar
+                    // inside the searched range when "Chọn" is on), so the bar
                     // can show the current position ("4 of 9") and list hits.
                     // Empty query shows no count.
                     val matchOffsets = if (find.isBlank()) emptyList() else buildList {
@@ -1664,7 +1664,7 @@ fun CodeEditorScreen(
                                         border = BorderStroke(1.dp, if (searchInSelection) PocketOrange else MaterialTheme.colorScheme.outlineVariant),
                                     ) {
                                         Text(
-                                            "Sel",
+                                            "Chọn",
                                             fontSize = 11.sp,
                                             fontWeight = if (searchInSelection) FontWeight.Bold else FontWeight.Normal,
                                             modifier = Modifier.padding(horizontal = 6.dp, vertical = 4.dp),
@@ -1674,7 +1674,7 @@ fun CodeEditorScreen(
                                 }
                             }
                             // Previous / Next are full text buttons on their own
-                            // row so "Previous" never clips at 360dp.
+                            // row so "Trước đó" never clips at 360dp.
                             Row(
                                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                                 verticalAlignment = Alignment.CenterVertically,
@@ -1684,7 +1684,7 @@ fun CodeEditorScreen(
                                     enabled = find.isNotBlank(),
                                     modifier = Modifier.weight(1f),
                                 ) {
-                                    Text("Previous", fontSize = 12.sp, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                                    Text("Trước đó", fontSize = 12.sp, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                                 }
                                 OutlinedButton(
                                     onClick = ::findNext,
@@ -1712,7 +1712,7 @@ fun CodeEditorScreen(
                                     onValueChange = { replace = it },
                                     modifier = Modifier.weight(1f),
                                     singleLine = true,
-                                    label = { Text("Replace with") },
+                                    label = { Text("Thay bằng") },
                                 )
                                 TextButton(onClick = ::replaceCurrent, enabled = find.isNotBlank() && !readOnly) { Text("Thay thế") }
                                 // §9.5: the replace-all button carries the real
@@ -1778,7 +1778,7 @@ fun CodeEditorScreen(
                             .padding(horizontal = 18.dp, vertical = 12.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        Text("Go to line", style = MaterialTheme.typography.titleMedium)
+                        Text("Tới dòng", style = MaterialTheme.typography.titleMedium)
                         Row(
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                             verticalAlignment = Alignment.CenterVertically,
@@ -1787,7 +1787,7 @@ fun CodeEditorScreen(
                                 value = lineInput,
                                 onValueChange = { lineInput = it.filter(Char::isDigit).take(7) },
                                 singleLine = true,
-                                label = { Text("Line number") },
+                                label = { Text("Số dòng") },
                                 keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(imeAction = ImeAction.Done),
                                 modifier = Modifier.weight(1f),
                             )
@@ -1797,9 +1797,9 @@ fun CodeEditorScreen(
                                     subScreen = EditorSubScreen.EDITOR
                                 },
                                 enabled = lineInput.toIntOrNull()?.let { it > 0 } == true,
-                            ) { Text("Go") }
+                            ) { Text("Đi") }
                         }
-                        Text("Symbol actions", style = MaterialTheme.typography.titleMedium)
+                        Text("Thao tác ký hiệu", style = MaterialTheme.typography.titleMedium)
                         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             TextButton(
                                 onClick = {
@@ -1808,28 +1808,28 @@ fun CodeEditorScreen(
                                 },
                                 modifier = Modifier.fillMaxWidth(),
                             ) {
-                                Text("Definition", modifier = Modifier.fillMaxWidth())
+                                Text("Định nghĩa", modifier = Modifier.fillMaxWidth())
                             }
                             TextButton(
                                 onClick = { findReferencesForSymbol() },
                                 modifier = Modifier.fillMaxWidth(),
                             ) {
-                                Text("Find references", modifier = Modifier.fillMaxWidth())
+                                Text("Tìm nơi tham chiếu", modifier = Modifier.fillMaxWidth())
                             }
                             TextButton(
                                 onClick = { findImplementationsForSymbol() },
                                 modifier = Modifier.fillMaxWidth(),
                             ) {
-                                Text("Find implementations", modifier = Modifier.fillMaxWidth())
+                                Text("Tìm phần triển khai", modifier = Modifier.fillMaxWidth())
                             }
                             TextButton(
                                 onClick = { showCallHierarchyForSymbol() },
                                 modifier = Modifier.fillMaxWidth(),
                             ) {
-                                Text("Call hierarchy", modifier = Modifier.fillMaxWidth())
+                                Text("Cây gọi hàm", modifier = Modifier.fillMaxWidth())
                             }
                         }
-                        Text("Outline", style = MaterialTheme.typography.titleMedium)
+                        Text("Cấu trúc tệp", style = MaterialTheme.typography.titleMedium)
                         Text(
                             symbols.size.toString() + " declarations in " + filePath,
                             fontSize = 12.sp,
@@ -1837,7 +1837,7 @@ fun CodeEditorScreen(
                         )
                         if (symbols.isEmpty()) {
                             Text(
-                                "No common class/function declarations detected.",
+                                "Không tìm thấy khai báo class/hàm nào.",
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         } else {
@@ -1856,7 +1856,7 @@ fun CodeEditorScreen(
                                         Column(Modifier.weight(1f)) {
                                             Text(symbol.name)
                                             Text(
-                                                "Line " + symbol.line,
+                                                "Dòng " + symbol.line,
                                                 fontSize = 11.sp,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                             )
@@ -1896,7 +1896,7 @@ fun CodeEditorScreen(
                     )
                     } else {
                         Text(
-                            "No workspace open.",
+                            "Chưa mở không gian làm việc nào.",
                             modifier = Modifier.padding(18.dp),
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -1918,7 +1918,7 @@ fun CodeEditorScreen(
                                 modifier = Modifier.padding(vertical = 16.dp),
                             ) {
                                 Icon(Icons.Default.Check, contentDescription = null, tint = MaterialTheme.colorScheme.onSurface)
-                                Text("No syntax errors or warnings detected in file.", color = MaterialTheme.colorScheme.onSurface)
+                                Text("Không phát hiện lỗi cú pháp hay cảnh báo nào.", color = MaterialTheme.colorScheme.onSurface)
                             }
                         } else {
                             diagnostics.forEach { diag ->
@@ -2251,7 +2251,7 @@ private fun statusText(
     val line = beforeCursor.count { it == '\n' } + 1
     val column = cursor - beforeCursor.lastIndexOf('\n')
     return buildString {
-        append("Line ")
+        append("Dòng ")
         append(line)
         append(", column ")
         append(column)

@@ -90,7 +90,7 @@ fun FileEntryContextMenu(
     ) {
         if (entry.isDirectory) {
             DropdownMenuItem(
-                text = { Text("New file inside") },
+                text = { Text("Tệp mới trong") },
                 leadingIcon = { Icon(Icons.AutoMirrored.Filled.NoteAdd, contentDescription = null, Modifier.size(18.dp)) },
                 onClick = {
                     expanded = false
@@ -98,7 +98,7 @@ fun FileEntryContextMenu(
                 },
             )
             DropdownMenuItem(
-                text = { Text("New folder inside") },
+                text = { Text("Thư mục mới trong") },
                 leadingIcon = { Icon(Icons.Default.CreateNewFolder, contentDescription = null, Modifier.size(18.dp)) },
                 onClick = {
                     expanded = false
@@ -107,7 +107,7 @@ fun FileEntryContextMenu(
             )
         } else {
             DropdownMenuItem(
-                text = { Text("Duplicate") },
+                text = { Text("Nhân bản") },
                 leadingIcon = { Icon(Icons.Default.ContentCopy, contentDescription = null, Modifier.size(18.dp)) },
                 onClick = {
                     expanded = false
@@ -126,7 +126,7 @@ fun FileEntryContextMenu(
         )
 
         DropdownMenuItem(
-            text = { Text("Move to...") },
+            text = { Text("Di chuyển tới...") },
             leadingIcon = { Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null, Modifier.size(18.dp)) },
             onClick = {
                 expanded = false
@@ -135,7 +135,7 @@ fun FileEntryContextMenu(
         )
 
         DropdownMenuItem(
-            text = { Text("Copy relative path") },
+            text = { Text("Sao chép đường dẫn tương đối") },
             leadingIcon = { Icon(Icons.Default.ContentCopy, contentDescription = null, Modifier.size(18.dp)) },
             onClick = {
                 expanded = false
@@ -181,7 +181,7 @@ fun CreateFileDialog(
                     value = fileName,
                     onValueChange = { fileName = it.trim() },
                     singleLine = true,
-                    label = { Text("File name (e.g. Main.kt)") },
+                    label = { Text("Tên tệp (vd: Main.kt)") },
                     shape = RoundedCornerShape(10.dp),
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -234,7 +234,7 @@ fun CreateFolderDialog(
                     value = folderName,
                     onValueChange = { folderName = it.trim() },
                     singleLine = true,
-                    label = { Text("Folder name (e.g. models)") },
+                    label = { Text("Tên thư mục (vd: models)") },
                     shape = RoundedCornerShape(10.dp),
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -288,7 +288,7 @@ fun RenameEntryDialog(
                     value = newName,
                     onValueChange = { newName = it.trim() },
                     singleLine = true,
-                    label = { Text("New name") },
+                    label = { Text("Tên mới") },
                     shape = RoundedCornerShape(10.dp),
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -362,7 +362,7 @@ fun DeleteEntryDialog(
 /**
  * Dialog to move a file or folder to a new path.
  *
- * G7: the destination is a "Move to" folder-picker list — the project
+ * G7: the destination is a "Di chuyển tới" folder-picker list — the project
  * root plus the real sibling folders the caller passes in
  * ([siblingFolders], project-root-relative paths of the directories
  * sharing the entry's parent; "" is the project root). The caller must
@@ -392,7 +392,7 @@ fun MoveEntryDialog(
                     fontFamily = FontFamily.Monospace,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                Text("Move to", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                Text("Di chuyển tới", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                 val destinations = listOf("" to "Project root") + siblingFolders.map { it to it }
                 destinations.forEach { (folder, label) ->
                     val selected = targetPath.trim('/') == folder.trim('/')
@@ -415,12 +415,12 @@ fun MoveEntryDialog(
                     value = newName,
                     onValueChange = { newName = it.trim() },
                     singleLine = true,
-                    label = { Text("New name") },
+                    label = { Text("Tên mới") },
                     shape = RoundedCornerShape(10.dp),
                     modifier = Modifier.fillMaxWidth(),
                 )
                 Text(
-                    "Imports that point to this file will be updated in the same commit.",
+                    "Các dòng import trỏ tới tệp này sẽ được cập nhật cùng lúc.",
                     fontSize = 12.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -491,13 +491,13 @@ fun GitOperationsDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Git Operations") },
+        title = { Text("Thao tác Git") },
         text = {
             Column(
                 modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                Text("Repository Status & Diff:", fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                Text("Trạng thái & khác biệt repo:", fontWeight = FontWeight.Bold, fontSize = 12.sp)
                 // Medium: buttons disabled during Git work, but no spinner
                 // was ever rendered — the dialog looked frozen.
                 if (loading) {
@@ -506,7 +506,7 @@ fun GitOperationsDialog(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
-                        Text("Working…", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("Đang xử lý…", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
                 Surface(
@@ -582,7 +582,7 @@ fun GitOperationsDialog(
                         },
                         modifier = Modifier.weight(1f),
                     ) {
-                        Text("Branches", fontSize = 11.sp, maxLines = 1)
+                        Text("Các nhánh", fontSize = 11.sp, maxLines = 1)
                     }
                 }
 
@@ -595,7 +595,7 @@ fun GitOperationsDialog(
                         enabled = !loading,
                         modifier = Modifier.weight(1f)
                     ) {
-                        Text("Push", fontSize = 11.sp, maxLines = 1)
+                        Text("Đẩy lên (Push)", fontSize = 11.sp, maxLines = 1)
                     }
                     OutlinedButton(
                         onClick = {
@@ -608,7 +608,7 @@ fun GitOperationsDialog(
                         enabled = !loading,
                         modifier = Modifier.weight(1f)
                     ) {
-                        Text("Pull", fontSize = 11.sp, maxLines = 1)
+                        Text("Kéo về (Pull)", fontSize = 11.sp, maxLines = 1)
                     }
                 }
 
@@ -617,17 +617,17 @@ fun GitOperationsDialog(
                         onClick = onOpenIssues,
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text("Issues & PRs", fontSize = 11.sp, maxLines = 1)
+                        Text("Issue & PR", fontSize = 11.sp, maxLines = 1)
                     }
                 }
 
                 HorizontalDivider()
 
-                Text("Commit Changes:", fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                Text("Lưu thay đổi (Commit):", fontWeight = FontWeight.Bold, fontSize = 12.sp)
                 OutlinedTextField(
                     value = commitMessage,
                     onValueChange = { commitMessage = it },
-                    label = { Text("Commit message") },
+                    label = { Text("Nội dung commit") },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -645,16 +645,16 @@ fun GitOperationsDialog(
                     enabled = commitMessage.isNotBlank() && !loading,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
-                    Text("Commit all")
+                    Text("Commit tất cả")
                 }
 
                 HorizontalDivider()
 
-                Text("Branch / Checkout:", fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                Text("Nhánh / Chuyển nhánh:", fontWeight = FontWeight.Bold, fontSize = 12.sp)
                 OutlinedTextField(
                     value = branchName,
                     onValueChange = { branchName = it.trim() },
-                    label = { Text("Branch name") },
+                    label = { Text("Tên nhánh") },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -675,7 +675,7 @@ fun GitOperationsDialog(
                         enabled = branchName.isNotBlank() && !loading,
                         modifier = Modifier.weight(1f),
                     ) {
-                        Text("Checkout", fontSize = 11.sp)
+                        Text("Chuyển nhánh", fontSize = 11.sp)
                     }
                     Button(
                         onClick = {
@@ -690,7 +690,7 @@ fun GitOperationsDialog(
                         enabled = branchName.isNotBlank() && !loading,
                         modifier = Modifier.weight(1f),
                     ) {
-                        Text("New Branch", fontSize = 11.sp)
+                        Text("Nhánh mới", fontSize = 11.sp)
                     }
                 }
             }
@@ -705,8 +705,8 @@ fun GitOperationsDialog(
     if (showPushConfirm) {
         AlertDialog(
             onDismissRequest = { showPushConfirm = false },
-            title = { Text("Push commits to remote?") },
-            text = { Text("Push the current branch's commits to the remote repository.") },
+            title = { Text("Đẩy commit lên máy chủ từ xa?") },
+            text = { Text("Đẩy các commit của nhánh hiện tại lên repo từ xa.") },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -714,7 +714,7 @@ fun GitOperationsDialog(
                         loading = true
                         onPush(true, handlePushResult)
                     },
-                ) { Text("Push") }
+                ) { Text("Đẩy lên (Push)") }
             },
             dismissButton = {
                 TextButton(onClick = { showPushConfirm = false }) { Text("Huỷ") }

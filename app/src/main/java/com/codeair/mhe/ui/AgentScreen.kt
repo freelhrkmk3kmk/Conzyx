@@ -2148,10 +2148,10 @@ private fun AgentProviderCard(
                         OutlinedTextField(
                             value = customHeaders,
                             onValueChange = onCustomHeaders,
-                            label = { Text("Custom headers") },
+                            label = { Text("Tiêu đề tùy chỉnh (Headers)") },
                             placeholder = { Text("X-Custom-Header: value") },
                             supportingText = {
-                                Text("Optional. One Name: value per line, sent on every provider call.")
+                                Text("Tùy chọn. Mỗi dòng 1 cặp Ten: gia_tri gửi kèm mỗi yêu cầu.")
                             },
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(12.dp),
@@ -2165,7 +2165,7 @@ private fun AgentProviderCard(
                                 label = { Text("Thứ tự nhà cung cấp") },
                                 placeholder = { Text("exacto, together") },
                                 supportingText = {
-                                    Text("Optional OpenRouter provider slugs, separated by commas and tried in order.")
+                                    Text("Danh sách nhà cung cấp OpenRouter (tùy chọn), cách nhau bằng dấu phẩy.")
                                 },
                                 singleLine = true,
                                 modifier = Modifier.fillMaxWidth(),
@@ -2238,7 +2238,7 @@ private fun AgentProviderCard(
                 )
             } else {
                 Text(
-                    "Run `claude setup-token` on a computer signed in to your Claude subscription, then save the generated token below.",
+                    "Chạy `claude setup-token` trên máy tính đã đăng nhập Claude, sau đó dán token vào đây.",
                     fontSize = 12.sp,
                     lineHeight = 17.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -2328,7 +2328,7 @@ private fun AgentProviderCard(
                                 ) {
                                     Column(Modifier.weight(1f)) {
                                         Text(key.name, fontWeight = FontWeight.Medium, fontSize = 13.sp)
-                                        Text(if (key.isActive) "Active" else "Tap to activate", fontSize = 10.sp, color = if (key.isActive) PocketOrange else MaterialTheme.colorScheme.onSurfaceVariant)
+                                        Text(if (key.isActive) "Đang hoạt động" else "Tap to activate", fontSize = 10.sp, color = if (key.isActive) PocketOrange else MaterialTheme.colorScheme.onSurfaceVariant)
                                     }
                                     AgentSelectionDot(key.isActive)
                                     IconButton(onClick = { onRemoveKey(key.id) }) {
@@ -2502,7 +2502,7 @@ private fun AgentCodexCard(
     ) {
         Text("Codex CLI", fontWeight = FontWeight.Bold, fontSize = 15.sp)
         Text(
-            "OpenAI Codex CLI — full agentic coding (file edits, terminal) via your OpenAI API key. Installed with npm in the Linux guest.",
+            "OpenAI Codex CLI — lập trình tự động bằng OpenAI API key, cài qua npm trong Linux.",
             fontSize = 12.sp,
             lineHeight = 17.sp,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -2566,7 +2566,7 @@ private fun AgentCodexCard(
         }
 
         Text(
-            "Your key is stored encrypted in Android secure storage and passed to the CLI through its process environment. Codex runs the official codex exec CLI in the Linux guest.",
+            "API key được mã hóa an toàn trên Android và truyền qua biến môi trường cho Codex.",
             fontSize = 11.sp,
             lineHeight = 15.sp,
             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
@@ -2722,7 +2722,7 @@ private fun AgentCustomCard(
         }
 
         Text(
-            "Custom chats directly via your API. For code execution (file edits, terminal), install Claude Code or DeepSeek.",
+            "Chat trực tiếp qua API riêng. Để sửa tệp/chạy lệnh, cài thêm Claude Code hoặc DeepSeek.",
             fontSize = 11.sp,
             lineHeight = 15.sp,
             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),

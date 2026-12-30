@@ -98,7 +98,7 @@ fun SmartNotificationsScreen(
             if (runTitle == null) {
                 item {
                     Text(
-                        "No run has happened yet. Run summaries and alerts will appear here after the first agent run.",
+                        "Chưa có lượt chạy nào. Tóm tắt sẽ hiện sau lần chạy đầu tiên.",
                         fontSize = 13.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(vertical = 24.dp),
@@ -118,7 +118,7 @@ fun SmartNotificationsScreen(
                                     modifier = Modifier.size(8.dp).background(MaterialTheme.colorScheme.primary, CircleShape),
                                 )
                                 Spacer(Modifier.width(8.dp))
-                                Text("Run summary", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                                Text("Tóm tắt lượt chạy", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                                 if (runTimeLabel != null) {
                                     Text(runTimeLabel, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, softWrap = false)
                                 }
@@ -148,7 +148,7 @@ fun SmartNotificationsScreen(
                                     modifier = Modifier.size(8.dp).background(MaterialTheme.colorScheme.primary, CircleShape),
                                 )
                                 Spacer(Modifier.width(8.dp))
-                                Text("Needs you", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                                Text("Cần bạn duyệt", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                                 if (needsYouTimeLabel != null) {
                                     Text(needsYouTimeLabel, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, softWrap = false)
                                 }
@@ -165,7 +165,7 @@ fun SmartNotificationsScreen(
                                     shape = RoundedCornerShape(10.dp),
                                     colors = ButtonDefaults.buttonColors(containerColor = PocketOrange, contentColor = Color.Black),
                                 ) {
-                                    Text("Open run", maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                                    Text("Mở lượt chạy", maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                                 }
                             }
                         }
@@ -177,7 +177,7 @@ fun SmartNotificationsScreen(
                     modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text("Group step updates", fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f), maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                    Text("Gộp cập nhật từng bước", fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f), maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                     Switch(
                         checked = groupSteps,
                         onCheckedChange = { checked ->

@@ -255,7 +255,7 @@ fun ScratchpadCard(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     Text(
-                        "Task Scratchpad",
+                        "Ghi chú tác vụ",
                         fontSize = 13.sp,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface,
@@ -518,7 +518,7 @@ fun RoadmapCard(
                     )
                     Spacer(Modifier.width(4.dp))
                     Text(
-                        "All steps completed",
+                        "Đã hoàn tất tất cả các bước",
                         fontSize = 11.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.primary,
@@ -542,7 +542,7 @@ fun RoadmapCard(
                             modifier = Modifier.size(13.dp),
                         )
                         Spacer(Modifier.width(4.dp))
-                        Text("Add Note", fontSize = 11.sp, maxLines = 1)
+                        Text("Thêm ghi chú", fontSize = 11.sp, maxLines = 1)
                     }
 
                     Button(
@@ -560,7 +560,7 @@ fun RoadmapCard(
                             modifier = Modifier.size(14.dp),
                         )
                         Spacer(Modifier.width(4.dp))
-                        Text("Approve & Build", fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                        Text("Duyệt & Build", fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1)
                     }
                 }
             }
@@ -728,14 +728,14 @@ fun AddRoadmapCommentDialog(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    "Provide custom instructions, edge cases, or adjustments. The AI will strictly follow your guidance when building.",
+                    "Nhập hướng dẫn riêng hoặc trường hợp đặc biệt. AI sẽ bám sát khi thực hiện.",
                     fontSize = 12.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 OutlinedTextField(
                     value = text,
                     onValueChange = { text = it },
-                    placeholder = { Text("e.g. Ensure backward compatibility with existing API...", fontSize = 12.sp) },
+                    placeholder = { Text("vd: Giữ tương thích ngược với API hiện tại...", fontSize = 12.sp) },
                     modifier = Modifier.fillMaxWidth(),
                     maxLines = 4,
                 )
@@ -750,7 +750,7 @@ fun AddRoadmapCommentDialog(
                 },
                 enabled = text.isNotBlank(),
             ) {
-                Text("Add Note")
+                Text("Thêm ghi chú")
             }
         },
         dismissButton = {
@@ -864,7 +864,7 @@ fun EngineeringStateBanner(
                 ) {
                     Icon(
                         imageVector = Icons.Default.Close,
-                        contentDescription = "Dismiss",
+                        contentDescription = "Bỏ qua",
                         modifier = Modifier.size(14.dp),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -883,7 +883,7 @@ fun EngineeringStateBanner(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
-                        Text("Revert Baseline", fontSize = 10.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onErrorContainer)
+                        Text("Khôi phục mốc gốc", fontSize = 10.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onErrorContainer)
                     }
                 }
             }
@@ -910,7 +910,7 @@ fun AgentActivityTimelineDialog(
     }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Agent activity", fontWeight = FontWeight.SemiBold) },
+        title = { Text("Hoạt động tác nhân AI", fontWeight = FontWeight.SemiBold) },
         text = {
             Column(
                 modifier = Modifier
@@ -920,7 +920,7 @@ fun AgentActivityTimelineDialog(
             ) {
                 if (history.isEmpty()) {
                     Text(
-                        "No activity recorded for this task yet.",
+                        "Chưa có hoạt động nào cho tác vụ này.",
                         fontSize = 13.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

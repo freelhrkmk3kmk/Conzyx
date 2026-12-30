@@ -240,7 +240,7 @@ class MetaAutomationViewModel(application: Application) : AndroidViewModel(appli
             setGoLiveStep(4, MetaGoLiveStepState.RUNNING, "Starting the worker…")
             startWorker(
                 onStarted = {
-                    setGoLiveStep(4, MetaGoLiveStepState.DONE, "Live")
+                    setGoLiveStep(4, MetaGoLiveStepState.DONE, "Trực tiếp")
                     _state.update { it.copy(goLiveRunning = false, goLiveFailedStep = null) }
                 },
                 onFailed = {
@@ -468,7 +468,7 @@ class MetaAutomationViewModel(application: Application) : AndroidViewModel(appli
                 startForegroundSession()
                 RuntimeTaskController.registerStop(MetaAutomationRunner.SESSION_ID) { stopFromNotification() }
                 startPolling()
-                setGoLiveStep(4, MetaGoLiveStepState.DONE, "Live")
+                setGoLiveStep(4, MetaGoLiveStepState.DONE, "Trực tiếp")
                 onStarted()
             }
             .onFailure { error ->

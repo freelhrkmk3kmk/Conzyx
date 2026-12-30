@@ -328,7 +328,7 @@ private fun TrickStreakScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         TextButton(onClick = onBack, modifier = Modifier.align(Alignment.Start)) {
-            Text("‹ Back", maxLines = 1, softWrap = false)
+            Text("‹ Quay lại", maxLines = 1, softWrap = false)
         }
         Box(
             modifier = Modifier.fillMaxWidth()
@@ -340,7 +340,7 @@ private fun TrickStreakScreen(
             contentAlignment = Alignment.Center,
         ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text("🔥 TRICK STREAK", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 1, softWrap = false)
+                Text("🔥 CHUỖI MẸO", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 1, softWrap = false)
                 Text("$streak", fontSize = 84.sp, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 1, softWrap = false)
                 Text("$streak Day Trick Streak!", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 1, softWrap = false)
                 Text(
@@ -441,7 +441,7 @@ fun TricksScreen(onOpenDrawer: () -> Unit = {}) {
         if (isNewStreakDay) celebrationStreak = currentStreak(store.loadRunDays())
     }
 
-    // Repo watcher "Try it": a real on-demand check of the trick's repo
+    // Repo watcher "Thử ngay": a real on-demand check of the trick's repo
     // workflows (unauthenticated, so public repos only). With no repo
     // picked there is nothing to check — open the detail instead.
     fun checkRepoWatcher(trick: Trick) {
@@ -620,7 +620,7 @@ fun TricksScreen(onOpenDrawer: () -> Unit = {}) {
                     route = "detail"
                 },
                 onTryTrick = { trick ->
-                    // "Try it" runs the tapped trick's own action: the daily
+                    // "Thử ngay" runs the tapped trick's own action: the daily
                     // report builds a report, the repo watcher checks the
                     // repo's workflows now. Auto reply has no safe on-demand
                     // run, so it opens the detail instead.
@@ -675,7 +675,7 @@ private fun TricksListScreen(
                         modifier = Modifier.weight(1f),
                     ) {
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text("Tricks built", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, softWrap = false)
+                            Text("Mẹo đã tạo", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, softWrap = false)
                             Text("${tricks.size}", fontSize = 22.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
                             Text("Across $projectCount ${if (projectCount == 1) "project" else "projects"}", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, softWrap = false)
                         }
@@ -686,9 +686,9 @@ private fun TricksListScreen(
                         modifier = Modifier.weight(1f),
                     ) {
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text("Trick streak", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, softWrap = false)
+                            Text("Chuỗi mẹo", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, softWrap = false)
                             Text("🔥 $streak ${if (streak == 1) "day" else "days"}", fontSize = 22.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
-                            Text("Build again tomorrow", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, softWrap = false)
+                            Text("Tiếp tục vào ngày mai", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, softWrap = false)
                         }
                     }
                 }
@@ -731,11 +731,11 @@ private fun TricksListScreen(
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         Column(Modifier.padding(16.dp)) {
-                            Text("Trick of the day", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, softWrap = false)
+                            Text("Mẹo hôm nay", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, softWrap = false)
                             Spacer(Modifier.height(4.dp))
                             Text(trick.name, fontSize = 17.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                             Text(
-                                "Watches your repo and flags failing workflows the moment they break.",
+                                "Theo dõi repo và cảnh báo ngay khi workflow lỗi.",
                                 fontSize = 13.sp,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 maxLines = 2,
@@ -750,7 +750,7 @@ private fun TricksListScreen(
                                     modifier = Modifier.clickable { onTryTrick(trick) },
                                 ) {
                                     Text(
-                                        "Try it",
+                                        "Thử ngay",
                                         fontSize = 11.sp,
                                         fontWeight = FontWeight.Bold,
                                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
@@ -767,7 +767,7 @@ private fun TricksListScreen(
             item {
                 val badges = trickBadgeStates(tricks.size, streak)
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Trick badges", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, softWrap = false)
+                    Text("Huy hiệu mẹo", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, softWrap = false)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                         badges.take(2).forEach { badge ->
                             TrickBadge(badge, modifier = Modifier.weight(1f))
@@ -782,7 +782,7 @@ private fun TricksListScreen(
             }
 
             item {
-                Text("My Tricks", fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+                Text("Mẹo của tôi", fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
             }
 
             items(tricks, key = { it.id }) { trick ->
@@ -813,7 +813,7 @@ private fun TricksListScreen(
                             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
                         ) {
                             Text(
-                                if (trick.enabled) "Live" else "Paused",
+                                if (trick.enabled) "Trực tiếp" else "Paused",
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold,
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
@@ -832,7 +832,7 @@ private fun TricksListScreen(
                     contentPadding = PaddingValues(vertical = 12.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = PocketOrange, contentColor = Color.Black),
                 ) {
-                    Text("New trick", maxLines = 1, softWrap = false)
+                    Text("Mẹo mới", maxLines = 1, softWrap = false)
                 }
                 Spacer(Modifier.height(8.dp))
             }
@@ -909,7 +909,7 @@ private fun TrickDetailScreen(
     if (showDeleteConfirm) {
         AlertDialog(
             onDismissRequest = { showDeleteConfirm = false },
-            title = { Text("Delete trick?", maxLines = 1, softWrap = false) },
+            title = { Text("Xoá mẹo này?", maxLines = 1, softWrap = false) },
             text = { Text("This removes ${trick.name}. You can build it again later.") },
             confirmButton = {
                 TextButton(onClick = { showDeleteConfirm = false; onDelete() }) {
@@ -928,9 +928,9 @@ private fun TrickDetailScreen(
         ConzyxHeader(
             onMenuClick = onOpenDrawer,
             menuItems = listOf(
-                HeaderMenuItem("Edit trick") { onEdit() },
+                HeaderMenuItem("Sửa mẹo") { onEdit() },
                 HeaderMenuItem("Run now") { onRun() },
-                HeaderMenuItem("Delete trick") { onDelete() },
+                HeaderMenuItem("Xoá mẹo") { onDelete() },
             ),
             onBack = onBack,
         )
@@ -975,7 +975,7 @@ private fun TrickDetailScreen(
                             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
                         ) {
                             Text(
-                                if (trick.enabled) "Live" else "Off",
+                                if (trick.enabled) "Trực tiếp" else "Off",
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 11.sp,
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
@@ -992,7 +992,7 @@ private fun TrickDetailScreen(
             item {
                 Surface(shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.surfaceVariant, modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("How it works", fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+                        Text("Cách hoạt động", fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
                         val trigger = trick.trigger.ifBlank {
                             when (trick.template) {
                                 TrickTemplate.DAILY_REPORT -> "You run it from Tricks"
@@ -1013,15 +1013,15 @@ private fun TrickDetailScreen(
                             "${trick.template.label} template, runs on this device"
                         }
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                            Text("Trigger", fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, softWrap = false)
+                            Text("Kích hoạt", fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, softWrap = false)
                             Text(trigger, fontSize = 14.sp, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).padding(start = 8.dp))
                         }
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                            Text("Action", fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, softWrap = false)
+                            Text("Hành động", fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, softWrap = false)
                             Text(action, fontSize = 14.sp, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).padding(start = 8.dp))
                         }
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                            Text("Built with", fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, softWrap = false)
+                            Text("Xây dựng bằng", fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, softWrap = false)
                             Text(
                                 builtWith,
                                 fontSize = 14.sp,
@@ -1035,7 +1035,7 @@ private fun TrickDetailScreen(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Text("Runs so far", fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, softWrap = false)
+                            Text("Số lượt đã chạy", fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, softWrap = false)
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 // No error counter is stored for tricks, so
                                 // none is claimed — only the real run count.
@@ -1053,7 +1053,7 @@ private fun TrickDetailScreen(
                                         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
                                     ) {
                                         Text(
-                                            "Active",
+                                            "Đang hoạt động",
                                             fontSize = 11.sp,
                                             fontWeight = FontWeight.Bold,
                                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
@@ -1071,21 +1071,21 @@ private fun TrickDetailScreen(
                 item {
                     Surface(shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.surfaceVariant, modifier = Modifier.fillMaxWidth()) {
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text("How it works", fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+                            Text("Cách hoạt động", fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
                             if (trick.trigger.isNotBlank()) {
                                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                                    Text("Trigger", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, softWrap = false)
+                                    Text("Kích hoạt", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, softWrap = false)
                                     Text(trick.trigger, fontSize = 13.sp, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                                 }
                             }
                             if (trick.action.isNotBlank()) {
                                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                                    Text("Action", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, softWrap = false)
+                                    Text("Hành động", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, softWrap = false)
                                     Text(trick.action, fontSize = 13.sp, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                                 }
                             }
                             if (trick.steps.isNotEmpty()) {
-                                Text("Saved steps", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, softWrap = false)
+                                Text("Các bước đã lưu", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, softWrap = false)
                                 trick.steps.forEachIndexed { index, step ->
                                     Text("${index + 1}. $step", fontSize = 13.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
                                 }
@@ -1098,20 +1098,20 @@ private fun TrickDetailScreen(
                 Surface(shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.surfaceVariant, modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                            Text("Active", fontSize = 14.sp, maxLines = 1, softWrap = false)
+                            Text("Đang hoạt động", fontSize = 14.sp, maxLines = 1, softWrap = false)
                             Switch(checked = trick.enabled, onCheckedChange = onToggle)
                         }
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                            Text("Runs", fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, softWrap = false)
+                            Text("Lượt chạy", fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, softWrap = false)
                             Text("${trick.runs}", fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
                         }
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                            Text("Created", fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, softWrap = false)
+                            Text("Đã tạo", fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, softWrap = false)
                             Text(formatDate(trick.createdAtMillis), fontSize = 14.sp, maxLines = 1, softWrap = false)
                         }
                         if (trick.target.isNotBlank()) {
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                                Text("Watching", fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, softWrap = false)
+                                Text("Đang theo dõi", fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, softWrap = false)
                                 Text(trick.target, fontSize = 14.sp, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                             }
                         }
@@ -1128,7 +1128,7 @@ private fun TrickDetailScreen(
                         contentPadding = PaddingValues(vertical = 12.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = PocketOrange, contentColor = Color.Black),
                     ) {
-                        Text("Run trick", maxLines = 1, softWrap = false)
+                        Text("Chạy mẹo", maxLines = 1, softWrap = false)
                     }
                 }
             }
@@ -1142,7 +1142,7 @@ private fun TrickDetailScreen(
                         contentColor = MaterialTheme.colorScheme.onSurface,
                     ),
                 ) {
-                    Text("Edit trick", maxLines = 1, softWrap = false)
+                    Text("Sửa mẹo", maxLines = 1, softWrap = false)
                 }
                 Spacer(Modifier.height(4.dp))
             }
@@ -1153,7 +1153,7 @@ private fun TrickDetailScreen(
                 ) {
                     Icon(Icons.Default.Delete, null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text("Delete trick", color = MaterialTheme.colorScheme.error, maxLines = 1, softWrap = false)
+                    Text("Xoá mẹo", color = MaterialTheme.colorScheme.error, maxLines = 1, softWrap = false)
                 }
                 Spacer(Modifier.height(8.dp))
             }
@@ -1219,10 +1219,10 @@ private fun BuildTrickScreen(
     if (showChatPicker) {
         AlertDialog(
             onDismissRequest = { showChatPicker = false },
-            title = { Text("Choose a chat", maxLines = 1, softWrap = false) },
+            title = { Text("Chọn cuộc trò chuyện", maxLines = 1, softWrap = false) },
             text = {
                 if (pastChats.isEmpty()) {
-                    Text("No past chats yet — start a chat first.")
+                    Text("Chưa có cuộc trò chuyện cũ — hãy bắt đầu chat trước.")
                 } else {
                     LazyColumn(
                         modifier = Modifier.fillMaxWidth().heightIn(max = 350.dp),
@@ -1251,7 +1251,7 @@ private fun BuildTrickScreen(
     if (showTriggerPicker) {
         AlertDialog(
             onDismissRequest = { showTriggerPicker = false },
-            title = { Text("Trigger", maxLines = 1, softWrap = false) },
+            title = { Text("Kích hoạt", maxLines = 1, softWrap = false) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     trickTriggers.forEach { option ->
@@ -1274,7 +1274,7 @@ private fun BuildTrickScreen(
     if (showActionPicker) {
         AlertDialog(
             onDismissRequest = { showActionPicker = false },
-            title = { Text("Action", maxLines = 1, softWrap = false) },
+            title = { Text("Hành động", maxLines = 1, softWrap = false) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     trickActions.forEach { option ->
@@ -1308,7 +1308,7 @@ private fun BuildTrickScreen(
         ) {
             item {
                 Text(
-                    "Turn a repeated task into a trick you can run again in one tap.",
+                    "Biến việc lặp lại thành 1 mẹo chạy chỉ với 1 chạm.",
                     fontSize = 14.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -1317,13 +1317,13 @@ private fun BuildTrickScreen(
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
-                    label = { Text("Trick name", maxLines = 1, softWrap = false) },
+                    label = { Text("Tên mẹo", maxLines = 1, softWrap = false) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
             item {
-                Text("Start from", fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+                Text("Bắt đầu từ", fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
             }
             item {
                 Surface(
@@ -1337,8 +1337,8 @@ private fun BuildTrickScreen(
                         }
                         Spacer(Modifier.width(8.dp))
                         Column(Modifier.weight(1f)) {
-                            Text("A chat that worked", fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
-                            Text("Save the steps as a trick", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                            Text("Cuộc trò chuyện hiệu quả", fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                            Text("Lưu các bước thành mẹo", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                         }
                     }
                 }
@@ -1355,8 +1355,8 @@ private fun BuildTrickScreen(
                         }
                         Spacer(Modifier.width(8.dp))
                         Column(Modifier.weight(1f)) {
-                            Text("Blank trick", fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
-                            Text("Pick a trigger and an action", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                            Text("Mẹo trống", fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                            Text("Chọn điều kiện kích hoạt và hành động", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                         }
                     }
                 }
@@ -1365,7 +1365,7 @@ private fun BuildTrickScreen(
                 item {
                     if (pastChats.isEmpty()) {
                         Text(
-                            "No past chats yet — start a chat first.",
+                            "Chưa có cuộc trò chuyện cũ — hãy bắt đầu chat trước.",
                             fontSize = 13.sp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -1377,9 +1377,9 @@ private fun BuildTrickScreen(
                         ) {
                             Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Column(Modifier.weight(1f)) {
-                                    Text("Chat that worked", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, softWrap = false)
+                                    Text("Chat hiệu quả", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, softWrap = false)
                                     Text(
-                                        selectedChat?.let { "${it.projectName} · ${it.title}" } ?: "Choose a chat",
+                                        selectedChat?.let { "${it.projectName} · ${it.title}" } ?: "Chọn cuộc trò chuyện",
                                         fontSize = 15.sp,
                                         fontWeight = FontWeight.SemiBold,
                                         maxLines = 1,
@@ -1410,7 +1410,7 @@ private fun BuildTrickScreen(
                 ) {
                     Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
-                            Text("Trigger", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, softWrap = false)
+                            Text("Kích hoạt", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, softWrap = false)
                             Text(trigger, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                         }
                         Text("›", fontSize = 20.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -1425,7 +1425,7 @@ private fun BuildTrickScreen(
                 ) {
                     Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
-                            Text("Action", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, softWrap = false)
+                            Text("Hành động", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, softWrap = false)
                             Text(action, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                         }
                         Text("›", fontSize = 20.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -1437,7 +1437,7 @@ private fun BuildTrickScreen(
                     OutlinedTextField(
                         value = target,
                         onValueChange = { target = it },
-                        label = { Text("Repo owner/name", maxLines = 1, softWrap = false) },
+                        label = { Text("Chủ repo/tên repo", maxLines = 1, softWrap = false) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
                     )
@@ -1475,7 +1475,7 @@ private fun BuildTrickScreen(
                 }
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    "Saved tricks appear in My Tricks and count toward your badges.",
+                    "Mẹo đã lưu sẽ hiện trong Mẹo của tôi.",
                     fontSize = 12.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

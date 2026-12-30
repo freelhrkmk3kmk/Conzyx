@@ -408,7 +408,7 @@ private fun PermissionsSlide(
             subtitle = "Set app battery usage to Unrestricted",
             granted = batteryUnrestricted,
             grantedLabel = "Unrestricted",
-            actionLabel = "Open",
+            actionLabel = "Mở",
             onAction = {
                 context.startActivity(
                     android.content.Intent(android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)

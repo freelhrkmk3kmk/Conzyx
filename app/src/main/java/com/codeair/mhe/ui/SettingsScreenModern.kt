@@ -259,7 +259,7 @@ fun SettingsScreen(
             onDismissRequest = { stackPendingRemoval = null },
             title = { Text("Remove ${stack.label}?") },
             text = {
-                Text("This removes the toolchain and its runtime caches to free storage. Your projects and source files will not be deleted.")
+                Text("Thao tác này gỡ bộ công cụ để giải phóng bộ nhớ. Dự án và mã nguồn của bạn vẫn giữ nguyên.")
             },
             confirmButton = {
                 TextButton(
@@ -704,7 +704,7 @@ fun SettingsScreen(
                                     onCheckedChange = { appPrefs.notificationTeamUpdatesEnabled = it; teamUpdatesOn = it },
                                 )
                                 Text(
-                                    "Workflow result and Team updates have no notification sender in the app yet, so those two toggles are saved for when one exists. The other three control real notifications.",
+                                    "Hai mục Kết quả workflow và Cập nhật nhóm được lưu cho bản sau; ba mục còn lại gửi thông báo thật.",
                                     fontSize = 11.5.sp,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
@@ -771,7 +771,7 @@ fun SettingsScreen(
                                         )
                                     } else {
                                         Text(
-                                            "Authentication service not initialized.",
+                                            "Dịch vụ xác thực chưa được khởi tạo.",
                                             fontSize = 12.sp,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         )
@@ -914,7 +914,7 @@ fun SettingsScreen(
                                         )
                                     }
                                     Text(
-                                        "Build or run a trick each day to keep your trick streak going.",
+                                        "Tạo hoặc chạy một mẹo mỗi ngày để giữ chuỗi.",
                                         fontSize = 11.5.sp,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
@@ -948,7 +948,7 @@ fun SettingsScreen(
                                         ) {
                                             Text("Tài nguyên môi trường", fontWeight = FontWeight.SemiBold)
                                             Text(
-                                                "Core Linux tooling is included. Optional development stacks are isolated in PRoot userspace.",
+                                                "Đã kèm công cụ Linux lõi. Các bộ công cụ phụ được cách ly trong PRoot.",
                                                 fontSize = 11.sp,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                             )
@@ -1023,7 +1023,7 @@ fun SettingsScreen(
 
                                         val statusLabel = when {
                                             removing -> "REMOVING"
-                                            installing -> "INSTALLING"
+                                            installing -> "ĐANG CÀI ĐẶT"
                                             installed && stack == DevStack.WEB -> "INCLUDED"
                                             installed -> "INSTALLED"
                                             else -> "AVAILABLE"
@@ -1076,7 +1076,7 @@ fun SettingsScreen(
                                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                                     )
                                                     Text(
-                                                        "Target environment: PRoot Debian/Ubuntu userspace",
+                                                        "Môi trường đích: PRoot Debian/Ubuntu",
                                                         fontSize = 11.sp,
                                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                                     )
@@ -1315,7 +1315,7 @@ fun SettingsScreen(
                                             }
                                         }
                                         Text(
-                                            "If large builds stop unexpectedly, Android Developer options may provide a child-process restriction toggle.",
+                                            "Nếu bản build lớn bị dừng đột ngột, kiểm tra tuỳ chọn giới hạn tiến trình con trong Tuỳ chọn nhà phát triển Android.",
                                             fontSize = 12.sp,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         )
@@ -1366,7 +1366,7 @@ fun SettingsScreen(
                             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                                     Text(
-                                        "These toggles are enforced for Claude Code only. Antigravity and DeepSeek run headless with their CLI defaults (full access, no per-action prompts). The emergency kill switch below blocks new sessions for all agents.",
+                                        "Các nút bật/tắt này áp dụng cho Claude Code. Nút dừng khẩn cấp áp dụng cho toàn bộ tác nhân.",
                                         fontSize = 11.5.sp,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
@@ -1496,7 +1496,7 @@ fun SettingsScreen(
                                     ) {
                                         Column(Modifier.weight(1f)) {
                                             Text("Cho phép AI điều khiển tab trình duyệt", fontWeight = FontWeight.Medium, fontSize = 13.sp)
-                                            Text("Smart browser: Blood reads public pages, Chromix handles login and live tab. You watch live and can take over anytime.", fontSize = 11.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                            Text("Trình duyệt thông minh: Blood đọc trang công khai, Chromix xử lý đăng nhập và tab trực tiếp.", fontSize = 11.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                         }
                                         Switch(
                                             checked = agentBrowserDriveEnabled,
@@ -1523,7 +1523,7 @@ fun SettingsScreen(
                                     Spacer(Modifier.height(4.dp))
 
                                     Text(
-                                        "Scope: per-tool approval above is enforced for Claude Code. Other agents run with their CLI defaults. The emergency kill switch blocks new agent sessions.",
+                                        "Phạm vi: quyền từng công cụ áp dụng cho Claude Code. Nút dừng khẩn cấp khoá mọi tác nhân.",
                                         fontSize = 11.5.sp,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
@@ -1775,7 +1775,7 @@ fun SettingsScreen(
                                     }
                                     if (entry.target.isNotBlank()) {
                                         Spacer(Modifier.height(3.dp))
-                                        Text("Target: " + entry.target, fontFamily = FontFamily.Monospace, fontSize = 11.sp)
+                                        Text("Đích: " + entry.target, fontFamily = FontFamily.Monospace, fontSize = 11.sp)
                                     }
                                     if (entry.reason.isNotBlank()) {
                                         Spacer(Modifier.height(2.dp))
@@ -1898,7 +1898,7 @@ private fun EnvironmentUpdateCenter() {
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
-            "Agents are managed only from the Agents screen. This page manages the Linux runtime, toolchains and development resources.",
+            "Tác nhân AI được quản lý ở màn hình Tác nhân. Trang này quản lý môi trường Linux và bộ công cụ.",
             fontSize = 12.sp,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -1995,7 +1995,7 @@ private fun EnvironmentUpdateCenter() {
                             ) {
                                 Text(
                                     when {
-                                        busyId == component.id -> "Working…"
+                                        busyId == component.id -> "Đang xử lý…"
                                         failedId == component.id -> "Thử lại"
                                         installedState?.currentVersion == null -> "Install"
                                         else -> "Update"
@@ -2057,7 +2057,7 @@ private fun EnvironmentUpdateCenter() {
                         }
                     } else {
                         Text(
-                            "Managed by the bundled runtime. No standalone update package is published for this component.",
+                            "Quản lý bởi môi trường tích hợp sẵn. Không có gói cập nhật riêng.",
                             fontSize = 10.sp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -2226,7 +2226,7 @@ private fun AboutScreen(
             Spacer(Modifier.height(12.dp))
             Text("Conzyx làm được gì", fontWeight = FontWeight.Medium, fontSize = 14.sp)
             Text(
-                "Agents, skills, terminal and GitHub in one mobile workspace.",
+                "Tác nhân AI, kỹ năng, terminal và GitHub trong cùng một ứng dụng.",
                 fontSize = 12.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -2485,7 +2485,7 @@ private fun LicensesDialog(onDismiss: () -> Unit) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("Thông báo mã nguồn mở", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     if (files.isEmpty()) {
-                        Text("No license files are bundled with this build.", fontSize = 12.sp)
+                        Text("Bản build này không kèm tệp giấy phép riêng.", fontSize = 12.sp)
                     } else {
                         files.forEach { file ->
                             OutlinedButton(
@@ -2562,7 +2562,7 @@ private fun RuntimeInfoRow(label: String, value: String) {
         Surface(
             shape = RoundedCornerShape(6.dp),
             color = when {
-                value.startsWith("Installed") -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)
+                value.startsWith("Đã cài") -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)
                 value.startsWith("Included") -> MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.6f)
                 else -> MaterialTheme.colorScheme.surfaceVariant
             },
@@ -2572,7 +2572,7 @@ private fun RuntimeInfoRow(label: String, value: String) {
                 fontWeight = FontWeight.Medium,
                 fontSize = 11.sp,
                 color = when {
-                    value.startsWith("Installed") -> MaterialTheme.colorScheme.onSurface
+                    value.startsWith("Đã cài") -> MaterialTheme.colorScheme.onSurface
                     value.startsWith("Included") -> MaterialTheme.colorScheme.onSecondaryContainer
                     else -> MaterialTheme.colorScheme.onSurfaceVariant
                 },
@@ -2650,7 +2650,7 @@ private fun AppUpdateChannelSection(
                         modifier = Modifier.clickable(onClick = onCheckNow),
                     ) {
                         Text(
-                            text = "Check now",
+                            text = "Kiểm tra ngay",
                             fontSize = 9.sp,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSurface,
@@ -2755,7 +2755,7 @@ private fun AppUpdateChannelSection(
             fontSize = 13.sp,
         )
         Text(
-            "Point app updates at your own manifest URL instead of the default release channel. The token is only sent to that manifest host.",
+            "Trỏ cập nhật ứng dụng về URL manifest riêng của bạn.",
             fontSize = 11.5.sp,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -2965,7 +2965,7 @@ private fun AccountSectionContent(
                 Spacer(Modifier.width(8.dp))
                 Text(error, fontSize = 12.sp, color = MaterialTheme.colorScheme.onErrorContainer, modifier = Modifier.weight(1f))
                 IconButton(onClick = viewModel::dismissError, modifier = Modifier.size(48.dp)) {
-                    Icon(Icons.Default.Close, "Dismiss", modifier = Modifier.size(14.dp))
+                    Icon(Icons.Default.Close, "Bỏ qua", modifier = Modifier.size(14.dp))
                 }
             }
         }
@@ -2985,7 +2985,7 @@ private fun AccountSectionContent(
                 Spacer(Modifier.width(8.dp))
                 Text(success, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
                 IconButton(onClick = viewModel::dismissSuccess, modifier = Modifier.size(48.dp)) {
-                    Icon(Icons.Default.Close, "Dismiss", modifier = Modifier.size(14.dp))
+                    Icon(Icons.Default.Close, "Bỏ qua", modifier = Modifier.size(14.dp))
                 }
             }
         }
@@ -3159,7 +3159,7 @@ private fun AccountSectionContent(
                     overflow = TextOverflow.Ellipsis,
                 )
             }
-            PermissionStateChip(if (githubAuthStatus == GitHubAuthStatus.CONNECTED) "Live" else "Off")
+            PermissionStateChip(if (githubAuthStatus == GitHubAuthStatus.CONNECTED) "Trực tiếp" else "Off")
         }
 
         // Change password (SE-6): a chevron row for every signed-in user,

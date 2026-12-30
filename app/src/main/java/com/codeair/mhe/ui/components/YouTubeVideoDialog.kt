@@ -157,7 +157,7 @@ fun YouTubeVideoForm(
         OutlinedTextField(
             value = urlInput,
             onValueChange = { urlInput = it },
-            label = { Text("YouTube Video URL (Strictly YouTube only)") },
+            label = { Text("Link video YouTube") },
             placeholder = { Text("https://www.youtube.com/watch?v=... or youtu.be/...") },
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
@@ -285,8 +285,8 @@ fun YouTubeVideoForm(
         OutlinedTextField(
             value = inquiryInput,
             onValueChange = { inquiryInput = it },
-            label = { Text("Specific Question / Instructions (Optional)") },
-            placeholder = { Text("e.g., Explain the core arguments, or extract all code shown...") },
+            label = { Text("Câu hỏi / Hướng dẫn cụ thể (tùy chọn)") },
+            placeholder = { Text("vd: Giải thích ý chính hoặc trích toàn bộ code...") },
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(12.dp),
             minLines = 2,

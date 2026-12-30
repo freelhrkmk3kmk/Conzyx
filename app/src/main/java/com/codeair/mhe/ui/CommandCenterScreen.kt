@@ -64,7 +64,7 @@ fun CommandCenterScreen(
     ) {
         item {
             Text(
-                "Command center",
+                "Trung tâm lệnh",
                 fontWeight = FontWeight.Bold,
                 fontSize = 18.sp,
                 modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp),
@@ -78,7 +78,7 @@ fun CommandCenterScreen(
                         Spacer(Modifier.width(8.dp))
                         Column(Modifier.weight(1f)) {
                             Text(
-                                state.currentTaskRequest ?: "Working…",
+                                state.currentTaskRequest ?: "Đang xử lý…",
                                 fontSize = 13.sp,
                                 maxLines = 2,
                                 overflow = TextOverflow.Ellipsis,
@@ -133,11 +133,11 @@ fun CommandCenterScreen(
                             contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
                             shape = RoundedCornerShape(20.dp),
                         ) {
-                            Text("Resume", fontSize = 12.sp, maxLines = 1)
+                            Text("Tiếp tục", fontSize = 12.sp, maxLines = 1)
                         }
                         Spacer(Modifier.width(8.dp))
                         TextButton(onClick = onDismissInterruptedSession) {
-                            Text("Dismiss", fontSize = 12.sp)
+                            Text("Bỏ qua", fontSize = 12.sp)
                         }
                     }
                 }
@@ -147,7 +147,7 @@ fun CommandCenterScreen(
             CommandSectionCard(title = "Queued in this chat (${state.queuedPrompts.size})") {
                 if (state.queuedPrompts.isEmpty()) {
                     Text(
-                        "No queued prompts. Send a message while a task runs and it waits here.",
+                        "Hàng đợi trống. Tin nhắn gửi khi AI đang chạy sẽ xếp tại đây.",
                         fontSize = 12.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -185,7 +185,7 @@ fun CommandCenterScreen(
                 val history = state.sessionHistory.take(8)
                 if (history.isEmpty()) {
                     Text(
-                        "No finished sessions yet. Completed and failed tasks appear here.",
+                        "Chưa có phiên nào kết thúc. Tác vụ xong hoặc lỗi sẽ hiện tại đây.",
                         fontSize = 12.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

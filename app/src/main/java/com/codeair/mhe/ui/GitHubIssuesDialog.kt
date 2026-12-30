@@ -177,14 +177,14 @@ fun GitHubIssuesBottomSheet(
             OutlinedTextField(
                 value = currentRepo,
                 onValueChange = { currentRepo = it },
-                label = { Text("Repository (owner/repo)") },
+                label = { Text("Kho mã (owner/repo)") },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
 
             if (currentRepo.isNotBlank() && currentToken.isBlank()) {
                 Text(
-                    "No GitHub token was passed in, so private repositories will not load. Sign in to GitHub in Settings to load them.",
+                    "Chưa có GitHub token nên không tải được repo riêng tư. Hãy đăng nhập GitHub trong Cài đặt.",
                     fontSize = 11.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -206,7 +206,7 @@ fun GitHubIssuesBottomSheet(
 
             if (currentRepo.isBlank()) {
                 Text(
-                    "Enter a repository above (owner/repo) to browse its issues and pull requests.",
+                    "Nhập tên repo (owner/repo) ở trên để xem issue và PR.",
                     fontSize = 12.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(vertical = 16.dp),
@@ -238,7 +238,7 @@ fun GitHubIssuesBottomSheet(
                     if (selectedTab == 0) {
                         if (issues.isEmpty()) {
                             item {
-                                Text("No open issues found in this repository.", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text("Repo này không có issue đang mở.", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                         }
                         items(issues, key = { it.number }) { issue ->
@@ -253,7 +253,7 @@ fun GitHubIssuesBottomSheet(
                     } else {
                         if (pullRequests.isEmpty()) {
                             item {
-                                Text("No pull requests found in this repository.", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text("Repo này không có pull request nào.", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                         }
                         items(pullRequests, key = { it.number }) { pr ->
@@ -343,7 +343,7 @@ private fun IssueCard(
                     onClick = onSolveWithAI,
                     contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
                 ) {
-                    Text("Solve it", fontSize = 11.sp)
+                    Text("Giải quyết", fontSize = 11.sp)
                 }
             }
         }

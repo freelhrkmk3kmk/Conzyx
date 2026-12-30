@@ -233,7 +233,7 @@ fun GlobalSearchDialog(
                 onValueChange = { query = it },
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
-                placeholder = { Text("Search everywhere...") },
+                placeholder = { Text("Tìm kiếm mọi nơi...") },
                 leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
                 // E3: the real total-hits badge on the search bar.
                 trailingIcon = {
@@ -267,7 +267,7 @@ fun GlobalSearchDialog(
                 onValueChange = { fileFilter = it },
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
-                label = { Text("File pattern") },
+                label = { Text("Mẫu tên tệp") },
                 placeholder = { Text("*.kt") },
                 leadingIcon = { Icon(Icons.Default.Description, contentDescription = null) },
                 shape = RoundedCornerShape(12.dp),
@@ -286,7 +286,7 @@ fun GlobalSearchDialog(
                         onValueChange = { replacement = it },
                         modifier = Modifier.weight(1f),
                         singleLine = true,
-                        placeholder = { Text("Replace with...") },
+                        placeholder = { Text("Thay bằng...") },
                         leadingIcon = { Icon(Icons.Default.FindReplace, contentDescription = null) },
                         shape = RoundedCornerShape(12.dp),
                         colors = searchFieldColors(),
@@ -422,7 +422,7 @@ fun GlobalSearchDialog(
                 FilterChip(
                     selected = wholeWord,
                     onClick = { wholeWord = !wholeWord },
-                    label = { Text("Word", fontSize = 11.sp) },
+                    label = { Text("Từ", fontSize = 11.sp) },
                     colors = searchChipColors(),
                 )
                 FilterChip(
@@ -478,7 +478,7 @@ fun GlobalSearchDialog(
             val groupedMatches = matches.groupBy { it.filePath }
             if (matches.isEmpty() && query.isNotBlank() && !isSearching) {
                 Text(
-                    "No matches found.",
+                    "Không tìm thấy kết quả.",
                     modifier = Modifier.padding(vertical = 24.dp),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

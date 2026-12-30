@@ -173,7 +173,7 @@ fun CommandPalette(
                 onValueChange = { query = it },
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
-                placeholder = { Text("Type command or file name...") },
+                placeholder = { Text("Nhập lệnh hoặc tên tệp...") },
                 leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
                 shape = RoundedCornerShape(12.dp),
                 colors = searchFieldColors(),
@@ -203,7 +203,7 @@ fun CommandPalette(
                 FilterChip(
                     selected = selectedCategory == PaletteActionCategory.NAVIGATION,
                     onClick = { selectedCategory = if (selectedCategory == PaletteActionCategory.NAVIGATION) null else PaletteActionCategory.NAVIGATION },
-                    label = { Text("Nav", fontSize = 11.sp) },
+                    label = { Text("Điều hướng", fontSize = 11.sp) },
                     colors = searchChipColors(),
                 )
                 FilterChip(
@@ -287,7 +287,7 @@ fun CommandPalette(
                                     )
                                 }
                                 Text(
-                                    "Open",
+                                    "Mở",
                                     fontSize = 11.sp,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     fontWeight = FontWeight.Medium,

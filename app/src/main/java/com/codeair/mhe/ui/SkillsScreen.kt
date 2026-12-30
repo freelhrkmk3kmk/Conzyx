@@ -296,7 +296,7 @@ fun SkillsScreen(
                             add(HeaderMenuItem("Add skill") { skillSub = SkillSubScreen.ADD })
                         }
                         if (skillSub == SkillSubScreen.FOLDERS) {
-                            add(HeaderMenuItem("Add folder") { showAddFolderDialog = true })
+                            add(HeaderMenuItem("Thêm thư mục") { showAddFolderDialog = true })
                         }
                         add(HeaderMenuItem("New chat") { onNewChat() })
                     },
@@ -352,7 +352,7 @@ fun SkillsScreen(
                                     modifier = Modifier.fillMaxWidth(),
                                     singleLine = true,
                                     leadingIcon = { Icon(Icons.Default.Search, null, Modifier.size(18.dp)) },
-                                    placeholder = { Text("Search skills, try workflow", fontSize = 12.sp) },
+                                    placeholder = { Text("Tìm kỹ năng hoặc quy trình", fontSize = 12.sp) },
                                 )
                                 Button(
                                     onClick = { onSearch(githubQuery) },
@@ -368,7 +368,7 @@ fun SkillsScreen(
                                         Icon(Icons.Default.Search, null, Modifier.size(16.dp))
                                     }
                                     Spacer(Modifier.width(6.dp))
-                                    Text("Search skills", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    Text("Tìm kỹ năng", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 }
                             }
                         }
@@ -385,7 +385,7 @@ fun SkillsScreen(
                             }
                         }
                         if (results.isNotEmpty()) {
-                            item { Text("GitHub results", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold) }
+                            item { Text("Kết quả GitHub", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold) }
                             items(results, key = { it.repositoryUrl }) { result ->
                                 Card(
                                     Modifier.fillMaxWidth(),
@@ -402,7 +402,7 @@ fun SkillsScreen(
                                             enabled = !busy && !scanBusy,
                                             colors = pocketCtaColors(),
                                             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp),
-                                        ) { Text("Scan", fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                                        ) { Text("Quét", fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis) }
                                     }
                                 }
                             }
@@ -453,7 +453,7 @@ fun SkillsScreen(
                                         if (scanBusy) {
                                             CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onPrimary)
                                         } else {
-                                            Text("Scan URL", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                            Text("Quét URL", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                         }
                                     }
                                     OutlinedButton(
@@ -466,7 +466,7 @@ fun SkillsScreen(
                                         shape = RoundedCornerShape(8.dp),
                                         contentPadding = PaddingValues(horizontal = 10.dp, vertical = 0.dp),
                                     ) {
-                                        Text("Import directly", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                        Text("Nhập trực tiếp", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                     }
                                 }
                             }
@@ -495,7 +495,7 @@ fun SkillsScreen(
                                 ) {
                                     Icon(Icons.Default.FileUpload, null, Modifier.size(16.dp))
                                     Spacer(Modifier.width(4.dp))
-                                    Text("Upload ZIP", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    Text("Tải lên ZIP", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 }
                                 OutlinedButton(
                                     onClick = { folderLauncher.launch(null) },
@@ -506,7 +506,7 @@ fun SkillsScreen(
                                 ) {
                                     Icon(Icons.Default.FolderOpen, null, Modifier.size(16.dp))
                                     Spacer(Modifier.width(4.dp))
-                                    Text("Pick Folder", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    Text("Chọn thư mục", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 }
                             }
                         }
@@ -559,7 +559,7 @@ fun SkillsScreen(
                                         verticalAlignment = Alignment.CenterVertically,
                                     ) {
                                         if (isInstalled) {
-                                            Text("Installed", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+                                            Text("Đã cài", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
                                         } else {
                                             Button(
                                                 onClick = { installTemplate = template },
@@ -594,8 +594,8 @@ fun SkillsScreen(
                                         verticalAlignment = Alignment.CenterVertically,
                                     ) {
                                         Column(Modifier.weight(1f)) {
-                                            Text("Auto-update skills", fontWeight = FontWeight.SemiBold, fontSize = 13.sp, maxLines = 1)
-                                            Text("Automatically keep installed skills up to date", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                            Text("Tự cập nhật kỹ năng", fontWeight = FontWeight.SemiBold, fontSize = 13.sp, maxLines = 1)
+                                            Text("Tự động giữ các kỹ năng đã cài luôn mới nhất", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                         }
                                         Switch(
                                             checked = autoUpdateEnabled,
@@ -637,7 +637,7 @@ fun SkillsScreen(
                             modifier = Modifier.fillMaxWidth(),
                             singleLine = true,
                             leadingIcon = { Icon(Icons.Default.Search, null, Modifier.size(18.dp)) },
-                            placeholder = { Text("Search installed skills", fontSize = 12.sp) },
+                            placeholder = { Text("Tìm kỹ năng đã cài", fontSize = 12.sp) },
                         )
                     }
 
@@ -767,7 +767,7 @@ private fun SkillDetailScreen(
             Text(lead, fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         if (rows.isNotEmpty()) {
-            Text("What it can do", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            Text("Khả năng làm được", fontSize = 12.sp, fontWeight = FontWeight.Bold)
             rows.forEach { (title, subtitle) ->
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -795,7 +795,7 @@ private fun SkillDetailScreen(
                 }
             }
         }
-        Text("Used by", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+        Text("Được dùng bởi", fontSize = 12.sp, fontWeight = FontWeight.Bold)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf("Builder", "Tester", "Conzyx project").forEach { chip ->
                 Surface(
@@ -819,7 +819,7 @@ private fun SkillDetailScreen(
             shape = RoundedCornerShape(8.dp),
             colors = pocketCtaColors(),
         ) {
-            Text("Use skill", fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text("Dùng kỹ năng", fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         Button(
             onClick = onRemove,
@@ -872,7 +872,7 @@ private fun SkillFoldersScreen(
         }
         item {
             Text(
-                "Folders only organise skills. A skill gives the agent context and tools, it never runs code on its own.",
+                "Thư mục chỉ để sắp xếp kỹ năng. Kỹ năng cấp ngữ cảnh cho AI, không tự chạy code.",
                 fontSize = 11.5.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -893,7 +893,7 @@ private fun AddSkillFolderDialog(
     val valid = trimmed.isNotEmpty() && trimmed !in existing
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Add folder", fontWeight = FontWeight.Bold) },
+        title = { Text("Thêm thư mục", fontWeight = FontWeight.Bold) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(
@@ -901,13 +901,13 @@ private fun AddSkillFolderDialog(
                     onValueChange = { name = it },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
-                    label = { Text("Folder name") },
-                    placeholder = { Text("e.g. Research", fontSize = 12.sp) },
+                    label = { Text("Tên thư mục") },
+                    placeholder = { Text("vd: Nghiên cứu", fontSize = 12.sp) },
                     isError = name.isNotBlank() && !valid,
                 )
                 if (name.isNotBlank() && !valid) {
                     Text(
-                        "A folder with this name already exists.",
+                        "Đã tồn tại thư mục cùng tên.",
                         fontSize = 11.sp,
                         color = MaterialTheme.colorScheme.error,
                     )
@@ -1013,7 +1013,7 @@ private fun SkillScanReportCard(
                 )
                 Spacer(Modifier.width(8.dp))
                 Column(Modifier.weight(1f)) {
-                    Text("Scan report", fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                    Text("Báo cáo quét", fontWeight = FontWeight.Bold, fontSize = 14.sp)
                     Text(
                         if (report.isSkill) "Real skill: ${report.skills.size} skill(s) found" else "Not a skill repository",
                         fontSize = 11.sp,
@@ -1038,7 +1038,7 @@ private fun SkillScanReportCard(
             }
             if (report.skills.isNotEmpty()) {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text("Skills found", fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                    Text("Kỹ năng tìm thấy", fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
                     report.skills.forEach { skill ->
                         Column(Modifier.padding(start = 8.dp), verticalArrangement = Arrangement.spacedBy(1.dp)) {
                             Text("• ${skill.name}", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
@@ -1049,7 +1049,7 @@ private fun SkillScanReportCard(
             }
             report.release?.let { release ->
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text("Latest release", fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                    Text("Bản phát hành mới nhất", fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
                     Text(
                         "${release.tag} (${release.name})" + if (release.newerThanBranch) " · newer than ${report.defaultBranch}" else " · same as ${report.defaultBranch}",
                         fontSize = 11.sp,
@@ -1059,7 +1059,7 @@ private fun SkillScanReportCard(
             }
             if (report.suggestions.isNotEmpty()) {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text("Suggested improvements", fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                    Text("Gợi ý cải thiện", fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
                     report.suggestions.forEach { suggestion ->
                         Text("• $suggestion", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
@@ -1134,14 +1134,14 @@ private fun BuiltinSkillInstallDialog(
                     fontSize = 12.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                Text("Needs access to", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Text("Cần quyền truy cập", fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 template.access.forEach { item ->
                     Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text("•", fontSize = 12.sp)
                         Text(item, fontSize = 12.sp, modifier = Modifier.weight(1f))
                     }
                 }
-                Text("Add to folder", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Text("Thêm vào thư mục", fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 Box {
                     OutlinedButton(onClick = { folderMenuOpen = true }, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
                         Text(folder, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -1158,7 +1158,7 @@ private fun BuiltinSkillInstallDialog(
                 // SK-13: no scope switch — skills always reach every
                 // agent run through the shared prompt context, so the
                 // scope is stated, not picked.
-                Text("Enabled for all agents in Conzyx", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("Bật cho mọi tác nhân AI trong Conzyx", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         },
         confirmButton = {
@@ -1170,7 +1170,7 @@ private fun BuiltinSkillInstallDialog(
                     modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                     shape = RoundedCornerShape(8.dp),
                 ) {
-                    Text("Install skill", fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text("Cài kỹ năng", fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 Button(
                     onClick = onDismiss,
