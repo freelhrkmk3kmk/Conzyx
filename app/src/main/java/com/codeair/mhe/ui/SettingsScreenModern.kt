@@ -317,7 +317,7 @@ fun SettingsScreen(
             ConzyxHeader(
                 onMenuClick = onOpenDrawer,
                 menuItems = listOf(
-                    HeaderMenuItem("New chat") { onNewChat() },
+                    HeaderMenuItem("Chat mới") { onNewChat() },
                     HeaderMenuItem("Replay app tour") { onReplayAppTour() },
                     HeaderMenuItem("Diagnostics") { onOpenDiagnostics() },
                     HeaderMenuItem("Privacy Policy") { onOpenPrivacyPolicy() },
@@ -554,8 +554,8 @@ fun SettingsScreen(
                                         horizontalArrangement = Arrangement.SpaceBetween,
                                     ) {
                                         Column(Modifier.weight(1f)) {
-                                            Text("Auto checkpoints", fontWeight = FontWeight.Medium, fontSize = 13.sp)
-                                            Text("Before every agent edit", fontSize = 11.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                            Text("Tự động tạo điểm lưu", fontWeight = FontWeight.Medium, fontSize = 13.sp)
+                                            Text("Trước mỗi lần AI sửa tệp", fontSize = 11.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                         }
                                         Switch(
                                             checked = autoCheckpoints,
@@ -571,8 +571,8 @@ fun SettingsScreen(
                                         horizontalArrangement = Arrangement.SpaceBetween,
                                     ) {
                                         Column(Modifier.weight(1f)) {
-                                            Text("Confirm before push", fontWeight = FontWeight.Medium, fontSize = 13.sp)
-                                            Text("Ask before pushing to main", fontSize = 11.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                            Text("Xác nhận trước khi push", fontWeight = FontWeight.Medium, fontSize = 13.sp)
+                                            Text("Hỏi trước khi đẩy lên nhánh main", fontSize = 11.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                         }
                                         Switch(
                                             checked = !state.allowGitPush,
@@ -709,7 +709,7 @@ fun SettingsScreen(
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                                 Text(
-                                    "Smart notifications group small updates into one summary instead of buzzing for every step.",
+                                    "Gộp các cập nhật nhỏ thành 1 thông báo gọn thay vì rung liên tục.",
                                     fontSize = 11.5.sp,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
@@ -719,8 +719,8 @@ fun SettingsScreen(
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
                                     Column(Modifier.weight(1f).padding(end = 8.dp)) {
-                                        Text("Smart notifications", fontWeight = FontWeight.Medium, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                        Text("Grouped run summaries instead of every step", fontSize = 11.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                        Text("Thông báo thông minh", fontWeight = FontWeight.Medium, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                        Text("Gộp tóm tắt thay vì hiện từng bước", fontSize = 11.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                     }
                                     Icon(
                                         imageVector = Icons.Default.ChevronRight,
@@ -736,8 +736,8 @@ fun SettingsScreen(
                                     horizontalArrangement = Arrangement.SpaceBetween,
                                 ) {
                                     Column(Modifier.weight(1f)) {
-                                        Text("Quiet hours", fontWeight = FontWeight.Medium, fontSize = 13.sp)
-                                        Text("Task results arrive silently 10pm-7am. Failures and approval requests still alert.", fontSize = 11.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                        Text("Giờ yên lặng", fontWeight = FontWeight.Medium, fontSize = 13.sp)
+                                        Text("Kết quả tác vụ gửi im lặng từ 22h–7h. Lỗi và yêu cầu duyệt vẫn báo.", fontSize = 11.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     }
                                     Switch(
                                         checked = quietHoursEnabled,
@@ -799,7 +799,7 @@ fun SettingsScreen(
                                         horizontalArrangement = Arrangement.SpaceBetween,
                                         verticalAlignment = Alignment.CenterVertically,
                                     ) {
-                                        Text("Tricks built", fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false).padding(end = 8.dp))
+                                        Text("Mẹo đã tạo", fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false).padding(end = 8.dp))
                                         Surface(
                                             shape = RoundedCornerShape(6.dp),
                                             color = MaterialTheme.colorScheme.surfaceVariant,
@@ -816,21 +816,21 @@ fun SettingsScreen(
                                         }
                                     }
                                     Text(
-                                        "Across all your projects",
+                                        "Trên tất cả dự án",
                                         fontSize = 11.5.sp,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
                                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                                     // Today (10.18): real counts from today's sessions only.
-                                    // "Today" is its own label (SE-11); "Agent runs" is a
+                                    // "Hôm nay" is its own label (SE-11); "Lượt chạy AI" is a
                                     // standalone row below it.
-                                    Text("Today", fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    Text("Hôm nay", fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                     Row(
                                         Modifier.fillMaxWidth().padding(vertical = 5.dp),
                                         horizontalArrangement = Arrangement.SpaceBetween,
                                         verticalAlignment = Alignment.CenterVertically,
                                     ) {
-                                        Text("Agent runs", fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false).padding(end = 8.dp))
+                                        Text("Lượt chạy AI", fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false).padding(end = 8.dp))
                                         Text(
                                             "${todaySummary.total} runs, ${todaySummary.passed} passed, ${todaySummary.stopped} stopped, ${todaySummary.failed} failed",
                                             fontSize = 12.sp,
@@ -846,7 +846,7 @@ fun SettingsScreen(
                                             horizontalArrangement = Arrangement.SpaceBetween,
                                             verticalAlignment = Alignment.CenterVertically,
                                         ) {
-                                            Text("Active time", fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                            Text("Thời gian hoạt động", fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                             Text(
                                                 if (activeByProject.isEmpty()) "No runs today"
                                                 else "${formatDurationMs(activeTotalMillis)} across ${activeByProject.size} project${if (activeByProject.size == 1) "" else "s"}",
@@ -868,7 +868,7 @@ fun SettingsScreen(
                                     }
                                     // Trick streak this week (10.20): real done days.
                                     Column(Modifier.fillMaxWidth().padding(vertical = 5.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                        Text("Trick streak this week", fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                        Text("Chuỗi mẹo tuần này", fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
                                             weekStripDays.forEachIndexed { index, day ->
                                                 val ran = day in runDays
@@ -903,7 +903,7 @@ fun SettingsScreen(
                                         horizontalArrangement = Arrangement.SpaceBetween,
                                         verticalAlignment = Alignment.CenterVertically,
                                     ) {
-                                        Text("Longest run", fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false).padding(end = 8.dp))
+                                        Text("Lần chạy lâu nhất", fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false).padding(end = 8.dp))
                                         Text(
                                             if (longest == null) "No runs yet"
                                             else "${sessionDisplayName(longest)}, ${formatDurationMs((longest.updatedAt - longest.startedAt).coerceAtLeast(0L))}, ${formatWeekdayShort(longest.startedAt)}",
@@ -933,7 +933,7 @@ fun SettingsScreen(
                         }
                     }
                     SettingsSection.MACHINE -> {
-                        item { Text("Developer tools", fontSize = 15.sp, fontWeight = FontWeight.SemiBold) }
+                        item { Text("Công cụ nhà phát triển", fontSize = 15.sp, fontWeight = FontWeight.SemiBold) }
                         item {
                             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                                 val installedCount = state.installedDevStacks.count { it != DevStack.WEB }
@@ -946,7 +946,7 @@ fun SettingsScreen(
                                             Modifier.fillMaxWidth().padding(12.dp),
                                             verticalArrangement = Arrangement.spacedBy(6.dp),
                                         ) {
-                                            Text("Runtime resources", fontWeight = FontWeight.SemiBold)
+                                            Text("Tài nguyên môi trường", fontWeight = FontWeight.SemiBold)
                                             Text(
                                                 "Core Linux tooling is included. Optional development stacks are isolated in PRoot userspace.",
                                                 fontSize = 11.sp,
@@ -978,7 +978,7 @@ fun SettingsScreen(
                                                 verticalAlignment = Alignment.CenterVertically,
                                             ) {
                                                 Column(Modifier.weight(1f).padding(end = 8.dp)) {
-                                                    Text("Auto-update tools & skills", fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                                                    Text("Tự cập nhật công cụ & kỹ năng", fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
                                                     Text(
                                                         state.toolsAutoUpdateMessage ?: "Automatically keep installed toolchains, tools, and skills up to date",
                                                         fontSize = 11.sp,
@@ -1082,7 +1082,7 @@ fun SettingsScreen(
                                                     )
                                                     when {
                                                         removing -> {
-                                                            Text("Removing toolchain…", color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                                            Text("Đang gỡ bộ công cụ…", color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                                                         }
                                                         installing -> {
                                                             Text("${(state.devStackProgress * 100).toInt()}%", color = PocketOrange, fontWeight = FontWeight.Bold, fontSize = 12.sp)
@@ -1130,7 +1130,7 @@ fun SettingsScreen(
                                                         }
                                                         installed && stack == DevStack.WEB -> {
                                                             Text(
-                                                                "Bundled in Core Rootfs",
+                                                                "Đã kèm trong hệ thống lõi",
                                                                 fontSize = 12.sp,
                                                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                                                 modifier = Modifier.fillMaxWidth(),
@@ -1163,7 +1163,7 @@ fun SettingsScreen(
                                                                 enabled = state.devStackInstalling == null,
                                                                 modifier = Modifier.fillMaxWidth(),
                                                             ) {
-                                                                Text("Install Stack", fontSize = 12.sp)
+                                                                Text("Cài bộ công cụ", fontSize = 12.sp)
                                                             }
                                                         }
                                                     }
@@ -1212,7 +1212,7 @@ fun SettingsScreen(
                                     }
                             }
                         }
-                        item { Text("Linux runtime", fontSize = 15.sp, fontWeight = FontWeight.SemiBold) }
+                        item { Text("Môi trường Linux", fontSize = 15.sp, fontWeight = FontWeight.SemiBold) }
                         item {
                             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                                 RuntimeInfoRow("Architecture", "ARM64 (aarch64)")
@@ -1223,7 +1223,7 @@ fun SettingsScreen(
                                 )
                                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                                 Text(
-                                    "Installed agents",
+                                    "Tác nhân đã cài",
                                     fontSize = 12.sp,
                                     fontWeight = FontWeight.SemiBold,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -1248,7 +1248,7 @@ fun SettingsScreen(
                                 }
                                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                                 Text(
-                                    "Workspace Data Protection & Rollback",
+                                    "Bảo vệ dữ liệu & Khôi phục",
                                     fontSize = 12.sp,
                                     fontWeight = FontWeight.SemiBold,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -1259,7 +1259,7 @@ fun SettingsScreen(
                                 ) {
                                     Icon(Icons.Default.Upload, null, Modifier.size(17.dp))
                                     Spacer(Modifier.width(7.dp))
-                                    Text("Backup projects", maxLines = 1, softWrap = false)
+                                    Text("Sao lưu dự án", maxLines = 1, softWrap = false)
                                 }
                                 OutlinedButton(
                                     onClick = onRestoreWorkspaces,
@@ -1267,18 +1267,18 @@ fun SettingsScreen(
                                 ) {
                                     Icon(Icons.Default.Download, null, Modifier.size(17.dp))
                                     Spacer(Modifier.width(7.dp))
-                                    Text("Restore backup", maxLines = 1, softWrap = false)
+                                    Text("Khôi phục sao lưu", maxLines = 1, softWrap = false)
                                 }
                                 OutlinedButton(
                                     onClick = { showReliabilityHelp = !showReliabilityHelp },
                                     modifier = Modifier.fillMaxWidth(),
                                 ) {
-                                    Text("Runtime reliability", maxLines = 1, softWrap = false)
+                                    Text("Độ ổn định nền", maxLines = 1, softWrap = false)
                                 }
                                 AnimatedVisibility(showReliabilityHelp) {
                                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                         Text(
-                                            "Ensure tasks never pause when switching to recent apps or locking the phone.",
+                                            "Đảm bảo tác vụ không bị dừng khi chuyển app hoặc khoá màn hình.",
                                             fontSize = 12.sp,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         )
@@ -1302,7 +1302,7 @@ fun SettingsScreen(
                                         ) {
                                             Icon(Icons.Default.BatterySaver, null, Modifier.size(17.dp))
                                             Spacer(Modifier.width(7.dp))
-                                            Text("Battery usage", maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                                            Text("Mức sử dụng pin", maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                                         }
                                         if (BackgroundProtectionHelper.isOemDeviceWithAggressiveKiller()) {
                                             OutlinedButton(
@@ -1325,12 +1325,12 @@ fun SettingsScreen(
                                                     .onFailure { context.startActivity(Intent(Settings.ACTION_SETTINGS)) }
                                             },
                                             modifier = Modifier.fillMaxWidth(),
-                                        ) { Text("Developer options", maxLines = 1, softWrap = false) }
+                                        ) { Text("Tùy chọn nhà phát triển", maxLines = 1, softWrap = false) }
                                     }
                                 }
                             }
                         }
-                        item { Text("Environment updates", fontSize = 15.sp, fontWeight = FontWeight.SemiBold) }
+                        item { Text("Cập nhật môi trường", fontSize = 15.sp, fontWeight = FontWeight.SemiBold) }
                         item {
                             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                                 EnvironmentUpdateCenter()
@@ -1376,8 +1376,8 @@ fun SettingsScreen(
                                         horizontalArrangement = Arrangement.SpaceBetween,
                                     ) {
                                         Column(Modifier.weight(1f)) {
-                                            Text("Shell execution", fontWeight = FontWeight.Medium, fontSize = 13.sp)
-                                            Text("Allow agent to execute terminal commands", fontSize = 11.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                            Text("Thực thi lệnh Shell", fontWeight = FontWeight.Medium, fontSize = 13.sp)
+                                            Text("Cho phép AI chạy lệnh terminal", fontSize = 11.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                         }
                                         Switch(
                                             checked = state.allowShellExec,
@@ -1393,8 +1393,8 @@ fun SettingsScreen(
                                         horizontalArrangement = Arrangement.SpaceBetween,
                                     ) {
                                         Column(Modifier.weight(1f)) {
-                                            Text("Network access", fontWeight = FontWeight.Medium, fontSize = 13.sp)
-                                            Text("Allow agent outbound HTTP and curl requests", fontSize = 11.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                            Text("Truy cập mạng", fontWeight = FontWeight.Medium, fontSize = 13.sp)
+                                            Text("Cho phép AI gửi yêu cầu HTTP / curl ra ngoài", fontSize = 11.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                         }
                                         Switch(
                                             checked = state.allowNetworkAccess,
@@ -1410,8 +1410,8 @@ fun SettingsScreen(
                                         horizontalArrangement = Arrangement.SpaceBetween,
                                     ) {
                                         Column(Modifier.weight(1f)) {
-                                            Text("Auto-delete files", fontWeight = FontWeight.Medium, fontSize = 13.sp)
-                                            Text("Require explicit user prompt before deleting files", fontSize = 11.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                            Text("Tự xoá tệp", fontWeight = FontWeight.Medium, fontSize = 13.sp)
+                                            Text("Bắt buộc hỏi trước khi xoá tệp", fontSize = 11.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                         }
                                         Switch(
                                             checked = state.allowFileDeletion,
@@ -1427,8 +1427,8 @@ fun SettingsScreen(
                                         horizontalArrangement = Arrangement.SpaceBetween,
                                     ) {
                                         Column(Modifier.weight(1f)) {
-                                            Text("Git push", fontWeight = FontWeight.Medium, fontSize = 13.sp)
-                                            Text("Require prompt before pushing commits to remote", fontSize = 11.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                            Text("Đẩy Git (push)", fontWeight = FontWeight.Medium, fontSize = 13.sp)
+                                            Text("Bắt buộc hỏi trước khi push commit", fontSize = 11.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                         }
                                         Switch(
                                             checked = state.allowGitPush,
@@ -1444,8 +1444,8 @@ fun SettingsScreen(
                                         horizontalArrangement = Arrangement.SpaceBetween,
                                     ) {
                                         Column(Modifier.weight(1f)) {
-                                            Text("Install device APKs", fontWeight = FontWeight.Medium, fontSize = 13.sp)
-                                            Text("Allow background APK installations without prompt", fontSize = 11.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                            Text("Cài đặt APK trên máy", fontWeight = FontWeight.Medium, fontSize = 13.sp)
+                                            Text("Cho phép cài APK nền không hỏi", fontSize = 11.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                         }
                                         Switch(
                                             checked = state.allowApkInstall,
@@ -1461,8 +1461,8 @@ fun SettingsScreen(
                                         horizontalArrangement = Arrangement.SpaceBetween,
                                     ) {
                                         Column(Modifier.weight(1f)) {
-                                            Text("External services", fontWeight = FontWeight.Medium, fontSize = 13.sp)
-                                            Text("Allow calls to external APIs without prompt", fontSize = 11.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                            Text("Dịch vụ ngoài", fontWeight = FontWeight.Medium, fontSize = 13.sp)
+                                            Text("Cho phép gọi API ngoài không hỏi", fontSize = 11.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                         }
                                         Switch(
                                             checked = state.allowExternalServices,
@@ -1478,8 +1478,8 @@ fun SettingsScreen(
                                         horizontalArrangement = Arrangement.SpaceBetween,
                                     ) {
                                         Column(Modifier.weight(1f)) {
-                                            Text("Access environment variables", fontWeight = FontWeight.Medium, fontSize = 13.sp)
-                                            Text("Allow reading environment variables without prompt", fontSize = 11.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                            Text("Truy cập biến môi trường", fontWeight = FontWeight.Medium, fontSize = 13.sp)
+                                            Text("Cho phép đọc biến môi trường không hỏi", fontSize = 11.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                         }
                                         Switch(
                                             checked = state.allowAccessEnv,
@@ -1495,7 +1495,7 @@ fun SettingsScreen(
                                         horizontalArrangement = Arrangement.SpaceBetween,
                                     ) {
                                         Column(Modifier.weight(1f)) {
-                                            Text("Let agents drive the browser tab", fontWeight = FontWeight.Medium, fontSize = 13.sp)
+                                            Text("Cho phép AI điều khiển tab trình duyệt", fontWeight = FontWeight.Medium, fontSize = 13.sp)
                                             Text("Smart browser: Blood reads public pages, Chromix handles login and live tab. You watch live and can take over anytime.", fontSize = 11.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                         }
                                         Switch(
@@ -1536,7 +1536,7 @@ fun SettingsScreen(
                                     ) {
                                         Icon(Icons.Default.Lock, contentDescription = null, modifier = Modifier.size(16.dp))
                                         Spacer(Modifier.width(8.dp))
-                                        Text("Audit log", fontSize = 12.sp, maxLines = 1, softWrap = false)
+                                        Text("Nhật ký bảo mật", fontSize = 12.sp, maxLines = 1, softWrap = false)
                                     }
                                 }
                             }
@@ -1619,10 +1619,10 @@ fun SettingsScreen(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Column(Modifier.weight(1f)) {
-                        Text("Security Audit Trail", style = MaterialTheme.typography.titleLarge)
+                        Text("Nhật ký kiểm tra bảo mật", style = MaterialTheme.typography.titleLarge)
                         Spacer(Modifier.height(2.dp))
                         Text(
-                            "Recent access evaluations, policy checks, and blocked dangerous actions",
+                            "Lịch sử kiểm tra quyền và các thao tác bị chặn gần đây",
                             fontSize = 11.5.sp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -1643,7 +1643,7 @@ fun SettingsScreen(
                 OutlinedTextField(
                     value = searchQuery,
                     onValueChange = { searchQuery = it },
-                    placeholder = { Text("Search action, target, reason...", fontSize = 12.sp) },
+                    placeholder = { Text("Tìm thao tác, đích, lý do...", fontSize = 12.sp) },
                     leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, modifier = Modifier.size(16.dp)) },
                     trailingIcon = {
                         if (searchQuery.isNotEmpty()) {
@@ -1695,7 +1695,7 @@ fun SettingsScreen(
                             onClick = {
                                 selectedDecision = if (selectedDecision == com.codeair.mhe.security.AuditDecision.BLOCKED_DANGEROUS) null else com.codeair.mhe.security.AuditDecision.BLOCKED_DANGEROUS
                             },
-                            label = { Text("Blocked Only", fontSize = 11.sp) },
+                            label = { Text("Chỉ mục bị chặn", fontSize = 11.sp) },
                         )
                     }
                 }
@@ -1918,7 +1918,7 @@ private fun EnvironmentUpdateCenter() {
         message?.let { Text(it, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         operationMessage?.let { Text(it, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant) }
 
-        // Medium: the "Runtime resources" card + DevStack list used to be
+        // Medium: the "Tài nguyên môi trường" card + DevStack list used to be
         // rendered twice on this one screen — here and in the Developer
         // tools accordion. The accordion's interactive list is the single
         // home; this section keeps only the update components below.
@@ -1951,7 +1951,7 @@ private fun EnvironmentUpdateCenter() {
                         Text(component.notes, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     if (canInstallOrUpdate) {
-                        Text("Package verification: SHA-256", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("Xác minh gói: SHA-256", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Button(
                                 onClick = {
@@ -2030,7 +2030,7 @@ private fun EnvironmentUpdateCenter() {
                                                 }
                                                 operationMessage = component.label + " rollback completed."
                                             } catch (error: Throwable) {
-                                                operationMessage = downloadFailureMessage(error.message, "Rollback")
+                                                operationMessage = downloadFailureMessage(error.message, "Quay lại bản cũ")
                                             } finally {
                                                 busyId = null
                                                 busyProgress = null
@@ -2041,7 +2041,7 @@ private fun EnvironmentUpdateCenter() {
                                     enabled = busyId == null,
                                     modifier = Modifier.weight(1f),
                                 ) {
-                                    Text("Rollback")
+                                    Text("Quay lại bản cũ")
                                 }
                             }
                         }
@@ -2187,7 +2187,7 @@ private fun AboutScreen(
             ConzyxHeader(
                 onMenuClick = onOpenDrawer,
                 menuItems = listOf(
-                    HeaderMenuItem("Licenses") { onOpenLicenses() },
+                    HeaderMenuItem("Giấy phép") { onOpenLicenses() },
                 ),
                 onBack = onBack,
             )
@@ -2224,7 +2224,7 @@ private fun AboutScreen(
                 }
             }
             Spacer(Modifier.height(12.dp))
-            Text("What Conzyx does", fontWeight = FontWeight.Medium, fontSize = 14.sp)
+            Text("Conzyx làm được gì", fontWeight = FontWeight.Medium, fontSize = 14.sp)
             Text(
                 "Agents, skills, terminal and GitHub in one mobile workspace.",
                 fontSize = 12.sp,
@@ -2256,8 +2256,8 @@ private fun AboutScreen(
             )
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
             SettingsLegalRow(
-                title = "Licenses",
-                subtitle = "Open source notices",
+                title = "Giấy phép",
+                subtitle = "Thông báo mã nguồn mở",
                 onClick = onOpenLicenses,
             )
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
@@ -2479,11 +2479,11 @@ private fun LicensesDialog(onDismiss: () -> Unit) {
     var selectedText by remember { mutableStateOf<String?>(null) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Licenses", maxLines = 1, softWrap = false) },
+        title = { Text("Giấy phép", maxLines = 1, softWrap = false) },
         text = {
             if (selected == null) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Open source notices", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("Thông báo mã nguồn mở", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     if (files.isEmpty()) {
                         Text("No license files are bundled with this build.", fontSize = 12.sp)
                     } else {
@@ -2636,7 +2636,7 @@ private fun AppUpdateChannelSection(
                 // no Check-now button, just the honest statement.
                 if (BuildConfig.IS_PLAY_BUILD) {
                     Text(
-                        "Managed by Google Play",
+                        "Quản lý bởi Google Play",
                         fontSize = 11.sp,
                         fontWeight = FontWeight.SemiBold,
                         maxLines = 1,
@@ -2691,7 +2691,7 @@ private fun AppUpdateChannelSection(
                 // per line — never a guessed changelog.
                 val updateNotes = if (appUpdate != null && appUpdateStatus == AppUpdateStatus.AVAILABLE) appUpdate.notes else ""
                 if (updateNotes.isNotBlank()) {
-                    Text("What is new", fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                    Text("Có gì mới", fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
                     updateNotes.lines().map { it.trim() }.filter { it.isNotEmpty() }.forEach { line ->
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -2741,7 +2741,7 @@ private fun AppUpdateChannelSection(
                             onClick = { expanded = false },
                             colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF2A2A2A), contentColor = Color.White),
                         ) {
-                            Text("Later", fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
+                            Text("Để sau", fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
                         }
                     }
                 }
@@ -2750,7 +2750,7 @@ private fun AppUpdateChannelSection(
 
         Spacer(Modifier.height(12.dp))
         Text(
-            "Custom update channel",
+            "Kênh cập nhật tùy chỉnh",
             fontWeight = FontWeight.Medium,
             fontSize = 13.sp,
         )
@@ -2763,7 +2763,7 @@ private fun AppUpdateChannelSection(
         OutlinedTextField(
             value = manifestUrl,
             onValueChange = { manifestUrl = it },
-            label = { Text("Manifest URL") },
+            label = { Text("URL Manifest") },
             placeholder = { Text("https://example.com/manifest.json") },
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
@@ -2774,7 +2774,7 @@ private fun AppUpdateChannelSection(
         OutlinedTextField(
             value = authToken,
             onValueChange = { authToken = it },
-            label = { Text("Auth token (optional)") },
+            label = { Text("Token xác thực (tùy chọn)") },
             singleLine = true,
             visualTransformation = if (tokenVisible) VisualTransformation.None else PasswordVisualTransformation(),
             trailingIcon = {
@@ -2795,7 +2795,7 @@ private fun AppUpdateChannelSection(
                 enabled = manifestUrl.isNotBlank(),
                 modifier = Modifier.weight(1f),
             ) {
-                Text("Save channel")
+                Text("Lưu kênh")
             }
             OutlinedButton(
                 onClick = {
@@ -2805,7 +2805,7 @@ private fun AppUpdateChannelSection(
                 },
                 modifier = Modifier.weight(1f),
             ) {
-                Text("Clear channel")
+                Text("Xoá kênh")
             }
         }
     }
@@ -3022,7 +3022,7 @@ private fun AccountSectionContent(
                             fontSize = 15.sp,
                         )
                         Text(
-                            "Display name shown on commits",
+                            "Tên hiển thị trên commit",
                             fontSize = 12.sp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -3065,7 +3065,7 @@ private fun AccountSectionContent(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text("Email Verification", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("Xác minh Email", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Surface(
                         shape = RoundedCornerShape(6.dp),
                         color = if (user.emailVerified) MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f) else MaterialTheme.colorScheme.error.copy(alpha = 0.12f),
@@ -3086,7 +3086,7 @@ private fun AccountSectionContent(
                         enabled = !uiState.isLoading,
                         modifier = Modifier.fillMaxWidth(),
                     ) {
-                        Text("Send email", fontSize = 12.sp)
+                        Text("Gửi email", fontSize = 12.sp)
                     }
                 }
 
@@ -3095,7 +3095,7 @@ private fun AccountSectionContent(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
                     ) {
-                        Text("Member Since", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("Thành viên từ", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         val dateStr = java.text.SimpleDateFormat("MMM dd, yyyy", java.util.Locale.getDefault()).format(java.util.Date(created))
                         Text(dateStr, fontSize = 12.sp, fontWeight = FontWeight.Medium)
                     }
@@ -3145,7 +3145,7 @@ private fun AccountSectionContent(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(Modifier.weight(1f).padding(end = 8.dp)) {
-                Text("GitHub account", fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text("Tài khoản GitHub", fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(
                     when (githubAuthStatus) {
                         GitHubAuthStatus.CONNECTED -> "Đã kết nối"
@@ -3172,7 +3172,7 @@ private fun AccountSectionContent(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text("Change password", fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false).padding(end = 8.dp))
+            Text("Đổi mật khẩu", fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false).padding(end = 8.dp))
             Icon(Icons.Default.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
         }
 
@@ -3184,7 +3184,7 @@ private fun AccountSectionContent(
         ) {
             Icon(Icons.AutoMirrored.Filled.ExitToApp, null, Modifier.size(16.dp))
             Spacer(Modifier.width(8.dp))
-            Text("Sign Out")
+            Text("Đăng xuất")
         }
 
         // Delete account warning card (SE-8): the warning lives in the
@@ -3196,9 +3196,9 @@ private fun AccountSectionContent(
             modifier = Modifier.fillMaxWidth(),
         ) {
             Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Delete account", fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = MaterialTheme.colorScheme.error)
+                Text("Xoá tài khoản", fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = MaterialTheme.colorScheme.error)
                 Text(
-                    "Deletes your projects, checkpoints, skills and tricks. This cannot be undone.",
+                    "Xoá toàn bộ dự án, điểm lưu, kỹ năng. Không thể hoàn tác.",
                     fontSize = 12.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -3209,7 +3209,7 @@ private fun AccountSectionContent(
                 ) {
                     Icon(Icons.Default.DeleteOutline, null, Modifier.size(16.dp))
                     Spacer(Modifier.width(8.dp))
-                    Text("Delete account", fontSize = 12.sp)
+                    Text("Xoá tài khoản", fontSize = 12.sp)
                 }
             }
         }
@@ -3227,7 +3227,7 @@ private fun AccountSectionContent(
                             color = PocketOrange.copy(alpha = 0.12f),
                         ) {
                             Text(
-                                "Offline / Guest Mode",
+                                "Chế độ Ngoại tuyến / Khách",
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.SemiBold,
                                 color = PocketOrange,
@@ -3236,7 +3236,7 @@ private fun AccountSectionContent(
                         }
                     }
                     Text(
-                        "You are currently using Conzyx in local guest mode. All your projects, tools, and code run privately on this device.",
+                        "Bạn đang dùng Conzyx ở chế độ khách nội bộ. Mọi dự án, công cụ và mã nguồn đều chạy riêng tư trên máy.",
                         fontSize = 12.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

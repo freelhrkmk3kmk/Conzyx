@@ -159,7 +159,7 @@ internal fun formatAntigravityModelName(id: String): String = when (id) {
 
 /** Returns tier classification badges for Antigravity models. */
 internal fun formatAntigravityModelTier(id: String): String = when {
-    id.contains("3.8") -> "Recommended"
+    id.contains("3.8") -> "Khuyên dùng"
     id.contains("3.6") -> "Stable"
     id.contains("3.1-pro") -> "Pro Reasoning"
     id.contains("claude") -> "Anthropic"
@@ -436,7 +436,7 @@ fun AgentScreen(
                     value = antigravitySearch,
                     onValueChange = { antigravitySearch = it },
                     leadingIcon = { Icon(Icons.Default.Search, null) },
-                    placeholder = { Text("Search model or series") },
+                    placeholder = { Text("Tìm mô hình") },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(14.dp),
@@ -445,7 +445,7 @@ fun AgentScreen(
 
                 if (filteredAntigravityModels.isEmpty()) {
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        Text("No matching models found", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("Không tìm thấy mô hình khớp", color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 } else {
                     LazyColumn(
@@ -531,7 +531,7 @@ fun AgentScreen(
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text("Available Models", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                        Text("Các mô hình khả dụng", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                         Text(
                             if (models.isEmpty()) selectedKind.title else "${filteredModels.size} of ${models.size}",
                             fontSize = 12.sp,
@@ -551,7 +551,7 @@ fun AgentScreen(
                     value = modelSearch,
                     onValueChange = { modelSearch = it },
                     leadingIcon = { Icon(Icons.Default.Search, null) },
-                    placeholder = { Text("Search model or type custom ID") },
+                    placeholder = { Text("Tìm mô hình hoặc nhập ID tùy chỉnh") },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(14.dp),
@@ -653,7 +653,7 @@ fun AgentScreen(
                                     Icon(Icons.Default.Check, null, tint = PocketOrange, modifier = Modifier.size(18.dp))
                                     Spacer(Modifier.width(10.dp))
                                     Column(Modifier.weight(1f)) {
-                                        Text("Use custom model ID:", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                        Text("Dùng ID mô hình tùy chỉnh:", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                         Text(modelSearch.trim(), fontWeight = FontWeight.Bold, fontSize = 14.sp, color = PocketOrange)
                                     }
                                 }
@@ -668,13 +668,13 @@ fun AgentScreen(
                         ) {
                             Icon(Icons.Default.AutoAwesome, null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(8.dp))
-                            Text("Discover models", maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                            Text("Quét danh sách mô hình", maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                         }
 
                         val recommended = remember(selectedKind) { defaultModelsForProvider(selectedKind) }
                         if (recommended.isNotEmpty()) {
                             Text(
-                                "Recommended Models",
+                                "Mô hình khuyên dùng",
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.SemiBold,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -748,7 +748,7 @@ fun AgentScreen(
                                         Icon(Icons.Default.Check, null, tint = PocketOrange, modifier = Modifier.size(18.dp))
                                         Spacer(Modifier.width(10.dp))
                                         Column(Modifier.weight(1f)) {
-                                            Text("Use custom model ID:", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                            Text("Dùng ID mô hình tùy chỉnh:", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                             Text(modelSearch.trim(), fontWeight = FontWeight.Bold, fontSize = 14.sp, color = PocketOrange)
                                         }
                                     }
@@ -795,7 +795,7 @@ fun AgentScreen(
                                                 // Medium: hardcoded mint was low-contrast
                                                 // on light surfaces; theme tertiary is
                                                 // the same hue, darker in light mode.
-                                                Text("FREE", color = MaterialTheme.colorScheme.primary, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                                Text("MIỄN PHÍ", color = MaterialTheme.colorScheme.primary, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                                             }
                                         }
                                         if (option.displayName != option.id) {
@@ -907,7 +907,7 @@ fun AgentScreen(
                                                     // selected tile it stays readable in
                                                     // either theme.
                                                     Text(
-                                                        "Your API",
+                                                        "API của bạn",
                                                         fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
                                                         fontSize = 11.sp,
                                                         color = if (isHeroTab) PocketOrange else if (isSelected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
@@ -952,7 +952,7 @@ fun AgentScreen(
                                         Spacer(Modifier.height(4.dp))
                                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                                             TextButton(onClick = onCancelAgentInstall) {
-                                                Text("Cancel install", color = MaterialTheme.colorScheme.error, fontSize = 11.sp, maxLines = 1)
+                                                Text("Huỷ cài đặt", color = MaterialTheme.colorScheme.error, fontSize = 11.sp, maxLines = 1)
                                             }
                                         }
                                     }
@@ -1072,7 +1072,7 @@ fun AgentScreen(
                                         )
                                         Spacer(Modifier.height(4.dp))
                                         Text(
-                                            "Make it your active agent to configure it here.",
+                                            "Chọn làm tác nhân chính để cấu hình tại đây.",
                                             fontSize = 12.sp,
                                             lineHeight = 17.sp,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -1262,7 +1262,7 @@ fun AgentScreen(
                             horizontalAlignment = Alignment.CenterHorizontally,
                         ) {
                             Text(
-                                "API keys encrypted in Android secure storage · Terminal is accessible from any project",
+                                "API key được mã hóa an toàn trên Android · Terminal dùng được ở mọi dự án",
                                 fontSize = 11.sp,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                                 textAlign = TextAlign.Center,
@@ -1323,7 +1323,7 @@ private fun AgentAntigravityCard(
 
             HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.35f))
 
-            Text("Google account", fontSize = 20.sp, fontWeight = FontWeight.Bold)
+            Text("Tài khoản Google", fontSize = 20.sp, fontWeight = FontWeight.Bold)
 
             // Multiple Connected Google Accounts List
             if (auth.accounts.isNotEmpty()) {
@@ -1401,7 +1401,7 @@ private fun AgentAntigravityCard(
                                                 modifier = Modifier.padding(top = 2.dp),
                                             ) {
                                                 Text(
-                                                    "Quota Limit Hit",
+                                                    "Đã chạm giới hạn lượt",
                                                     fontSize = 10.sp,
                                                     color = MaterialTheme.colorScheme.error,
                                                     fontWeight = FontWeight.Medium,
@@ -1420,7 +1420,7 @@ private fun AgentAntigravityCard(
                                             onClick = { onSwitchAccount(account.email) },
                                             contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
                                         ) {
-                                            Text("Use", fontSize = 11.sp, color = PocketOrange)
+                                            Text("Dùng", fontSize = 11.sp, color = PocketOrange)
                                         }
                                     }
                                     IconButton(
@@ -1454,9 +1454,9 @@ private fun AgentAntigravityCard(
                         horizontalArrangement = Arrangement.SpaceBetween,
                     ) {
                         Column(Modifier.weight(1f).padding(end = 8.dp)) {
-                            Text("Auto round-robin accounts", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                            Text("Tự xoay vòng tài khoản", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                             Text(
-                                "Automatically switch to next connected Google account when quota or rate limit is reached",
+                                "Tự chuyển sang tài khoản Google tiếp theo khi hết hạn mức",
                                 fontSize = 10.sp,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -1509,7 +1509,7 @@ private fun AgentAntigravityCard(
                             contentAlignment = Alignment.Center,
                         ) {
                             Text(
-                                "Disconnect",
+                                "Ngắt kết nối",
                                 fontSize = 11.sp,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -1558,13 +1558,13 @@ private fun AgentAntigravityCard(
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(12.dp),
                         ) {
-                            Text("Copy URL", maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                            Text("Sao chép URL", maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                         }
                     }
                     OutlinedTextField(
                         value = code,
                         onValueChange = onCode,
-                        label = { Text("One-time authorization code") },
+                        label = { Text("Mã xác thực dùng 1 lần") },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(12.dp),
@@ -1587,9 +1587,9 @@ private fun AgentAntigravityCard(
                                 color = MaterialTheme.colorScheme.onPrimary,
                             )
                             Spacer(Modifier.width(8.dp))
-                            Text("Signing in…", maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                            Text("Đang đăng nhập…", maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                         } else {
-                            Text("Submit", maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                            Text("Gửi", maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                         }
                     }
                     OutlinedButton(
@@ -1621,7 +1621,7 @@ private fun AgentAntigravityCard(
                         ) {
                             Icon(Icons.Default.Add, null, Modifier.size(16.dp))
                             Spacer(Modifier.width(4.dp))
-                            Text("Add account", fontSize = 12.sp, maxLines = 1)
+                            Text("Thêm tài khoản", fontSize = 12.sp, maxLines = 1)
                         }
                         OutlinedButton(
                             onClick = onLogout,
@@ -1644,7 +1644,7 @@ private fun AgentAntigravityCard(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(
-                            "Active Intelligence Model",
+                            "Mô hình đang hoạt động",
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Medium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -1661,7 +1661,7 @@ private fun AgentAntigravityCard(
                                 Spacer(Modifier.width(4.dp))
                             }
                             Text(
-                                "Sync",
+                                "Đồng bộ",
                                 fontSize = 11.sp,
                                 color = PocketOrange,
                                 fontWeight = FontWeight.SemiBold,
@@ -1740,7 +1740,7 @@ private fun AgentAntigravityCard(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(
-                            "Reasoning Depth",
+                            "Độ sâu suy luận",
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Medium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -1837,7 +1837,7 @@ private fun AgentAntigravityCard(
             }
 
             Text(
-                "Automatic tool approval · Runs inside the private Linux workspace",
+                "Tự duyệt lệnh · Chạy trong môi trường Linux riêng",
                 fontSize = 10.sp,
                 lineHeight = 14.sp,
                 textAlign = TextAlign.Center,
@@ -1878,9 +1878,9 @@ private fun GeminiApiModeSection(
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
                 Column(Modifier.weight(1f).padding(end = 8.dp)) {
-                    Text("Use Gemini API", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                    Text("Dùng Gemini API", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                     Text(
-                        "Use your own Gemini API key instead of Google sign-in",
+                        "Dùng API key Gemini riêng thay cho đăng nhập Google",
                         fontSize = 11.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -1892,7 +1892,7 @@ private fun GeminiApiModeSection(
                     value = keyInput,
                     onValueChange = { keyInput = it },
                     label = { Text(if (keySaved) "Replace API key" else "Gemini API key") },
-                    placeholder = { Text("Paste your key here") },
+                    placeholder = { Text("Dán API key vào đây") },
                     visualTransformation = PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                     singleLine = true,
@@ -1917,7 +1917,7 @@ private fun GeminiApiModeSection(
                         modifier = Modifier.weight(1f),
                         shape = RoundedCornerShape(12.dp),
                     ) {
-                        Text("Get key", fontSize = 12.sp, maxLines = 1)
+                        Text("Lấy key", fontSize = 12.sp, maxLines = 1)
                     }
                     Button(
                         onClick = {
@@ -1941,7 +1941,7 @@ private fun GeminiApiModeSection(
                         )
                         Spacer(Modifier.width(7.dp))
                         Text(
-                            "API key saved on this device",
+                            "Đã lưu API key trên thiết bị này",
                             fontSize = 11.sp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.weight(1f),
@@ -1955,13 +1955,13 @@ private fun GeminiApiModeSection(
                     }
                 } else {
                     Text(
-                        "Save an API key to turn on Gemini API mode",
+                        "Lưu API key để bật chế độ Gemini API",
                         fontSize = 11.sp,
                         color = MaterialTheme.colorScheme.error,
                     )
                 }
                 Text(
-                    "Model",
+                    "Mô hình",
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Medium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -2056,7 +2056,7 @@ private fun AgentProviderCard(
         Column(
             Modifier.padding(horizontal = 16.dp, vertical = 18.dp),
         ) {
-            Text("AI provider", fontSize = 20.sp, fontWeight = FontWeight.Bold)
+            Text("Nhà cung cấp AI", fontSize = 20.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(12.dp))
 
             PremiumSummaryRow(
@@ -2129,7 +2129,7 @@ private fun AgentProviderCard(
                     ) {
                         if (selectedKind == ProviderKind.CUSTOM) {
                             Text(
-                                "Enter the provider endpoint, then add its API key under Credentials.",
+                                "Nhập địa chỉ cổng API, sau đó thêm API key.",
                                 fontSize = 11.sp,
                                 lineHeight = 15.sp,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -2162,7 +2162,7 @@ private fun AgentProviderCard(
                             OutlinedTextField(
                                 value = openRouterProviderOrder,
                                 onValueChange = onOpenRouterProviderOrder,
-                                label = { Text("Provider order") },
+                                label = { Text("Thứ tự nhà cung cấp") },
                                 placeholder = { Text("exacto, together") },
                                 supportingText = {
                                     Text("Optional OpenRouter provider slugs, separated by commas and tried in order.")
@@ -2176,9 +2176,9 @@ private fun AgentProviderCard(
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 Column(Modifier.weight(1f)) {
-                                    Text("Allow provider fallbacks", fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                                    Text("Cho phép nhà cung cấp dự phòng", fontSize = 13.sp, fontWeight = FontWeight.Medium)
                                     Text(
-                                        "Turn off to use only the providers listed above.",
+                                        "Tắt để chỉ dùng các nhà cung cấp liệt kê ở trên.",
                                         fontSize = 11.sp,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
@@ -2194,7 +2194,7 @@ private fun AgentProviderCard(
                         // shows the gateway protocol picker on every agent.
                         if ((selectedKind == ProviderKind.CUSTOM || (state.agentKind == AgentKind.DEEPSEEK_HARNESS && selectedKind in DSH_PROTOCOL_PROVIDERS)) && !selectedKind.fixedProtocol) {
                             Column(modifier = Modifier.fillMaxWidth()) {
-                                Text("Gateway protocol", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text("Giao thức cổng API", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 Spacer(Modifier.height(5.dp))
                                 Surface(shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.28f)) {
                                     Column {
@@ -2219,9 +2219,9 @@ private fun AgentProviderCard(
                     modifier = Modifier.fillMaxWidth().padding(top = 16.dp, bottom = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text("Model & access", fontSize = 20.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                    Text("Mô hình & quyền truy cập", fontSize = 20.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                     Text(
-                        if (isDiscovering) "Discovering…" else if (models.isEmpty()) "Discover models" else "${models.size} models",
+                        if (isDiscovering) "Discovering…" else if (models.isEmpty()) "Quét danh sách mô hình" else "${models.size} models",
                         fontSize = 11.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = PocketOrange,
@@ -2370,7 +2370,7 @@ private fun AgentProviderCard(
                             OutlinedTextField(
                                 value = newApiKey,
                                 onValueChange = onNewApiKey,
-                                label = { Text(if (selectedKind == ProviderKind.CLAUDE) "Claude setup token" else "API key") },
+                                label = { Text(if (selectedKind == ProviderKind.CLAUDE) "Token cài đặt Claude" else "API Key") },
                                 singleLine = true,
                                 visualTransformation = if (newKeyVisible) VisualTransformation.None else PasswordVisualTransformation(),
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
@@ -2511,7 +2511,7 @@ private fun AgentCodexCard(
         OutlinedTextField(
             value = apiKey,
             onValueChange = { apiKey = it; savedTick = false; saveError = null },
-            label = { Text("API key") },
+            label = { Text("API Key") },
             singleLine = true,
             visualTransformation = if (keyVisible) VisualTransformation.None else PasswordVisualTransformation(),
             trailingIcon = {
@@ -2528,7 +2528,7 @@ private fun AgentCodexCard(
         OutlinedTextField(
             value = model,
             onValueChange = { model = it; savedTick = false },
-            label = { Text("Model (optional)") },
+            label = { Text("Mô hình (tùy chọn)") },
             placeholder = { Text("gpt-6.2-sol (blank = Codex default)") },
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
@@ -2600,9 +2600,9 @@ private fun AgentCustomCard(
         Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Text("Your API", fontWeight = FontWeight.Bold, fontSize = 15.sp)
+        Text("API của bạn", fontWeight = FontWeight.Bold, fontSize = 15.sp)
         Text(
-            "Plug in any API key and use the full agent power of the app with any provider. No download needed.",
+            "Gắn API key của bất kỳ nhà cung cấp nào để dùng ngay.",
             fontSize = 12.sp,
             lineHeight = 17.sp,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -2661,7 +2661,7 @@ private fun AgentCustomCard(
         OutlinedTextField(
             value = apiKey,
             onValueChange = { apiKey = it; savedTick = false; saveError = null },
-            label = { Text("API key") },
+            label = { Text("API Key") },
             singleLine = true,
             visualTransformation = if (keyVisible) VisualTransformation.None else PasswordVisualTransformation(),
             trailingIcon = {
@@ -2755,7 +2755,7 @@ private fun AgentUpdateBlock(
             // LOOKS disabled and says why instead of looking clickable.
             val canCheck = !state.agentUpdatesChecking && state.agentUpdating == null && state.agentInstalling == null && !state.isRunning
             Column(Modifier.weight(1f)) {
-                Text("Runtime updates", fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                Text("Cập nhật môi trường", fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
                 // Never claim "up to date" without a check: agents that are not
                 // installed, or were never checked, used to show that same text,
                 // so Check updates looked like it did nothing.
@@ -2817,7 +2817,7 @@ private fun AgentUpdateBlock(
                             Text(agent.title, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                             Text("v${update.installedVersion} → v${update.latestVersion}", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
-                        Text("UPDATE", color = PocketOrange, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold)
+                        Text("CẬP NHẬT", color = PocketOrange, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold)
                     }
                     if (updating) {
                         DownloadProgressCard(
@@ -2829,7 +2829,7 @@ private fun AgentUpdateBlock(
                         )
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                             TextButton(onClick = { onCancelUpdate(agent) }) {
-                                Text("Cancel update", color = MaterialTheme.colorScheme.error, fontSize = 11.sp, maxLines = 1)
+                                Text("Huỷ cập nhật", color = MaterialTheme.colorScheme.error, fontSize = 11.sp, maxLines = 1)
                             }
                         }
                     } else {

@@ -158,7 +158,7 @@ fun ProductOnboardingScreen(
                 "Checkpoints are saved automatically before each agent task",
                 "Everything runs locally on your phone",
             ),
-            badges = listOf("Pick an agent", "Auto checkpoints", "Local first"),
+            badges = listOf("Pick an agent", "Tự động tạo điểm lưu", "Local first"),
             quote = "From idea to pull request, entirely from your pocket.",
         ),
     )
@@ -181,7 +181,7 @@ fun ProductOnboardingScreen(
                 .padding(horizontal = 20.dp, vertical = 18.dp),
             verticalArrangement = Arrangement.SpaceBetween,
         ) {
-            // Permissions page header: appbar title + "Step 2 of 3"
+            // Permissions page header: appbar title + "Bước 2 / 3"
             // dark badge. The welcome and setup-complete pages have no
             // header row.
             if (pagerState.currentPage == 1) {
@@ -200,7 +200,7 @@ fun ProductOnboardingScreen(
                         color = DarkButtonColor,
                     ) {
                         Text(
-                            "Step 2 of 3",
+                            "Bước 2 / 3",
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
                             color = Color.White,
@@ -312,7 +312,7 @@ fun ProductOnboardingScreen(
                                 containerColor = PocketOrange, contentColor = Color.Black,
                             ),
                         ) {
-                            Text("Create project", fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+                            Text("Tạo dự án", fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
                         }
                     }
                 }
@@ -386,7 +386,7 @@ private fun PermissionsSlide(
             title = "Microphone",
             subtitle = "For voice commands",
             granted = micGranted,
-            actionLabel = "Allow",
+            actionLabel = "Cho phép",
             onAction = onAllowMic,
         )
         OnboardingPermissionRow(
@@ -394,7 +394,7 @@ private fun PermissionsSlide(
             title = "Thông báo",
             subtitle = "For run finished alerts",
             granted = notificationsGranted,
-            actionLabel = if (notificationsNeedRequest) "Allow" else "Allowed",
+            actionLabel = if (notificationsNeedRequest) "Cho phép" else "Allowed",
             onAction = onAllowNotifications,
         )
         val context = LocalContext.current
@@ -501,7 +501,7 @@ private fun SetupCompleteSlide() {
             textAlign = TextAlign.Center,
         )
         // First checkpoint (14.13): auto-checkpoints are always on before
-        // agent tasks, so "On" is the real state, not a setting.
+        // agent tasks, so "Bật" is the real state, not a setting.
         Surface(
             shape = RoundedCornerShape(14.dp),
             color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
@@ -514,15 +514,15 @@ private fun SetupCompleteSlide() {
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
                 Column(Modifier.weight(1f).padding(end = 8.dp)) {
-                    Text("First checkpoint", fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1)
-                    Text("Auto save is on", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+                    Text("Điểm lưu đầu tiên", fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                    Text("Tự động lưu đang bật", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
                 }
                 Surface(
                     shape = RoundedCornerShape(10.dp),
                     color = PocketGreen,
                 ) {
                     Text(
-                        "On",
+                        "Bật",
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
                         color = Color(0xFF061400),
