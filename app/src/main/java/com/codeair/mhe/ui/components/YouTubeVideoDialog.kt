@@ -62,10 +62,10 @@ import com.codeair.mhe.util.YouTubeVideoInfo
 val YouTubeBrandRed = Color(0xFFE60000)
 
 private val FOCUS_PRESETS = listOf(
-    "Full Deep Summary",
-    "Key Takeaways & Timestamps",
-    "Action Items & Tutorial",
-    "Code & Technical Walkthrough",
+    "Tóm tắt chuyên sâu",
+    "Ý chính & mốc thời gian",
+    "Hành động & hướng dẫn",
+    "Phân tích code & kỹ thuật",
 )
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -116,7 +116,7 @@ fun YouTubeVideoForm(
                 ) {
                     Icon(
                         imageVector = Icons.Default.SmartDisplay,
-                        contentDescription = "YouTube Video",
+                        contentDescription = "Video YouTube",
                         tint = YouTubeBrandRed,
                         modifier = Modifier.size(20.dp),
                     )
@@ -124,12 +124,12 @@ fun YouTubeVideoForm(
                 Spacer(Modifier.width(10.dp))
                 Column {
                     Text(
-                        text = "YouTube Video Analyzer",
+                        text = "Trình phân tích video YouTube",
                         style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                         color = MaterialTheme.colorScheme.onSurface,
                     )
                     Text(
-                        text = "Powered by Google Gemini Multi-Modal",
+                        text = "Hỗ trợ bởi Google Gemini Đa phương thức",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -144,7 +144,7 @@ fun YouTubeVideoForm(
             ) {
                 Icon(
                     imageVector = Icons.Default.Close,
-                    contentDescription = "Close",
+                    contentDescription = "Đóng",
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(24.dp),
                 )
@@ -158,7 +158,7 @@ fun YouTubeVideoForm(
             value = urlInput,
             onValueChange = { urlInput = it },
             label = { Text("Link video YouTube") },
-            placeholder = { Text("https://www.youtube.com/watch?v=... or youtu.be/...") },
+            placeholder = { Text("https://www.youtube.com/watch?v=... hoặc youtu.be/...") },
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(12.dp),
@@ -169,7 +169,7 @@ fun YouTubeVideoForm(
                         IconButton(onClick = { urlInput = "" }, modifier = Modifier.size(48.dp)) {
                             Icon(
                                 imageVector = Icons.Default.Close,
-                                contentDescription = "Clear",
+                                contentDescription = "Xoá",
                                 modifier = Modifier.size(16.dp),
                             )
                         }
@@ -185,7 +185,7 @@ fun YouTubeVideoForm(
                     ) {
                         Icon(
                             imageVector = Icons.Default.ContentPaste,
-                            contentDescription = "Paste from clipboard",
+                            contentDescription = "Dán từ bộ nhớ tạm",
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(16.dp),
                         )
@@ -209,13 +209,13 @@ fun YouTubeVideoForm(
                     ) {
                         Icon(
                             imageVector = Icons.Default.CheckCircle,
-                            contentDescription = "Valid",
+                            contentDescription = "Hợp lệ",
                             tint = validationGreen,
                             modifier = Modifier.size(16.dp),
                         )
                         Text(
-                            text = "Ready to analyze: Video ID [${videoInfo.videoId}]" +
-                                    if (videoInfo.isShort) " (Short)" else if (videoInfo.isLive) " (Live)" else "",
+                            text = "Sẵn sàng phân tích: ID video [${videoInfo.videoId}]" +
+                                    if (videoInfo.isShort) " (Short)" else if (videoInfo.isLive) " (Trực tiếp)" else "",
                             style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium),
                             color = validationGreen,
                         )
@@ -227,7 +227,7 @@ fun YouTubeVideoForm(
                     ) {
                         Icon(
                             imageVector = Icons.Default.ErrorOutline,
-                            contentDescription = "Error",
+                            contentDescription = "Lỗi",
                             tint = MaterialTheme.colorScheme.error,
                             modifier = Modifier.size(16.dp),
                         )
@@ -245,7 +245,7 @@ fun YouTubeVideoForm(
 
         // Focus presets
         Text(
-            text = "Analysis Preset",
+            text = "Chế độ phân tích",
             style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -329,7 +329,7 @@ fun YouTubeVideoForm(
             )
             Spacer(Modifier.width(6.dp))
             Text(
-                text = "AI Analyze",
+                text = "Phân tích AI",
                 fontWeight = FontWeight.SemiBold,
             )
         }

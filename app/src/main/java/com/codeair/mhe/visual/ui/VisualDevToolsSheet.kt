@@ -32,10 +32,10 @@ import java.util.Locale
 
 private enum class DevToolsTab(val label: String, val icon: androidx.compose.ui.graphics.vector.ImageVector) {
     CONSOLE("Console", Icons.Default.Terminal),
-    NETWORK("Network", Icons.Default.Wifi),
-    ELEMENTS("Elements", Icons.Default.Code),
-    PORTS("Ports", Icons.Default.Lan),
-    COMPARE("Compare", Icons.Default.Compare),
+    NETWORK("Mạng", Icons.Default.Wifi),
+    ELEMENTS("Phần tử", Icons.Default.Code),
+    PORTS("Cổng", Icons.Default.Lan),
+    COMPARE("So sánh", Icons.Default.Compare),
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -85,14 +85,14 @@ fun VisualDevToolsSheet(
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Icon(Icons.Default.DeveloperMode, null, tint = MaterialTheme.colorScheme.primary)
-                    Text("Embedded DevTools", fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                    Text("DevTools tích hợp", fontWeight = FontWeight.Bold, fontSize = 16.sp)
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     IconButton(onClick = onClearLogs) {
-                        Icon(Icons.Default.DeleteSweep, contentDescription = "Clear logs", Modifier.size(18.dp))
+                        Icon(Icons.Default.DeleteSweep, contentDescription = "Xoá nhật ký", Modifier.size(18.dp))
                     }
                     IconButton(onClick = onDismiss) {
-                        Icon(Icons.Default.Close, contentDescription = "Close", Modifier.size(18.dp))
+                        Icon(Icons.Default.Close, contentDescription = "Đóng", Modifier.size(18.dp))
                     }
                 }
             }
@@ -147,7 +147,7 @@ fun VisualDevToolsSheet(
                         OutlinedTextField(
                             value = consoleSearch,
                             onValueChange = { consoleSearch = it },
-                            placeholder = { Text("Filter console...", fontSize = 11.sp) },
+                            placeholder = { Text("Lọc console...", fontSize = 11.sp) },
                             modifier = Modifier.weight(1f),
                             textStyle = LocalTextStyle.current.copy(fontSize = 11.sp),
                             singleLine = true,
@@ -155,7 +155,7 @@ fun VisualDevToolsSheet(
                         FilterChip(
                             selected = selectedLogLevel == null,
                             onClick = { selectedLogLevel = null },
-                            label = { Text("All", fontSize = 10.sp) },
+                            label = { Text("Tất cả", fontSize = 10.sp) },
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
                             ),
@@ -163,7 +163,7 @@ fun VisualDevToolsSheet(
                         FilterChip(
                             selected = selectedLogLevel == LogLevel.ERROR,
                             onClick = { selectedLogLevel = if (selectedLogLevel == LogLevel.ERROR) null else LogLevel.ERROR },
-                            label = { Text("Errors", fontSize = 10.sp, color = MaterialTheme.colorScheme.error) },
+                            label = { Text("Lỗi", fontSize = 10.sp, color = MaterialTheme.colorScheme.error) },
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
                             ),
@@ -171,7 +171,7 @@ fun VisualDevToolsSheet(
                         FilterChip(
                             selected = selectedLogLevel == LogLevel.WARN,
                             onClick = { selectedLogLevel = if (selectedLogLevel == LogLevel.WARN) null else LogLevel.WARN },
-                            label = { Text("Warn", fontSize = 10.sp, color = PocketOrange) },
+                            label = { Text("Cảnh báo", fontSize = 10.sp, color = PocketOrange) },
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
                             ),
@@ -190,7 +190,7 @@ fun VisualDevToolsSheet(
 
                     if (filteredLogs.isEmpty()) {
                         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                            Text("No console logs captured", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text("Chưa có nhật ký console nào", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     } else {
                         LazyColumn(
@@ -247,7 +247,7 @@ fun VisualDevToolsSheet(
                 DevToolsTab.NETWORK -> {
                     if (networkLogs.isEmpty()) {
                         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                            Text("No network requests captured yet", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text("Chưa có yêu cầu mạng nào", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     } else {
                         LazyColumn(
@@ -286,7 +286,7 @@ fun VisualDevToolsSheet(
                                                     )
                                                 }
                                                 Text(
-                                                    net.statusCode?.toString() ?: (if (net.isFailed) "FAILED" else "..."),
+                                                    net.statusCode?.toString() ?: (if (net.isFailed) "THẤT BẠI" else "..."),
                                                     fontWeight = FontWeight.Bold,
                                                     fontSize = 11.sp,
                                                     color = statusColor,
@@ -303,7 +303,7 @@ fun VisualDevToolsSheet(
                                         )
                                         if (!net.error.isNullOrBlank()) {
                                             Text(
-                                                "Error: ${net.error}",
+                                                "Lỗi: ${net.error}",
                                                 fontSize = 10.sp,
                                                 color = MaterialTheme.colorScheme.error,
                                             )
@@ -333,9 +333,9 @@ fun VisualDevToolsSheet(
                                 horizontalArrangement = Arrangement.SpaceBetween,
                             ) {
                                 Column(Modifier.weight(1f)) {
-                                    Text("Touch DOM Inspector", fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                                    Text("Trình soi DOM cảm ứng", fontWeight = FontWeight.Bold, fontSize = 13.sp)
                                     Text(
-                                        if (isInspectorActive) "Active: Tap elements in preview to inspect" else "Tap Inspect to enable element selection",
+                                        if (isInspectorActive) "Đang bật: Chạm vào phần tử trong bản xem trước để soi" else "Chạm Soi để bật chọn phần tử",
                                         fontSize = 11.sp,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
@@ -347,14 +347,14 @@ fun VisualDevToolsSheet(
                                     ),
                                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
                                 ) {
-                                    Text(if (isInspectorActive) "Stop" else "Inspect", fontSize = 11.sp)
+                                    Text(if (isInspectorActive) "Dừng" else "Soi", fontSize = 11.sp)
                                 }
                             }
                         }
 
                         if (inspectedElement == null) {
                             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                                Text("No DOM element selected yet", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text("Chưa chọn phần tử DOM nào", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                         } else {
                             LazyColumn(
@@ -380,17 +380,17 @@ fun VisualDevToolsSheet(
                                                     },
                                                     modifier = Modifier.size(48.dp),
                                                 ) {
-                                                    Icon(Icons.Default.ContentCopy, contentDescription = "Copy selector", Modifier.size(14.dp))
+                                                    Icon(Icons.Default.ContentCopy, contentDescription = "Sao chép selector", Modifier.size(14.dp))
                                                 }
                                             }
                                             Text("Selector: ${inspectedElement.selector}", fontFamily = FontFamily.Monospace, fontSize = 11.sp)
                                             if (inspectedElement.innerText.isNotBlank()) {
                                                 Spacer(Modifier.height(4.dp))
-                                                Text("Text: \"${inspectedElement.innerText}\"", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                                Text("Văn bản: \"${inspectedElement.innerText}\"", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                             }
                                             Spacer(Modifier.height(4.dp))
                                             Text(
-                                                "Bounds: ${inspectedElement.rect.width.toInt()}x${inspectedElement.rect.height.toInt()} px at (${inspectedElement.rect.left.toInt()}, ${inspectedElement.rect.top.toInt()})",
+                                                "Kích thước: ${inspectedElement.rect.width.toInt()}x${inspectedElement.rect.height.toInt()} px tại (${inspectedElement.rect.left.toInt()}, ${inspectedElement.rect.top.toInt()})",
                                                 fontSize = 10.sp,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                             )
@@ -400,7 +400,7 @@ fun VisualDevToolsSheet(
 
                                 if (inspectedElement.computedStyles.isNotEmpty()) {
                                     item {
-                                        Text("Computed Styles", fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                        Text("Kiểu dáng tính toán", fontWeight = FontWeight.Bold, fontSize = 12.sp)
                                         Surface(
                                             color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.25f),
                                             shape = RoundedCornerShape(8.dp),
@@ -441,7 +441,7 @@ fun VisualDevToolsSheet(
                             OutlinedTextField(
                                 value = customPortInput,
                                 onValueChange = { customPortInput = it },
-                                placeholder = { Text("Port (e.g. 8000)", fontSize = 11.sp) },
+                                placeholder = { Text("Cổng (vd: 8000)", fontSize = 11.sp) },
                                 modifier = Modifier.weight(1f),
                                 textStyle = LocalTextStyle.current.copy(fontSize = 11.sp),
                                 singleLine = true,
@@ -456,16 +456,16 @@ fun VisualDevToolsSheet(
                                 },
                                 contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
                             ) {
-                                Text("Add", fontSize = 11.sp)
+                                Text("Thêm", fontSize = 11.sp)
                             }
                             IconButton(onClick = onRescanPorts) {
-                                Icon(Icons.Default.Refresh, contentDescription = "Rescan")
+                                Icon(Icons.Default.Refresh, contentDescription = "Quét lại")
                             }
                         }
 
                         if (detectedPorts.isEmpty()) {
                             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                                Text("No open localhost ports discovered", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text("Không phát hiện cổng localhost nào đang mở", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                         } else {
                             LazyColumn(
@@ -486,7 +486,7 @@ fun VisualDevToolsSheet(
                                             Column {
                                                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                                     Box(Modifier.size(8.dp).background(MaterialTheme.colorScheme.primary, CircleShape))
-                                                    Text("Port ${portInfo.port}", fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                                                    Text("Cổng ${portInfo.port}", fontWeight = FontWeight.Bold, fontSize = 13.sp)
                                                     Text("${portInfo.responseTimeMs}ms", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                                 }
                                                 Text(portInfo.serviceGuess, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -495,7 +495,7 @@ fun VisualDevToolsSheet(
                                                 onClick = { onOpenPort(portInfo.port) },
                                                 contentPadding = PaddingValues(horizontal = 10.dp, vertical = 2.dp),
                                             ) {
-                                                Text("Open", fontSize = 11.sp)
+                                                Text("Mở", fontSize = 11.sp)
                                             }
                                         }
                                     }
@@ -515,13 +515,13 @@ fun VisualDevToolsSheet(
                             horizontalArrangement = Arrangement.spacedBy(6.dp),
                         ) {
                             Button(
-                                onClick = { onCaptureSnapshot("Snapshot #${snapshots.size + 1}") },
+                                onClick = { onCaptureSnapshot("Ảnh chụp #${snapshots.size + 1}") },
                                 modifier = Modifier.weight(1f),
                                 contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp),
                             ) {
                                 Icon(Icons.Default.CameraAlt, null, Modifier.size(14.dp))
                                 Spacer(Modifier.width(4.dp))
-                                Text("Capture Viewport", fontSize = 11.sp)
+                                Text("Chụp màn hình", fontSize = 11.sp)
                             }
                             if (comparisonPair != null) {
                                 OutlinedButton(
@@ -531,14 +531,14 @@ fun VisualDevToolsSheet(
                                 ) {
                                     Icon(Icons.Default.Compare, null, Modifier.size(14.dp), tint = MaterialTheme.colorScheme.primary)
                                     Spacer(Modifier.width(4.dp))
-                                    Text("View Diff", fontSize = 11.sp)
+                                    Text("Xem khác biệt", fontSize = 11.sp)
                                 }
                             }
                         }
 
                         if (snapshots.isEmpty()) {
                             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                                Text("Capture snapshots to compare UI changes before and after edits", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text("Chụp ảnh màn hình để so sánh thay đổi giao diện trước và sau khi sửa", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                         } else {
                             LazyColumn(
@@ -566,21 +566,21 @@ fun VisualDevToolsSheet(
                                                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                                                     Text(snap.title, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                                                     if (isBefore) {
-                                                        Badge(containerColor = MaterialTheme.colorScheme.error) { Text("BEFORE", fontSize = 9.sp) }
+                                                        Badge(containerColor = MaterialTheme.colorScheme.error) { Text("TRƯỚC", fontSize = 9.sp) }
                                                     }
                                                     if (isAfter) {
-                                                        Badge(containerColor = MaterialTheme.colorScheme.primary) { Text("AFTER", fontSize = 9.sp) }
+                                                        Badge(containerColor = MaterialTheme.colorScheme.primary) { Text("SAU", fontSize = 9.sp) }
                                                     }
                                                 }
                                                 Text(timeFormat.format(Date(snap.timestamp)), fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                                Text("Errors: ${snap.consoleErrorsCount} | Path: ${snap.screenshotPath}", fontSize = 9.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+                                                Text("Lỗi: ${snap.consoleErrorsCount} | Đường dẫn: ${snap.screenshotPath}", fontSize = 9.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
                                             }
                                             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                                                 TextButton(onClick = { onSetBaseline(snap) }) {
-                                                    Text("Baseline", fontSize = 10.sp)
+                                                    Text("Gốc", fontSize = 10.sp)
                                                 }
                                                 TextButton(onClick = { onSetComparison(snap) }) {
-                                                    Text("Compare", fontSize = 10.sp)
+                                                    Text("So sánh", fontSize = 10.sp)
                                                 }
                                             }
                                         }

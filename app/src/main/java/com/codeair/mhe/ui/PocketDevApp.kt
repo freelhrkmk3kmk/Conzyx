@@ -367,18 +367,18 @@ private enum class RootScreen(val label: String, val icon: ImageVector) {
     AGENT("Agent", Icons.Default.SmartToy),
     SKILLS("Kỹ năng", Icons.Default.Extension),
     TRICKS("Tricks", Icons.Default.Bolt),
-    SETTINGS("Settings", Icons.Default.Settings),
+    SETTINGS("Cài đặt", Icons.Default.Settings),
 }
 private enum class WorkspaceTab(val label: String, val icon: ImageVector) {
-    CHAT("Chat", Icons.Default.AutoAwesome),
+    CHAT("Trò chuyện", Icons.Default.AutoAwesome),
     // Phase 5: mobile command center — running task, interrupted session,
     // queued prompts, recent session history in one place.
-    COMMAND("Command", Icons.Default.Dashboard),
+    COMMAND("Lệnh", Icons.Default.Dashboard),
     FILES("Tệp", Icons.Default.Folder),
     STUDIO("Studio", Icons.Default.CallMerge),
     TERMINAL("Terminal", Icons.Default.Terminal),
     CHANGES("Thay đổi", Icons.Default.Code),
-    PREVIEW("Browser", Icons.Default.Language),
+    PREVIEW("Trình duyệt", Icons.Default.Language),
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -607,7 +607,7 @@ fun PocketDevApp(
                         requestedWorkspaceTab = WorkspaceTab.STUDIO
                         viewModel.openProject(project)
                     } else {
-                        viewModel.showToast("Open a project first to use GitHub Studio")
+                        viewModel.showToast("Mở một dự án trước để dùng GitHub Studio")
                         selectRootScreen(RootScreen.PROJECTS)
                     }
                 },
@@ -980,7 +980,7 @@ private fun AntigravityOnboardingScreen(
                 AntigravityAuthStatus.SIGNED_IN -> {
                     Surface(color = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f), shape = RoundedCornerShape(14.dp)) {
                         Text(
-                            state.antigravityAuth.accountEmail?.let { "Connected as $it" } ?: "Google account connected",
+                            state.antigravityAuth.accountEmail?.let { "Đã kết nối với $it" } ?: "Đã kết nối tài khoản Google",
                             Modifier.fillMaxWidth().padding(16.dp),
                             color = MaterialTheme.colorScheme.primary,
                             fontWeight = FontWeight.SemiBold,
@@ -1390,7 +1390,7 @@ private fun RuntimeSetupPromptScreen(
             Modifier.fillMaxSize().padding(padding).padding(horizontal = 20.dp).verticalScroll(scrollState),
         ) {
             OnboardingLogo()
-            Text("STEP $step OF 5", color = PocketOrange, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+            Text("BƯỚC $step / 5", color = PocketOrange, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
             Spacer(Modifier.height(8.dp))
             when (step) {
                 1 -> {
@@ -1432,7 +1432,7 @@ private fun RuntimeSetupPromptScreen(
                     Text("Kết nối AI", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
                     Spacer(Modifier.height(6.dp))
                     Text(
-                        if (selectedAgent == AgentKind.ANTIGRAVITY) "Google login happens after install." else "Pick one AI provider.",
+                        if (selectedAgent == AgentKind.ANTIGRAVITY) "Đăng nhập Google sau khi cài đặt." else "Chọn một nhà cung cấp AI.",
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = 13.sp,
                     )
@@ -1467,7 +1467,7 @@ private fun RuntimeSetupPromptScreen(
                                         provider = item,
                                         selected = provider == item,
                                         note = if (item !in providersForAgent(selectedAgent)) {
-                                            "Uses ${agentForProvider(item, selectedAgent).title}"
+                                            "Sử dụng ${agentForProvider(item, selectedAgent).title}"
                                         } else null,
                                         onClick = {
                                             provider = item
@@ -1500,7 +1500,7 @@ private fun RuntimeSetupPromptScreen(
                                     stack = stack,
                                     selected = stack == DevStack.WEB || stack in selectedStacks,
                                     locked = stack == DevStack.WEB,
-                                    lockedReason = if (stack == DevStack.WEB) "Web is included with Core runtime." else null,
+                                    lockedReason = if (stack == DevStack.WEB) "Web đã được bao gồm trong Core runtime." else null,
                                     onClick = { onToggleStack(stack) },
                                 )
                                 if (index != tools.lastIndex) {
@@ -1525,17 +1525,17 @@ private fun RuntimeSetupPromptScreen(
                     ) {
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                             SummaryRow("Core runtime", "69 MB")
-                            SummaryRow(selectedAgent.title, if (selectedAgent == AgentKind.CUSTOM) "Included" else "${com.codeair.mhe.model.agentDownloadMb(selectedAgent)} MB")
+                            SummaryRow(selectedAgent.title, if (selectedAgent == AgentKind.CUSTOM) "Đã bao gồm" else "${com.codeair.mhe.model.agentDownloadMb(selectedAgent)} MB")
                             SummaryRow(
                                 if (selectedAgent == AgentKind.ANTIGRAVITY) "Tài khoản Google" else provider.title,
-                                "After install",
+                                "Sau khi cài đặt",
                             )
                             optionalTools.forEach { tool ->
                                 SummaryRow(tool.label, "${com.codeair.mhe.model.toolDownloadMb(tool)} MB")
                             }
                             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-                            SummaryRow("Total download", "$totalMb MB", bold = true)
-                            SummaryRow("Estimated time", setupTimeEstimate(optionalTools))
+                            SummaryRow("Tổng dung lượng tải", "$totalMb MB", bold = true)
+                            SummaryRow("Thời gian dự kiến", setupTimeEstimate(optionalTools))
                         }
                     }
                     if (missingCoreChecks.isNotEmpty()) {
@@ -1569,7 +1569,7 @@ private fun RuntimeSetupPromptScreen(
                     modifier = Modifier.weight(1f).height(52.dp),
                     shape = RoundedCornerShape(14.dp),
                 ) {
-                    Text(if (step < 4) "Continue" else if (arm64) "Install Conzyx" else "Not supported", fontWeight = FontWeight.Bold)
+                    Text(if (step < 4) "Tiếp tục" else if (arm64) "Cài đặt Conzyx" else "Không được hỗ trợ", fontWeight = FontWeight.Bold)
                 }
             }
             Spacer(Modifier.height(28.dp))
@@ -1624,7 +1624,7 @@ private fun setupTimeEstimate(selected: Set<DevStack>): String {
         minimumMinutes += 2
         maximumMinutes += 4
     }
-    return "$minimumMinutes–$maximumMinutes minutes"
+    return "$minimumMinutes–$maximumMinutes phút"
 }
 
 private fun stackDownloadLabel(stack: DevStack): String = when {
@@ -1637,7 +1637,7 @@ private fun stackDownloadLabel(stack: DevStack): String = when {
 
 private fun toolchainDownloadSummary(selected: Set<DevStack>, agent: AgentKind): String {
     if (BuildConfig.OFFLINE_RUNTIME_BUNDLES) {
-        return "All selected bundles are included in this offline app"
+        return "Tất cả gói đã chọn đều có sẵn trong ứng dụng ngoại tuyến này"
     }
     val total = CORE_RUNTIME_DOWNLOAD_MB +
         when (agent) {
@@ -1656,7 +1656,7 @@ private fun toolchainDownloadSummary(selected: Set<DevStack>, agent: AgentKind):
         append("Download: ")
         append(total)
         append(" MB")
-        if (total >= 500) append(" · Wi-Fi recommended")
+        if (total >= 500) append(" · Nên dùng Wi-Fi")
     }
 }
 
@@ -1670,12 +1670,12 @@ private fun DevStackChoiceRow(
 ) {
     val visuals = getDevStackVisuals(stack)
     val conciseDescription = when (stack) {
-        DevStack.WEB -> "Included with the Core runtime"
-        DevStack.PYTHON -> "Scripts, automation and backends"
-        DevStack.ANDROID -> "Java and Kotlin build tools"
+        DevStack.WEB -> "Đi kèm với Core runtime"
+        DevStack.PYTHON -> "Kịch bản, tự động hóa và backend"
+        DevStack.ANDROID -> "Công cụ build Java và Kotlin"
         DevStack.CPP -> "Native apps and command-line tools"
-        DevStack.PHP -> "PHP sites and Laravel projects"
-        DevStack.BROWSER -> "Chromix & Puppeteer automation"
+        DevStack.PHP -> "Website PHP và dự án Laravel"
+        DevStack.BROWSER -> "Tự động hóa Chromix & Puppeteer"
     }
 
     val context = LocalContext.current
@@ -2017,7 +2017,7 @@ private fun RuntimeInstallationScreen(
                     Spacer(Modifier.height(10.dp))
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Text(
-                            "Estimated ${setupTimeEstimate(state.selectedDevStacks)}",
+                            "Dự kiến ${setupTimeEstimate(state.selectedDevStacks)}",
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             fontSize = 11.5.sp,
                             modifier = Modifier.weight(1f),
@@ -2067,7 +2067,7 @@ private fun RuntimeInstallationScreen(
             if (currentBytes >= 0L && stallSeconds >= 15L) {
                 Spacer(Modifier.height(10.dp))
                 Text(
-                    "No data for $stallSeconds seconds. Check internet, download resumes automatically from where it stopped.",
+                    "Không có dữ liệu trong $stallSeconds giây. Kiểm tra internet, quá trình tải sẽ tự động tiếp tục từ chỗ dừng.",
                     color = MaterialTheme.colorScheme.error,
                     fontSize = 12.sp,
                     lineHeight = 17.sp,
@@ -2114,9 +2114,9 @@ private fun StartupLoadingScreen(
     }
     val messages = remember {
         listOf(
-            "Setting up your workspace",
-            "Preparing your coding tools",
-            "Almost ready",
+            "Đang thiết lập không gian làm việc",
+            "Đang chuẩn bị công cụ lập trình",
+            "Sắp sẵn sàng",
         )
     }
     var messageIndex by remember(state.startupStage) { mutableIntStateOf(0) }
@@ -2240,7 +2240,7 @@ private fun WorkspaceLaunchExperience(state: AppUiState) {
                     )
                     Spacer(Modifier.height(3.dp))
                     Text(
-                        agentVersion?.let { "Verified CLI · v$it" } ?: "Connecting local agent",
+                        agentVersion?.let { "CLI đã xác minh · v$it" } ?: "Đang kết nối tác tử cục bộ",
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = 11.5.sp,
                     )
@@ -2268,11 +2268,11 @@ private fun WorkspaceLaunchExperience(state: AppUiState) {
                 trackColor = MaterialTheme.colorScheme.surfaceVariant,
             )
             Spacer(Modifier.height(18.dp))
-            LaunchStatusRow(Icons.Default.Shield, "Private Linux environment", "Verified", complete = true)
+            LaunchStatusRow(Icons.Default.Shield, "Môi trường Linux riêng tư", "Verified", complete = true)
             Spacer(Modifier.height(13.dp))
-            LaunchStatusRow(Icons.Default.Terminal, state.agentKind.title, if (agentReady) "Ready" else "Connecting", complete = agentReady)
+            LaunchStatusRow(Icons.Default.Terminal, state.agentKind.title, if (agentReady) "Sẵn sàng" else "Đang kết nối", complete = agentReady)
             Spacer(Modifier.height(13.dp))
-            LaunchStatusRow(Icons.Default.Folder, "Project workspace", "Restoring", complete = false)
+            LaunchStatusRow(Icons.Default.Folder, "Không gian làm việc dự án", "Restoring", complete = false)
         }
     }
 
@@ -2376,7 +2376,7 @@ private fun SetupLogPanel(logs: List<String>) {
                 )
                 Spacer(Modifier.width(8.dp))
                 Text(
-                    text = if (expanded) "Live setup terminal" else logs.lastOrNull().orEmpty(),
+                    text = if (expanded) "Terminal thiết lập trực tiếp" else logs.lastOrNull().orEmpty(),
                     modifier = Modifier.weight(1f),
                     fontFamily = FontFamily.Monospace,
                     fontSize = 11.sp,
@@ -2386,7 +2386,7 @@ private fun SetupLogPanel(logs: List<String>) {
                 )
                 Icon(
                     if (expanded) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
-                    contentDescription = if (expanded) "Collapse setup details" else "Expand setup details",
+                    contentDescription = if (expanded) "Thu gọn chi tiết thiết lập" else "Mở rộng chi tiết thiết lập",
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
@@ -2462,7 +2462,7 @@ private fun StartupErrorScreen(
                     IconButton(onClick = onBackToSetup) {
                         Icon(
                             Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back to setup",
+                            contentDescription = "Quay lại thiết lập",
                         )
                     }
                     IconButton(onClick = onToggleTheme) {
@@ -2486,14 +2486,14 @@ private fun StartupErrorScreen(
             Icon(Icons.Default.Warning, null, Modifier.size(56.dp), tint = MaterialTheme.colorScheme.error)
             Spacer(Modifier.height(20.dp))
             Text(
-                if (isOffline) "You're offline" else "Conzyx không thể khởi động xong",
+                if (isOffline) "Bạn đang ngoại tuyến" else "Conzyx không thể khởi động xong",
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center,
             )
             Spacer(Modifier.height(10.dp))
             Text(
-                message ?: "Please try again.",
+                message ?: "Vui lòng thử lại.",
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
             )
@@ -2502,7 +2502,7 @@ private fun StartupErrorScreen(
                 OutlinedButton(
                     onClick = {
                         clipboard.setText(AnnotatedString(logs.joinToString("\n")))
-                        Toast.makeText(context, "Setup log copied", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, "Đã sao chép nhật ký thiết lập", Toast.LENGTH_SHORT).show()
                     },
                     modifier = Modifier.fillMaxWidth(),
                 ) {
@@ -2620,7 +2620,7 @@ fun ConzyxHeader(
         if (workspaceMenuItems != null) {
             Box {
                 IconButton(onClick = { workspaceMenuExpanded = true }, modifier = Modifier.size(40.dp)) {
-                    Icon(Icons.Default.Dashboard, contentDescription = "Workspace")
+                    Icon(Icons.Default.Dashboard, contentDescription = "Không gian làm việc")
                 }
                 // On chat screens the Workspace grid sits in the left
                 // cluster beside the title, so its menu anchors there.
@@ -2654,7 +2654,7 @@ fun ConzyxHeader(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         IconButton(onClick = onMenuClick, modifier = Modifier.size(40.dp)) {
-            Icon(Icons.Default.Menu, contentDescription = "Open menu")
+            Icon(Icons.Default.Menu, contentDescription = "Mở menu")
         }
         if (chatPlus) {
             // LEFT CLUSTER: page name, then scratchpad pill, working
@@ -2675,7 +2675,7 @@ fun ConzyxHeader(
         // show existing actions after back, three-dot menu last.
         if (onBack != null) {
             IconButton(onClick = onBack, modifier = Modifier.size(40.dp)) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Quay lại")
             }
         }
         if (chatPlus) {
@@ -2707,7 +2707,7 @@ fun ConzyxHeader(
         }
         Box {
             IconButton(onClick = { menuExpanded = true }, modifier = Modifier.size(40.dp)) {
-                Icon(Icons.Default.MoreVert, contentDescription = "More options")
+                Icon(Icons.Default.MoreVert, contentDescription = "Thêm tùy chọn")
             }
             AnimatedDropdownMenu(
                 expanded = menuExpanded,
@@ -2814,7 +2814,7 @@ private fun ConzyxDrawer(
                     Text("sunmughan", fontWeight = FontWeight.Bold, fontSize = 18.sp, color = MaterialTheme.colorScheme.onSurface, maxLines = 1, softWrap = false)
                 }
                 IconButton(onClick = onClose, modifier = Modifier.size(40.dp)) {
-                    Icon(Icons.Default.Close, contentDescription = "Close menu", modifier = Modifier.size(20.dp))
+                    Icon(Icons.Default.Close, contentDescription = "Đóng menu", modifier = Modifier.size(20.dp))
                 }
             }
             Text(
@@ -2825,7 +2825,7 @@ private fun ConzyxDrawer(
                 modifier = Modifier.padding(start = 12.dp, top = 12.dp, bottom = 4.dp),
             )
             if (pendingApproval) {
-                DrawerNavItem("Cần phê duyệt", Icons.Default.Warning, false, badge = "1", subtitle = "Agent is waiting for your decision") { onOpenApproval(); onClose() }
+                DrawerNavItem("Cần phê duyệt", Icons.Default.Warning, false, badge = "1", subtitle = "Tác tử đang chờ quyết định của bạn") { onOpenApproval(); onClose() }
             }
             DrawerNavItem("Home", Icons.Default.Home, currentScreen == RootScreen.HOME, badge = "Home") { onNavigate(RootScreen.HOME); onClose() }
             DrawerNavItem("Projects", Icons.Default.Folder, currentScreen == RootScreen.PROJECTS) { onNavigate(RootScreen.PROJECTS); onClose() }
@@ -2833,9 +2833,9 @@ private fun ConzyxDrawer(
             DrawerNavItem("Kỹ năng", Icons.Default.Extension, currentScreen == RootScreen.SKILLS) { onNavigate(RootScreen.SKILLS); onClose() }
             DrawerNavItem("Terminal", Icons.Default.Terminal, false) { onOpenTerminal(); onClose() }
             DrawerNavItem("GitHub", Icons.Default.Code, false) { onOpenGitHub(); onClose() }
-            DrawerNavItem("Settings", Icons.Default.Settings, currentScreen == RootScreen.SETTINGS) { onNavigate(RootScreen.SETTINGS); onClose() }
+            DrawerNavItem("Cài đặt", Icons.Default.Settings, currentScreen == RootScreen.SETTINGS) { onNavigate(RootScreen.SETTINGS); onClose() }
             DrawerNavItem("Cầu nối Meta", Icons.Default.SmartToy, false) { onOpenMetaBridge(); onClose() }
-            DrawerNavItem("Mẹo của tôi", Icons.Default.Bolt, currentScreen == RootScreen.TRICKS, badge = tricks.size.toString(), subtitle = "${tricks.size} tricks built") { onNavigate(RootScreen.TRICKS); onClose() }
+            DrawerNavItem("Mẹo của tôi", Icons.Default.Bolt, currentScreen == RootScreen.TRICKS, badge = tricks.size.toString(), subtitle = "Đã tạo ${tricks.size} mẹo") { onNavigate(RootScreen.TRICKS); onClose() }
             if (recents.isNotEmpty()) {
                 Spacer(Modifier.height(8.dp))
                 Text(
@@ -2902,7 +2902,7 @@ private fun ConzyxDrawer(
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Text("🔥 $streak day trick streak", fontSize = 14.sp, color = PocketOrange, modifier = Modifier.weight(1f))
+                        Text("🔥 Chuỗi $streak ngày tạo mẹo", fontSize = 14.sp, color = PocketOrange, modifier = Modifier.weight(1f))
                     }
                     Text(
                         "Tạo mẹo mỗi ngày để giữ chuỗi",
@@ -2943,7 +2943,7 @@ private fun ConzyxDrawer(
                     ) {
                         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Text("Mẹo hôm nay", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            Text(trickOfDay?.name ?: "Repo watcher trick", fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(trickOfDay?.name ?: "Mẹo theo dõi kho mã", fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             Surface(
                                 shape = RoundedCornerShape(10.dp),
                                 color = MaterialTheme.colorScheme.surfaceVariant,
@@ -2969,10 +2969,10 @@ private fun ConzyxDrawer(
                 Icon(Icons.Default.Edit, contentDescription = "Chat mới", modifier = Modifier.size(20.dp))
             }
             IconButton(onClick = { onSearch(); onClose() }, modifier = Modifier.size(40.dp)) {
-                Icon(Icons.Default.Search, contentDescription = "Search", modifier = Modifier.size(20.dp))
+                Icon(Icons.Default.Search, contentDescription = "Tìm kiếm", modifier = Modifier.size(20.dp))
             }
             IconButton(onClick = { onNavigate(RootScreen.SETTINGS); onClose() }, modifier = Modifier.size(40.dp)) {
-                Icon(Icons.Default.Settings, contentDescription = "Settings", modifier = Modifier.size(20.dp))
+                Icon(Icons.Default.Settings, contentDescription = "Cài đặt", modifier = Modifier.size(20.dp))
             }
         }
         }
@@ -3228,7 +3228,7 @@ private fun RootScreenHost(
                     onOpenGitHub = {
                         val project = state.activeProject
                         if (project == null) {
-                            viewModel.showToast("Open a project first to use GitHub Studio")
+                            viewModel.showToast("Mở một dự án trước để dùng GitHub Studio")
                         } else {
                             viewModel.requestStudioTab()
                             viewModel.openProject(project)
@@ -3451,7 +3451,7 @@ private fun ProviderSetupScreen(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         BrandMark(compact = true)
                         Spacer(Modifier.width(9.dp))
-                        Text(if (onboarding) "Cài đặt Conzyx" else "AI Provider & Settings", fontWeight = FontWeight.Bold)
+                        Text(if (onboarding) "Cài đặt Conzyx" else "Nhà cung cấp AI & Cài đặt", fontWeight = FontWeight.Bold)
                     }
                 },
                 actions = {
@@ -3612,8 +3612,8 @@ private fun DeviceCheckStep(context: Context, onContinue: () -> Unit) {
         BrandMark()
         Text("Điện thoại là không gian làm việc", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
         Text("Conzyx kiểm tra tương thích trước khi tải môi trường Linux nội bộ.", color = MaterialTheme.colorScheme.onSurfaceVariant)
-        CheckRow(Icons.Default.Memory, "Bộ nhớ AI", "$totalRamLabel GB usable · ${if (totalRamGb >= 7.5) "Full mode" else "Lite mode"}", true)
-        CheckRow(Icons.Default.Code, "Processor", Build.SUPPORTED_ABIS.firstOrNull() ?: "Unknown", arm64)
+        CheckRow(Icons.Default.Memory, "Bộ nhớ AI", "$totalRamLabel GB khả dụng · ${if (totalRamGb >= 7.5) "Chế độ đầy đủ" else "Chế độ nhẹ"}", true)
+        CheckRow(Icons.Default.Code, "Bộ xử lý", Build.SUPPORTED_ABIS.firstOrNull() ?: "Không rõ", arm64)
         CheckRow(Icons.Default.Storage, "Android", "Android ${Build.VERSION.RELEASE}", true)
         Surface(color = MaterialTheme.colorScheme.surfaceVariant, shape = RoundedCornerShape(16.dp)) {
             Text(
@@ -3623,7 +3623,7 @@ private fun DeviceCheckStep(context: Context, onContinue: () -> Unit) {
             )
         }
         Button(onClick = onContinue, enabled = compatible, modifier = Modifier.fillMaxWidth().height(52.dp)) {
-            Text(if (compatible) "Continue" else "This device is not supported")
+            Text(if (compatible) "Tiếp tục" else "Thiết bị này không được hỗ trợ")
         }
     }
 }
@@ -3657,7 +3657,7 @@ private fun ProviderChoiceStep(
         Text("Kết nối AI", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(6.dp))
         Text(
-            if (selectedAgent == AgentKind.ANTIGRAVITY) "Google login happens next." else "Pick one AI provider.",
+            if (selectedAgent == AgentKind.ANTIGRAVITY) "Đăng nhập Google ở bước tiếp theo." else "Chọn một nhà cung cấp AI.",
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             fontSize = 13.sp,
         )
@@ -3692,7 +3692,7 @@ private fun ProviderChoiceStep(
                             provider = provider,
                             selected = selected == provider,
                             note = if (provider !in providersForAgent(selectedAgent)) {
-                                "Uses ${agentForProvider(provider, selectedAgent).title}"
+                                "Sử dụng ${agentForProvider(provider, selectedAgent).title}"
                             } else null,
                             onClick = { onSelected(provider) },
                         )
@@ -3877,7 +3877,7 @@ private fun ProviderCredentialsStep(
                     is ModelDiscoveryResult.Success -> {
                         models = result.models
                         statusOk = true
-                        status = "Found ${result.models.size} available model${if (result.models.size == 1) "" else "s"}."
+                        status = "Tìm thấy ${result.models.size} mô hình khả dụng."
                         if (model.isBlank() && result.models.isNotEmpty()) onModel(result.models.first().id)
                         if (openWhenReady && result.models.isNotEmpty()) showModels = true
                         onDone?.invoke(true)
@@ -3895,7 +3895,7 @@ private fun ProviderCredentialsStep(
                 // Model discovery must never force-stop setup: surface
                 // the failure on this screen so the user can retry.
                 statusOk = false
-                status = "Could not load models: ${error.message?.take(120) ?: "unknown error"}. Please try again."
+                status = "Không thể tải danh sách mô hình: ${error.message?.take(120) ?: "lỗi không xác định"}. Vui lòng thử lại."
                 statusDetails = null
                 onDone?.invoke(false)
             } finally {
@@ -3913,7 +3913,7 @@ private fun ProviderCredentialsStep(
             customVerified = ok
             if (ok) {
                 statusOk = true
-                status = "Verified. Select a model from the dropdown below."
+                status = "Đã xác minh. Chọn một mô hình từ danh sách bên dưới."
                 statusDetails = null
                 customDropdownExpanded = true
             }
@@ -3933,7 +3933,7 @@ private fun ProviderCredentialsStep(
                     Column(Modifier.weight(1f)) {
                         Text("Các mô hình khả dụng", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                         Text(
-                            "${filteredModels.size} of ${models.size} models",
+                            "${filteredModels.size} / ${models.size} mô hình",
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             fontSize = 13.sp,
                         )
@@ -3943,7 +3943,7 @@ private fun ProviderCredentialsStep(
                         enabled = !isDiscovering,
                     ) {
                         if (isDiscovering) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
-                        else Icon(Icons.Default.Refresh, "Refresh models")
+                        else Icon(Icons.Default.Refresh, "Làm mới mô hình")
                     }
                 }
                 Spacer(Modifier.height(14.dp))
@@ -4034,9 +4034,9 @@ private fun ProviderCredentialsStep(
             Spacer(Modifier.height(5.dp))
             Text(
                 when {
-                    agentKind == AgentKind.DEEPSEEK_HARNESS -> "DeepSeek Harness will connect through this API endpoint."
-                    provider.protocol.name.startsWith("OPENAI") -> "Conzyx will translate Claude Code requests for this provider."
-                    else -> "Claude Code will connect through this API endpoint."
+                    agentKind == AgentKind.DEEPSEEK_HARNESS -> "DeepSeek Harness sẽ kết nối qua điểm cuối API này."
+                    provider.protocol.name.startsWith("OPENAI") -> "Conzyx sẽ chuyển đổi yêu cầu Claude Code cho nhà cung cấp này."
+                    else -> "Claude Code sẽ kết nối qua điểm cuối API này."
                 },
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -4051,7 +4051,7 @@ private fun ProviderCredentialsStep(
                         { onBaseUrl(it); status = null; statusDetails = null; models = emptyList(); customVerified = false },
                         label = { Text("Base URL") },
                         supportingText = {
-                            if (provider.fixedBaseUrl) Text("Fixed by ${provider.title}")
+                            if (provider.fixedBaseUrl) Text("Cố định bởi ${provider.title}")
                         },
                         readOnly = provider.fixedBaseUrl,
                         enabled = !provider.fixedBaseUrl,
@@ -4070,7 +4070,7 @@ private fun ProviderCredentialsStep(
                         apiKey,
                         { onApiKey(it); status = null; statusDetails = null; customVerified = false },
                         label = { Text("API Key") },
-                        placeholder = { Text(if (hasStoredSecret) "Saved securely — leave blank to keep it" else "Enter your API key") },
+                        placeholder = { Text(if (hasStoredSecret) "Đã lưu an toàn — để trống để giữ nguyên" else "Nhập API Key của bạn") },
                         supportingText = {
                             if (hasStoredSecret && apiKey.isBlank()) Text("Đã có API key đã lưu sẵn sàng dùng")
                         },
@@ -4116,7 +4116,7 @@ private fun ProviderCredentialsStep(
                         if (model.isBlank()) { discoverModels(); return@Button }
                         scope.launch {
                             isValidating = true
-                            status = "Checking API key, model, and Claude Code settings…"
+                            status = "Đang kiểm tra API Key, mô hình và cài đặt Claude Code…"
                             statusDetails = null
                             statusOk = true
                             try {
@@ -4138,7 +4138,7 @@ private fun ProviderCredentialsStep(
                                 // Saving must never force-stop setup: surface
                                 // the failure on this screen so the user can
                                 // retry (issues #6, #7).
-                                status = "Could not save this provider: ${error.message?.take(120) ?: "unknown error"}. Please try again."
+                                status = "Không thể lưu nhà cung cấp này: ${error.message?.take(120) ?: "lỗi không xác định"}. Vui lòng thử lại."
                                 statusDetails = null
                                 statusOk = false
                             } finally {
@@ -4156,7 +4156,7 @@ private fun ProviderCredentialsStep(
                         CircularProgressIndicator(Modifier.size(17.dp), strokeWidth = 2.dp)
                         Spacer(Modifier.width(7.dp))
                     }
-                    Text(if (isValidating || isDiscovering) "Checking" else "Continue")
+                    Text(if (isValidating || isDiscovering) "Đang kiểm tra" else "Tiếp tục")
             }
             }
     }
@@ -4217,14 +4217,14 @@ private fun ClaudeSubscriptionCredentialsStep(
                         value = token,
                         onValueChange = onToken,
                         label = { Text("Token cài đặt Claude") },
-                        placeholder = { Text(if (hasStoredToken) "Saved securely — leave blank to keep it" else "Paste token") },
+                        placeholder = { Text(if (hasStoredToken) "Đã lưu an toàn — để trống để giữ nguyên" else "Dán token") },
                         supportingText = if (hasStoredToken && token.isBlank()) ({ Text("Đã có token gói đăng ký sẵn sàng dùng") }) else null,
                         singleLine = true,
                         visualTransformation = if (tokenVisible) VisualTransformation.None else PasswordVisualTransformation(),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                         trailingIcon = {
                             IconButton(onClick = { tokenVisible = !tokenVisible }) {
-                                Icon(if (tokenVisible) Icons.Default.VisibilityOff else Icons.Default.Visibility, "Toggle token visibility")
+                                Icon(if (tokenVisible) Icons.Default.VisibilityOff else Icons.Default.Visibility, "Hiện/ẩn token")
                             }
                         },
                         modifier = Modifier.fillMaxWidth(),
@@ -4289,7 +4289,7 @@ private fun YouTubeBriefScreen(
                 modifier = Modifier.weight(1f),
             )
             IconButton(onClick = onBack) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Quay lại")
             }
         }
         YouTubeVideoForm(
@@ -4358,7 +4358,7 @@ private fun HomeScreen(
                 menuItems = listOf(
                     HeaderMenuItem("Chat mới") { onNewChat() },
                     HeaderMenuItem("Đổi giao diện sáng/tối") { onToggleTheme() },
-                    HeaderMenuItem("Settings") { onOpenSettings() },
+                    HeaderMenuItem("Cài đặt") { onOpenSettings() },
                 ),
             )
         },
@@ -4375,7 +4375,7 @@ private fun HomeScreen(
                 Spacer(Modifier.height(20.dp))
                 androidx.compose.foundation.Image(
                     painter = painterResource(id = R.drawable.conzyx_logo),
-                    contentDescription = "Conzyx logo",
+                    contentDescription = "Logo Conzyx",
                     modifier = Modifier.size(58.dp),
                     contentScale = androidx.compose.ui.layout.ContentScale.Fit,
                 )
@@ -4414,10 +4414,10 @@ private fun HomeScreen(
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     listOf(
-                        "Fix a failing workflow",
-                        "Build a landing page",
-                        "Review my repo",
-                        "Run terminal task",
+                        "Sửa workflow bị lỗi",
+                        "Tạo trang landing page",
+                        "Xem lại kho mã",
+                        "Chạy tác vụ terminal",
                     ).forEach { suggestion ->
                         SuggestionChip(
                             onClick = { prompt = suggestion },
@@ -4446,7 +4446,7 @@ private fun HomeScreen(
                 ) {
                     Box {
                         IconButton(onClick = { toolsOpen = !toolsOpen }, modifier = Modifier.size(40.dp)) {
-                            Icon(Icons.Default.Add, contentDescription = if (toolsOpen) "Hide tools" else "Show tools", modifier = Modifier.size(22.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Icon(Icons.Default.Add, contentDescription = if (toolsOpen) "Ẩn công cụ" else "Hiện công cụ", modifier = Modifier.size(22.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         AnimatedDropdownMenu(expanded = toolsOpen, onDismissRequest = { toolsOpen = false }) {
                             DropdownMenuItem(
@@ -4471,7 +4471,7 @@ private fun HomeScreen(
                             Box(contentAlignment = Alignment.CenterStart) {
                                 if (prompt.isEmpty()) {
                                     Text(
-                                        text = "Ask Conzyx...",
+                                        text = "Hỏi Conzyx...",
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         fontSize = 15.sp,
                                         maxLines = 1,
@@ -4508,7 +4508,7 @@ private fun HomeScreen(
                         ) {
                             Icon(
                                 imageVector = Icons.Default.ArrowUpward,
-                                contentDescription = "Send",
+                                contentDescription = "Gửi",
                                 tint = if (homeCanSend) Color(0xFF241107) else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
                                 modifier = Modifier.size(19.dp),
                             )
@@ -4601,7 +4601,7 @@ private fun ProjectsScreen(
         if (uri != null) {
             selectedFolderUri = uri
             val doc = DocumentFile.fromTreeUri(context, uri)
-            selectedFolderName = doc?.name ?: "Selected folder"
+            selectedFolderName = doc?.name ?: "Thư mục đã chọn"
             if (name.isBlank()) {
                 name = doc?.name.orEmpty()
             }
@@ -4633,18 +4633,18 @@ private fun ProjectsScreen(
                 ConzyxHeader(
                     onMenuClick = onOpenDrawer,
                     title = when (projectSubScreen) {
-                        ProjectSubScreen.NEW -> "New project"
+                        ProjectSubScreen.NEW -> "Dự án mới"
                         ProjectSubScreen.IMPORT -> "Nhập dự án"
-                        ProjectSubScreen.IMPORT_GIT -> "Clone Git repository"
+                        ProjectSubScreen.IMPORT_GIT -> "Sao chép kho Git"
                         ProjectSubScreen.IMPORT_GITHUB -> "GitHub"
-                        ProjectSubScreen.UPDATE -> "App update"
+                        ProjectSubScreen.UPDATE -> "Cập nhật ứng dụng"
                         ProjectSubScreen.LIST -> null
                     },
                     menuItems = listOf(
-                        HeaderMenuItem("Search projects") { showGlobalSearch = true },
+                        HeaderMenuItem("Tìm kiếm dự án") { showGlobalSearch = true },
                         HeaderMenuItem("Chat mới") { onCreateQuickProject() },
                         HeaderMenuItem("Đổi giao diện sáng/tối") { onToggleTheme() },
-                        HeaderMenuItem("Settings") { onSettings() },
+                        HeaderMenuItem("Cài đặt") { onSettings() },
                     ),
                     headerAction = {
                         if (projectSubScreen == ProjectSubScreen.IMPORT_GITHUB &&
@@ -4655,7 +4655,7 @@ private fun ProjectsScreen(
                                 enabled = !state.githubRepositoriesLoading,
                                 modifier = Modifier.size(40.dp),
                             ) {
-                                Icon(Icons.Default.Refresh, "Refresh repositories")
+                                Icon(Icons.Default.Refresh, "Làm mới kho mã")
                             }
                         }
                     },
@@ -4689,27 +4689,27 @@ private fun ProjectsScreen(
                         value = name,
                         onValueChange = { name = it },
                         label = { Text("Tên dự án") },
-                        placeholder = { Text(selectedFolderName ?: "My project") },
+                        placeholder = { Text(selectedFolderName ?: "Dự án của tôi") },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
                     )
                     Text("Bắt đầu từ", fontSize = 11.5.sp, fontWeight = FontWeight.Bold)
                     StartFromOption(
                         selected = startFrom == "blank",
-                        title = "Blank project",
-                        subtitle = "Empty folder, agent sets it up",
+                        title = "Dự án trống",
+                        subtitle = "Thư mục trống, tác tử sẽ thiết lập",
                         onClick = { startFrom = "blank" },
                     )
                     StartFromOption(
                         selected = startFrom == "github",
-                        title = "Import from GitHub",
-                        subtitle = "Clone any repo you own",
+                        title = "Nhập từ GitHub",
+                        subtitle = "Sao chép kho mã bất kỳ của bạn",
                         onClick = { startFrom = "github" },
                     )
                     StartFromOption(
                         selected = startFrom == "skill",
-                        title = "Use a skill template",
-                        subtitle = "Start with tools preloaded",
+                        title = "Dùng mẫu kỹ năng",
+                        subtitle = "Bắt đầu với công cụ cài sẵn",
                         onClick = { startFrom = "skill" },
                     )
                     if (startFrom == "skill") {
@@ -4796,7 +4796,7 @@ private fun ProjectsScreen(
                                 Spacer(Modifier.width(8.dp))
                                 Column(Modifier.weight(1f)) {
                                     Text("Đang liên kết thư mục:", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                    Text(selectedFolderName ?: "Selected folder", fontWeight = FontWeight.Bold, fontSize = 12.5.sp)
+                                    Text(selectedFolderName ?: "Thư mục đã chọn", fontWeight = FontWeight.Bold, fontSize = 12.5.sp)
                                 }
                                 IconButton(
                                     onClick = {
@@ -4805,7 +4805,7 @@ private fun ProjectsScreen(
                                     },
                                     modifier = Modifier.size(48.dp),
                                 ) {
-                                    Icon(Icons.Default.Close, "Remove folder", modifier = Modifier.size(16.dp))
+                                    Icon(Icons.Default.Close, "Xóa thư mục", modifier = Modifier.size(16.dp))
                                 }
                             }
                         }
@@ -4822,7 +4822,7 @@ private fun ProjectsScreen(
                     }
                     if (name.isNotBlank() || selectedFolderName != null) {
                         Text(
-                            "Terminal folder: /workspace/${projectSlug(name.ifBlank { selectedFolderName.orEmpty() })}",
+                            "Thư mục terminal: /workspace/${projectSlug(name.ifBlank { selectedFolderName.orEmpty() })}",
                             fontFamily = FontFamily.Monospace,
                             fontSize = 12.sp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -4871,7 +4871,7 @@ private fun ProjectsScreen(
                         },
                         colors = pocketCtaColors(),
                         modifier = Modifier.fillMaxWidth().height(54.dp),
-                    ) { Text(if (startFrom == "github") "Continue" else "Tạo dự án", maxLines = 1, softWrap = false) }
+                    ) { Text(if (startFrom == "github") "Tiếp tục" else "Tạo dự án", maxLines = 1, softWrap = false) }
                 }
             }
             ProjectSubScreen.IMPORT -> {
@@ -4882,7 +4882,7 @@ private fun ProjectsScreen(
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         ImportSourceButton(
                             icon = Icons.Default.Folder,
-                            title = if (state.projectImporting) "Importing…" else "Folder",
+                            title = if (state.projectImporting) "Importing…" else "Thư mục",
                             enabled = !state.projectImporting && !state.gitCloneRunning,
                             modifier = Modifier.weight(1f),
                             onClick = { importFolderLauncher.launch(null); projectSubScreen = ProjectSubScreen.LIST },
@@ -4919,12 +4919,12 @@ private fun ProjectsScreen(
                             Spacer(Modifier.width(10.dp))
                             Column(Modifier.weight(1f)) {
                                 Text(
-                                    state.githubLogin?.let { "GitHub · @$it" } ?: "Connect GitHub",
+                                    state.githubLogin?.let { "GitHub · @$it" } ?: "Kết nối GitHub",
                                     fontSize = 12.5.sp,
                                     fontWeight = FontWeight.SemiBold,
                                 )
                                 Text(
-                                    if (state.githubLogin != null) "Browse public and private repositories" else "Sign in to access your repositories",
+                                    if (state.githubLogin != null) "Duyệt kho mã công khai và riêng tư" else "Đăng nhập để truy cập kho mã của bạn",
                                     fontSize = 10.sp,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
@@ -4946,7 +4946,7 @@ private fun ProjectsScreen(
                     OutlinedTextField(
                         value = gitUrl,
                         onValueChange = { gitUrl = it },
-                        label = { Text("HTTPS Git URL") },
+                        label = { Text("URL Git HTTPS") },
                         placeholder = { Text("https://github.com/owner/repository.git") },
                         singleLine = true,
                     )
@@ -4958,13 +4958,13 @@ private fun ProjectsScreen(
                                 projectSubScreen = ProjectSubScreen.IMPORT
                             },
                             modifier = Modifier.weight(1f),
-                        ) { Text(if (state.gitCloneRunning) "Huỷ tải repo" else "Cancel") }
+                        ) { Text(if (state.gitCloneRunning) "Huỷ tải repo" else "Hủy") }
                         Button(
                             enabled = gitUrl.isNotBlank() && !state.gitCloneRunning,
                             onClick = { onCloneGit(gitUrl); projectSubScreen = ProjectSubScreen.IMPORT; gitUrl = "" },
                             colors = pocketCtaColors(),
                             modifier = Modifier.weight(1f).height(52.dp),
-                        ) { Text(if (state.gitCloneRunning) "Cloning…" else "Clone project") }
+                        ) { Text(if (state.gitCloneRunning) "Cloning…" else "Sao chép dự án") }
                     }
                 }
             }
@@ -5000,19 +5000,19 @@ private fun ProjectsScreen(
                     when (state.githubAuthStatus) {
                         GitHubAuthStatus.DISCONNECTED, GitHubAuthStatus.ERROR -> Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                             Text(
-                                state.githubMessage ?: "Sign in with GitHub's official CLI to browse public and private repositories.",
+                                state.githubMessage ?: "Đăng nhập bằng CLI chính thức của GitHub để duyệt kho mã công khai và riêng tư.",
                                 color = if (state.githubAuthStatus == GitHubAuthStatus.ERROR) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                                 fontSize = 13.sp,
                             )
                             Button(onClick = onStartGitHubLogin, modifier = Modifier.fillMaxWidth()) {
-                                Text(if (state.githubAuthStatus == GitHubAuthStatus.ERROR) "Thử lại" else "Sign in")
+                                Text(if (state.githubAuthStatus == GitHubAuthStatus.ERROR) "Thử lại" else "Đăng nhập")
                             }
                         }
                         GitHubAuthStatus.STARTING -> Column(modifier = Modifier.fillMaxWidth()) {
                             // Real progress, never a bare spinner: percent,
                             // downloaded size, total size, speed, time left.
                             DownloadProgressCard(
-                                message = state.githubMessage ?: "Starting GitHub sign-in…",
+                                message = state.githubMessage ?: "Đang bắt đầu đăng nhập GitHub…",
                                 fraction = state.githubInstallFraction ?: 0f,
                                 downloadedBytes = state.githubDownloadedBytes,
                                 totalBytes = state.githubTotalBytes,
@@ -5071,7 +5071,7 @@ private fun ProjectsScreen(
                             }
                             // Compact count label, not a big status line.
                             Text(
-                                text = if (state.githubRepositoriesLoading && state.githubRepositories.isEmpty()) "Loading repositories..." else "${state.githubRepositories.size} repos",
+                                text = if (state.githubRepositoriesLoading && state.githubRepositories.isEmpty()) "Đang tải kho mã..." else "${state.githubRepositories.size} kho mã",
                                 fontSize = 11.sp,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -5091,7 +5091,7 @@ private fun ProjectsScreen(
                                             Spacer(Modifier.width(9.dp))
                                             Column(Modifier.weight(1f)) {
                                                 Text(repository.fullName, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                                Text("${if (repository.private) "Private" else "Public"} · ${repository.defaultBranch}", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                                Text("${if (repository.private) "Riêng tư" else "Công khai"} · ${repository.defaultBranch}", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                             }
                                         }
                                     }
@@ -5099,7 +5099,7 @@ private fun ProjectsScreen(
                             }
                             if (filteredRepositories.isEmpty() && state.githubRepositories.isNotEmpty()) {
                                 Text(
-                                    "No repositories match \"$repositorySearch\"",
+                                    "Không có kho mã khớp với \"$repositorySearch\"",
                                     fontSize = 12.sp,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
@@ -5166,7 +5166,7 @@ private fun ProjectsScreen(
                             }
                         }
                     }
-                    if (update.sizeBytes > 0) Text("Download size: ${formatMegabytes(update.sizeBytes)}", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp, textAlign = TextAlign.Start, modifier = Modifier.fillMaxWidth())
+                    if (update.sizeBytes > 0) Text("Dung lượng tải: ${formatMegabytes(update.sizeBytes)}", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp, textAlign = TextAlign.Start, modifier = Modifier.fillMaxWidth())
                     Text(
                         "Bản cập nhật vẫn báo qua thông báo hệ thống nếu bạn đóng app.",
                         fontSize = 12.sp,
@@ -5230,11 +5230,11 @@ private fun ProjectsScreen(
                         ) {
                             Text(textAlign = TextAlign.Center, text = when {
                                 downloading -> "Downloading…"
-                                !canInstall && (readyToInstall || installing) -> "Grant permission"
-                                readyToInstall -> "Install update"
-                                installing -> "Open installer"
-                                state.appUpdateError != null -> "Retry update"
-                                else -> "Update now"
+                                !canInstall && (readyToInstall || installing) -> "Cấp quyền"
+                                readyToInstall -> "Cài đặt bản cập nhật"
+                                installing -> "Mở trình cài đặt"
+                                state.appUpdateError != null -> "Thử cập nhật lại"
+                                else -> "Cập nhật ngay"
                             })
                         }
                     }
@@ -5250,10 +5250,10 @@ private fun ProjectsScreen(
             ConzyxHeader(
                 onMenuClick = onOpenDrawer,
                 menuItems = listOf(
-                    HeaderMenuItem("Search projects") { showGlobalSearch = true },
+                    HeaderMenuItem("Tìm kiếm dự án") { showGlobalSearch = true },
                     HeaderMenuItem("Chat mới") { onCreateQuickProject() },
                     HeaderMenuItem("Đổi giao diện sáng/tối") { onToggleTheme() },
-                    HeaderMenuItem("Settings") { onSettings() },
+                    HeaderMenuItem("Cài đặt") { onSettings() },
                 ),
                 onBack = onBackHome,
             )
@@ -5305,7 +5305,7 @@ private fun ProjectsScreen(
                         )
                         Spacer(Modifier.width(6.dp))
                         Text(
-                            text = "New project",
+                            text = "Dự án mới",
                             fontWeight = FontWeight.SemiBold,
                             fontSize = 13.sp,
                             maxLines = 1,
@@ -5317,7 +5317,7 @@ private fun ProjectsScreen(
                 val importSubtitle = when {
                     state.projectImporting -> "Importing…"
                     state.gitCloneRunning -> "Cloning…"
-                    else -> "ZIP file, Git repository, or GitHub"
+                    else -> "Tệp ZIP, kho Git hoặc GitHub"
                 }
                 Surface(
                     modifier = Modifier.fillMaxWidth().clickable { projectSubScreen = ProjectSubScreen.IMPORT },
@@ -5516,7 +5516,7 @@ private fun ApiStatusChip(state: AppUiState, onSettings: () -> Unit, onPing: () 
                 } else {
                     Icon(
                         Icons.Default.Refresh,
-                        contentDescription = "Ping API",
+                        contentDescription = "Kiểm tra API",
                         modifier = Modifier.size(16.dp),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -5563,17 +5563,17 @@ private fun ProjectCard(
                         CircularProgressIndicator(Modifier.size(13.dp), strokeWidth = 2.dp)
                         Spacer(Modifier.width(5.dp))
                         Text(
-                            if (taskRunning) "Task running" else "Terminal running",
+                            if (taskRunning) "Đang chạy tác vụ" else "Đang chạy terminal",
                             color = MaterialTheme.colorScheme.primary,
                             fontSize = 10.sp,
                             fontWeight = FontWeight.SemiBold,
                         )
                     }
                 }
-                Text("Edited ${project.formattedUpdatedAt}, ${project.defaultBranch}", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
+                Text("Chỉnh sửa ${project.formattedUpdatedAt}, ${project.defaultBranch}", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
             }
             Box {
-                IconButton(onClick = { menuOpen = true }) { Icon(Icons.Default.MoreVert, "Project options") }
+                IconButton(onClick = { menuOpen = true }) { Icon(Icons.Default.MoreVert, "Tùy chọn dự án") }
                 AnimatedDropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                     DropdownMenuItem(
                         text = { Text("Chat mới", maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis) },
@@ -5622,11 +5622,11 @@ private fun formatRelativeTime(millis: Long): String {
     val hours = minutes / 60
     val days = hours / 24
     return when {
-        diff < 0 || minutes < 1 -> "Just now"
-        minutes < 60 -> "$minutes min ago"
-        hours < 24 -> "$hours hr ago"
+        diff < 0 || minutes < 1 -> "Vừa xong"
+        minutes < 60 -> "$minutes phút trước"
+        hours < 24 -> "$hours giờ trước"
         days == 1L -> "Yesterday"
-        days < 7 -> "$days days ago"
+        days < 7 -> "$days ngày trước"
         else -> java.text.SimpleDateFormat("MMM d", java.util.Locale.getDefault()).format(java.util.Date(millis))
     }
 }
@@ -5718,7 +5718,7 @@ private fun RecentsScreen(
             ConzyxHeader(
                 onMenuClick = onOpenDrawer,
                 menuItems = listOf(
-                    HeaderMenuItem("Search projects") { showGlobalSearch = true },
+                    HeaderMenuItem("Tìm kiếm dự án") { showGlobalSearch = true },
                 ),
                 onBack = onBack,
             )
@@ -5753,7 +5753,7 @@ private fun RecentsScreen(
                             Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Column(Modifier.weight(1f)) {
                                     Text(
-                                        session.initialPrompt.ifBlank { "Agent run" },
+                                        session.initialPrompt.ifBlank { "Tác tử chạy" },
                                         fontSize = 14.sp,
                                         fontWeight = FontWeight.SemiBold,
                                         maxLines = 2,
@@ -5838,7 +5838,7 @@ private fun ReadOnlyProjectScreen(
                 onNewChat = { showChats = true },
                 chatPlusIcon = true,
                 menuItems = listOf(
-                    HeaderMenuItem("Open project") { onContinueHere() },
+                    HeaderMenuItem("Mở dự án") { onContinueHere() },
                 ),
                 onBack = if (chatSubScreen != ChatSubScreen.CHAT) {
                     { chatSubScreen = ChatSubScreen.CHAT }
@@ -6272,7 +6272,7 @@ private fun WorkspaceScreen(
             onOpenSkill = onOpenSkills,
             onSaveCheckpoint = {
                 val checkpoint = viewModel?.createWorkspaceCheckpoint("Quick open checkpoint")
-                viewModel?.showToast(if (checkpoint != null) "Checkpoint saved" else "Checkpoint failed to save")
+                viewModel?.showToast(if (checkpoint != null) "Đã lưu điểm khôi phục" else "Không thể lưu điểm khôi phục")
             },
             onOpenCheckpoints = { selectedTab = WorkspaceTab.CHANGES },
             projectName = state.activeProject?.name,
@@ -6343,7 +6343,7 @@ private fun WorkspaceScreen(
                             state.projectChats.firstOrNull { it.id == state.activeChatId }?.title
                                 ?.takeIf { it.isNotBlank() }
                                 ?: state.activeProject?.name
-                                ?: "Chat"
+                                ?: "Trò chuyện"
                         else -> selectedTab.label
                     },
                     onNewChat = { showChats = true },
@@ -6352,7 +6352,7 @@ private fun WorkspaceScreen(
                         if (isAndroidProject) {
                             add(
                                 HeaderMenuItem(
-                                    "Build and run Android app",
+                                    "Build và chạy ứng dụng Android",
                                     onClick = {
                                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
                                             !context.packageManager.canRequestPackageInstalls()
@@ -6371,8 +6371,8 @@ private fun WorkspaceScreen(
                                 ),
                             )
                         }
-                        add(HeaderMenuItem("Command") { selectedTab = WorkspaceTab.COMMAND })
-                        add(HeaderMenuItem("Command palette") { showCommandPalette = true })
+                        add(HeaderMenuItem("Lệnh") { selectedTab = WorkspaceTab.COMMAND })
+                        add(HeaderMenuItem("Bảng lệnh") { showCommandPalette = true })
                     },
                     isWorking = state.isRunning,
                     headerAction = {
@@ -6405,8 +6405,8 @@ private fun WorkspaceScreen(
                         listOf(
                             HeaderMenuItem("Tệp") { selectedTab = WorkspaceTab.FILES },
                             HeaderMenuItem("Studio") { selectedTab = WorkspaceTab.STUDIO },
-                            HeaderMenuItem("Browser") { selectedTab = WorkspaceTab.PREVIEW },
-                            HeaderMenuItem("Command") { selectedTab = WorkspaceTab.COMMAND },
+                            HeaderMenuItem("Trình duyệt") { selectedTab = WorkspaceTab.PREVIEW },
+                            HeaderMenuItem("Lệnh") { selectedTab = WorkspaceTab.COMMAND },
                             HeaderMenuItem("Thay đổi") { selectedTab = WorkspaceTab.CHANGES },
                             HeaderMenuItem(
                                 if (state.agentTerminalRunningProjects.isNotEmpty() ||
@@ -6433,7 +6433,7 @@ private fun WorkspaceScreen(
                         Column(Modifier.weight(1f)) {
                             Text(state.runtimeRecoveryStatus, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, maxLines = if (recoveryExpanded) Int.MAX_VALUE else 1, overflow = TextOverflow.Ellipsis)
                             Text(
-                                if (state.runtimeRecoveryCanResume) "Your task state is preserved." else "Conzyx is reconnecting without discarding the task.",
+                                if (state.runtimeRecoveryCanResume) "Trạng thái tác vụ của bạn đã được giữ nguyên." else "Conzyx đang kết nối lại mà không làm mất tác vụ.",
                                 fontSize = 11.sp,
                                 color = MaterialTheme.colorScheme.onErrorContainer,
                                 maxLines = if (recoveryExpanded) Int.MAX_VALUE else 1,
@@ -6466,7 +6466,7 @@ private fun WorkspaceScreen(
                         Column(Modifier.weight(1f)) {
                             Text("Phiên bị gián đoạn", fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = MaterialTheme.colorScheme.onPrimaryContainer, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             Text(
-                                "Task: \"${if (interruptedExpanded) state.interruptedSession.initialPrompt else state.interruptedSession.initialPrompt.take(60)}\" in ${state.interruptedSession.projectTitle}",
+                                "Tác vụ: \"${if (interruptedExpanded) state.interruptedSession.initialPrompt else state.interruptedSession.initialPrompt.take(60)}\" trong ${state.interruptedSession.projectTitle}",
                                 fontSize = 11.sp,
                                 color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f),
                                 maxLines = if (interruptedExpanded) Int.MAX_VALUE else 1,
@@ -6507,11 +6507,11 @@ private fun WorkspaceScreen(
                             Spacer(Modifier.width(8.dp))
                             Text("-$deleted", color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.SemiBold)
                             Spacer(Modifier.width(8.dp))
-                            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, "Review changes", Modifier.size(18.dp))
+                            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, "Xem lại thay đổi", Modifier.size(18.dp))
                         }
                         Text(
                             state.changes.take(4).joinToString(" · ") { it.path } +
-                                if (state.changes.size > 4) " +${state.changes.size - 4} more" else "",
+                                if (state.changes.size > 4) " +${state.changes.size - 4} tệp khác" else "",
                             fontSize = 11.sp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 2,
@@ -6819,7 +6819,7 @@ private fun WorkspaceScreen(
                         Box(contentAlignment = Alignment.Center, modifier = Modifier.size(48.dp)) {
                             Icon(
                                 Icons.Default.Language,
-                                contentDescription = "Live browser",
+                                contentDescription = "Trình duyệt trực tiếp",
                                 modifier = Modifier.size(20.dp),
                                 tint = MaterialTheme.colorScheme.onPrimaryContainer,
                             )
@@ -6836,12 +6836,12 @@ private fun WorkspaceScreen(
 }
 
 private enum class WorkspaceCommand(val title: String, val keywords: String) {
-    CHAT("Go to Chat", "chat conversation agent"),
-    FILES("Go to Files", "files explorer project"),
+    CHAT("Đi tới Trò chuyện", "chat conversation agent"),
+    FILES("Đi tới Tệp", "files explorer project"),
     TERMINAL("Open Terminal", "terminal shell command"),
-    CHANGES("Review Changes", "changes diff undo keep"),
-    PREVIEW("Open Preview", "preview browser localhost"),
-    REFRESH_FILES("Refresh Project Files", "refresh files reload"),
+    CHANGES("Xem lại thay đổi", "changes diff undo keep"),
+    PREVIEW("Mở xem trước", "preview browser localhost"),
+    REFRESH_FILES("Làm mới tệp dự án", "refresh files reload"),
     BIND_FOLDER("Bind Folder from Device", "open folder bind directory storage import external"),
 }
 
@@ -6875,22 +6875,22 @@ private fun WorkspaceCommandPalette(
                     command.title.lowercase().contains(normalized) ||
                     command.keywords.contains(normalized)
             }.forEach { command ->
-                add(PaletteRow("cmd_${command.name}", command.title, "Workspace screen", "Screen") { onSelect(command) })
+                add(PaletteRow("cmd_${command.name}", command.title, "Màn hình không gian làm việc", "Màn hình") { onSelect(command) })
             }
             if (normalized.isBlank() || "open checkpoints".contains(normalized) || "checkpoint".contains(normalized)) {
-                add(PaletteRow("act_checkpoints", "Open Checkpoints", "${projectName ?: "Project"} project", "Hành động") { onOpenCheckpoints() })
+                add(PaletteRow("act_checkpoints", "Mở điểm khôi phục", "${projectName ?: "Project"} project", "Hành động") { onOpenCheckpoints() })
             }
             if (normalized.isBlank() || "save a checkpoint now".contains(normalized) || "checkpoint".contains(normalized)) {
-                add(PaletteRow("act_checkpoint", "Save a checkpoint now", "Snapshot of the current project", "Hành động") { onSaveCheckpoint() })
+                add(PaletteRow("act_checkpoint", "Lưu điểm khôi phục ngay", "Bản chụp dự án hiện tại", "Hành động") { onSaveCheckpoint() })
             }
             if (normalized.isBlank() || "check github workflows".contains(normalized) || "workflow".contains(normalized)) {
-                add(PaletteRow("act_workflows", "Check GitHub workflows", "Open GitHub Studio", "Hành động") { onOpenWorkflows() })
+                add(PaletteRow("act_workflows", "Kiểm tra workflow GitHub", "Mở GitHub Studio", "Hành động") { onOpenWorkflows() })
             }
             if (normalized.isNotBlank()) {
                 skills.filter {
                     it.name.lowercase().contains(normalized) || it.description.lowercase().contains(normalized)
                 }.take(5).forEach { skill ->
-                    add(PaletteRow("skill_${skill.name}", "${skill.name} skill", "Skill, installed", "Skill") { onOpenSkill() })
+                    add(PaletteRow("skill_${skill.name}", "Kỹ năng ${skill.name}", "Kỹ năng đã cài", "Skill") { onOpenSkill() })
                 }
             }
         }
@@ -7124,7 +7124,7 @@ private fun ChatSwitcherDialog(
                                     Text(chat.title, fontWeight = if (chat.id == activeChatId) FontWeight.SemiBold else FontWeight.Normal, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                     Text(
                                         if (chat.id == activeChatId && pendingApproval) "Approval needed in this chat"
-                                        else if (chat.id == activeChatId) "Current chat" else "Saved conversation",
+                                        else if (chat.id == activeChatId) "Trò chuyện hiện tại" else "Cuộc trò chuyện đã lưu",
                                         fontSize = 11.sp,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
@@ -7375,21 +7375,21 @@ private fun FilesTab(
                                 Text("Thu gọn tất cả", fontSize = 11.sp)
                             }
                         }
-                        IconButton(onClick = onBindFolder) { Icon(Icons.Default.Folder, "Bind folder from device") }
+                        IconButton(onClick = onBindFolder) { Icon(Icons.Default.Folder, "Liên kết thư mục từ thiết bị") }
                         if (!loading && files.any { !it.isDirectory }) {
-                            IconButton(onClick = onExport) { Icon(Icons.Default.Download, "Export project as ZIP") }
+                            IconButton(onClick = onExport) { Icon(Icons.Default.Download, "Xuất dự án thành ZIP") }
                         }
                         IconButton(onClick = { showGitDialog = true }) {
                             Icon(
                                 painter = painterResource(id = R.drawable.ic_git_logo),
-                                contentDescription = "Git operations",
+                                contentDescription = "Thao tác Git",
                                 tint = MaterialTheme.colorScheme.onSurface
                             )
                         }
                         if (loading) {
                             CircularProgressIndicator(Modifier.padding(12.dp).size(20.dp), strokeWidth = 2.dp)
                         } else {
-                            IconButton(onClick = onRefresh) { Icon(Icons.Default.Refresh, "Refresh files") }
+                            IconButton(onClick = onRefresh) { Icon(Icons.Default.Refresh, "Làm mới tệp") }
                         }
                     }
                 }
@@ -7424,7 +7424,7 @@ private fun FilesTab(
                                 color = MaterialTheme.colorScheme.surfaceVariant,
                             ) {
                                 Text(
-                                    "$found found",
+                                    "Tìm thấy $found",
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.SemiBold,
                                     color = MaterialTheme.colorScheme.onSurface,
@@ -7444,7 +7444,7 @@ private fun FilesTab(
                     Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text("Đã phát hiện thư mục dự án", fontWeight = FontWeight.Bold)
                         Text(
-                            "Use $suggestedProjectRoot as the project root so Chat, Terminal, Changes, and Preview all run from the same folder.",
+                            "Dùng $suggestedProjectRoot làm thư mục gốc dự án để Trò chuyện, Terminal, Thay đổi và Xem trước cùng chạy từ một thư mục.",
                             fontSize = 13.sp,
                         )
                         Button(onClick = onUseSuggestedProjectRoot, modifier = Modifier.fillMaxWidth()) {
@@ -7515,11 +7515,11 @@ private fun FilesTab(
                 }
             }
         } else if (!loading && normalizedQuery.isNotBlank() && visibleFiles.isEmpty() && contentFiles.isEmpty() && !contentSearching) {
-            item { EmptyState(Icons.Default.Search, "No matching files", "Try a different filename, path, or search term.") }
+            item { EmptyState(Icons.Default.Search, "Không có tệp phù hợp", "Thử tên tệp, đường dẫn hoặc từ khóa khác.") }
         }
         if (!loading && normalizedQuery.isNotBlank() && visibleFiles.isNotEmpty()) {
             item(key = "file-search-count") {
-                val label = visibleFiles.size.toString() + " matching file" + if (visibleFiles.size == 1) "" else "s"
+                val label = visibleFiles.size.toString() + " tệp phù hợp" + if (visibleFiles.size == 1) "" else "s"
                 Text(
                     label,
                     modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp),
@@ -7542,7 +7542,7 @@ private fun FilesTab(
             item(key = "content-search-header") {
                 val shownMatches = contentFiles.values.sumOf { it.size }
                 Text(
-                    "$shownMatches content match" + (if (shownMatches == 1) "" else "es") + " in ${contentFiles.size} file" + (if (contentFiles.size == 1) "" else "s"),
+                    "$shownMatches kết quả trong nội dung" + (if (shownMatches == 1) "" else "es") + " trong ${contentFiles.size} tệp" + (if (contentFiles.size == 1) "" else "s"),
                     modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp),
                     fontSize = 11.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -7561,7 +7561,7 @@ private fun FilesTab(
                     Column(Modifier.weight(1f)) {
                         Text(entry.name, color = MaterialTheme.colorScheme.primary)
                         Text(
-                            "Line ${first.lineNumber}: ${first.lineContent}",
+                            "Dòng ${first.lineNumber}: ${first.lineContent}",
                             fontSize = 11.sp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 2,
@@ -7570,7 +7570,7 @@ private fun FilesTab(
                     }
                     if (matches.size > 1) {
                         Spacer(Modifier.width(8.dp))
-                        Text("+${matches.size - 1} more", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("+${matches.size - 1} kết quả khác", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f), modifier = Modifier.padding(start = 42.dp))
@@ -7598,7 +7598,7 @@ private fun FilesTab(
                 if (entry.isDirectory) {
                     Icon(
                         if (entry.path in expandedSet) Icons.Default.KeyboardArrowDown else Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                        if (entry.path in expandedSet) "Collapse folder" else "Expand folder",
+                        if (entry.path in expandedSet) "Thu gọn thư mục" else "Mở rộng thư mục",
                         Modifier.size(18.dp),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -7622,7 +7622,7 @@ private fun FilesTab(
                     ) {
                         Icon(
                             Icons.Default.Tune,
-                            contentDescription = "Set as working directory",
+                            contentDescription = "Đặt làm thư mục làm việc",
                             modifier = Modifier.size(15.dp),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.65f),
                         )
@@ -7816,24 +7816,24 @@ private fun VoiceStatusDialog(
         title = { Text("Trạng thái") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Agent: ${agentKind.title}")
+                Text("Tác tử: ${agentKind.title}")
                 Text(
                     "Tác vụ: " + when {
-                        isRunning && thinkingActive -> "Running — thinking"
+                        isRunning && thinkingActive -> "Đang chạy — đang suy nghĩ"
                         isRunning -> "Running"
-                        else -> "No task running"
+                        else -> "Không có tác vụ đang chạy"
                     }
                 )
                 val snapshot = orchestratorSnapshot
                 if (snapshot != null) {
-                    Text("Step: ${snapshot.state.name} (${snapshot.currentIteration}/${snapshot.maxIterations})")
-                    snapshot.currentTaskGoal?.let { Text("Goal: $it") }
-                    snapshot.planSteps.getOrNull(snapshot.currentStepIndex)?.let { Text("Current step: $it") }
-                    snapshot.failureSummary?.let { Text("Last failure: $it") }
+                    Text("Bước: ${snapshot.state.name} (${snapshot.currentIteration}/${snapshot.maxIterations})")
+                    snapshot.currentTaskGoal?.let { Text("Mục tiêu: $it") }
+                    snapshot.planSteps.getOrNull(snapshot.currentStepIndex)?.let { Text("Bước hiện tại: $it") }
+                    snapshot.failureSummary?.let { Text("Lỗi gần nhất: $it") }
                     if (snapshot.pendingApproval != null) Text("Đang chờ bạn phê duyệt")
                     if (snapshot.isPaused) Text("Đang tạm dừng")
                 }
-                lastTaskOutcome?.let { Text("Last outcome: ${it.title} — ${it.state.name}") }
+                lastTaskOutcome?.let { Text("Kết quả gần nhất: ${it.title} — ${it.state.name}") }
             }
         },
         confirmButton = {
@@ -8068,10 +8068,10 @@ private fun ChatTab(
             try {
                 speechRecognizerLauncher.launch(intent)
             } catch (e: ActivityNotFoundException) {
-                Toast.makeText(context, "Voice recognition not supported on this device", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, "Thiết bị này không hỗ trợ nhận diện giọng nói", Toast.LENGTH_SHORT).show()
             }
         } else {
-            Toast.makeText(context, "Microphone permission is required for voice input", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, "Cần quyền micro để nhập bằng giọng nói", Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -8088,7 +8088,7 @@ private fun ChatTab(
             try {
                 speechRecognizerLauncher.launch(intent)
             } catch (e: ActivityNotFoundException) {
-                Toast.makeText(context, "Voice recognition not supported on this device", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, "Thiết bị này không hỗ trợ nhận diện giọng nói", Toast.LENGTH_SHORT).show()
             }
         }
     }
@@ -8302,10 +8302,10 @@ private fun ChatTab(
                                 verticalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
                                 listOf(
-                                    "Fix a failing workflow",
-                                    "Build a landing page",
-                                    "Review my repo",
-                                    "Run terminal task",
+                                    "Sửa workflow bị lỗi",
+                                    "Tạo trang landing page",
+                                    "Xem lại kho mã",
+                                    "Chạy tác vụ terminal",
                                 ).forEach { suggestion ->
                                     SuggestionChip(
                                         onClick = { prompt = suggestion },
@@ -8408,7 +8408,7 @@ private fun ChatTab(
                     item {
                         ChatNavRow(
                             title = "Cần phê duyệt",
-                            subtitle = "Review and approve or deny",
+                            subtitle = "Xem xét và chấp thuận hoặc từ chối",
                             onClick = { onChatSubScreenChange(ChatSubScreen.APPROVALS) },
                         )
                     }
@@ -8430,7 +8430,7 @@ private fun ChatTab(
                     containerColor = MaterialTheme.colorScheme.primaryContainer,
                     contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                 ) {
-                    Icon(Icons.Default.KeyboardArrowDown, contentDescription = "Scroll to latest")
+                    Icon(Icons.Default.KeyboardArrowDown, contentDescription = "Cuộn xuống mới nhất")
                 }
             }
         }
@@ -8462,9 +8462,9 @@ private fun ChatTab(
                         Text("Lịch sử chỉ đọc", fontWeight = FontWeight.SemiBold)
                         Text(
                             if (readOnlyBlocked) {
-                                "Another project has a running task. You can read this chat, but cannot send a message."
+                                "Một dự án khác đang chạy tác vụ. Bạn có thể đọc cuộc trò chuyện này nhưng chưa thể gửi tin nhắn."
                             } else {
-                                "The other task finished. Open this project to continue chatting."
+                                "Tác vụ kia đã hoàn thành. Mở dự án này để tiếp tục trò chuyện."
                             },
                             fontSize = 12.sp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -8668,7 +8668,7 @@ private fun ChatTab(
                                 )
                                 Spacer(modifier = Modifier.width(12.dp))
                                 Text(
-                                    text = "Attach files",
+                                    text = "Đính kèm tệp",
                                     style = MaterialTheme.typography.bodyLarge,
                                     color = if (attachEnabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
@@ -8696,7 +8696,7 @@ private fun ChatTab(
                                     )
                                     Spacer(modifier = Modifier.width(12.dp))
                                     Text(
-                                        text = "Take photo",
+                                        text = "Chụp ảnh",
                                         style = MaterialTheme.typography.bodyLarge,
                                         color = MaterialTheme.colorScheme.onSurface,
                                     )
@@ -8721,7 +8721,7 @@ private fun ChatTab(
                                 )
                                 Spacer(modifier = Modifier.width(12.dp))
                                 Text(
-                                    text = if (webSearchOn) "WebSearch: On" else "WebSearch: Off",
+                                    text = if (webSearchOn) "Tìm kiếm web: Bật" else "Tìm kiếm web: Tắt",
                                     style = MaterialTheme.typography.bodyLarge,
                                     color = MaterialTheme.colorScheme.onSurface,
                                 )
@@ -8753,7 +8753,7 @@ private fun ChatTab(
                                 }
                                 Spacer(modifier = Modifier.width(12.dp))
                                 Text(
-                                    text = "Modes",
+                                    text = "Chế độ",
                                     style = MaterialTheme.typography.bodyLarge,
                                     color = MaterialTheme.colorScheme.onSurface,
                                 )
@@ -8808,7 +8808,7 @@ private fun ChatTab(
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Add,
-                                contentDescription = if (toolsOpen) "Hide tools" else "Show tools",
+                                contentDescription = if (toolsOpen) "Ẩn công cụ" else "Hiện công cụ",
                                 modifier = Modifier
                                     .size(22.dp)
                                     .graphicsLayer { rotationZ = plusRotation },
@@ -8839,7 +8839,7 @@ private fun ChatTab(
                                 Box(contentAlignment = Alignment.CenterStart) {
                                     if (prompt.isEmpty()) {
                                         Text(
-                                            text = if (executionMode != ExecutionMode.PLAN) "Ask Conzyx to code..." else "Ask Conzyx...",
+                                            text = if (executionMode != ExecutionMode.PLAN) "Nhờ Conzyx viết code..." else "Hỏi Conzyx...",
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                             fontSize = 15.sp,
                                             maxLines = 1,
@@ -8856,7 +8856,7 @@ private fun ChatTab(
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Mic,
-                                contentDescription = "Voice input",
+                                contentDescription = "Nhập bằng giọng nói",
                                 modifier = Modifier.size(20.dp),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -8895,7 +8895,7 @@ private fun ChatTab(
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.ArrowUpward,
-                                    contentDescription = if (isRunning) "Queue prompt" else "Send",
+                                    contentDescription = if (isRunning) "Xếp hàng yêu cầu" else "Gửi",
                                     tint = if (canSend) Color(0xFF241107) else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
                                     modifier = Modifier.size(19.dp),
                                 )
@@ -8920,7 +8920,7 @@ private fun ChatTab(
                                 ) {
                                     Icon(
                                         imageVector = Icons.Default.Stop,
-                                        contentDescription = "Stop AI task",
+                                        contentDescription = "Dừng tác vụ AI",
                                         tint = MaterialTheme.colorScheme.onError,
                                         modifier = Modifier.size(18.dp),
                                     )
@@ -8962,7 +8962,7 @@ private fun QueuedPromptsSection(
                 count = queuedPrompts.size,
                 onCancel = {
                     onCancelQueuedPrompt(queued.id)
-                    Toast.makeText(context, "Queued prompt cancelled", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, "Đã hủy yêu cầu trong hàng chờ", Toast.LENGTH_SHORT).show()
                 },
                 onMove = { toIndex -> onMoveQueuedPrompt(queued.id, toIndex) },
                 onSendNow = { onSendQueuedPromptNow(queued.id) },
@@ -9007,7 +9007,7 @@ private fun QueuedPromptChip(
         // a touch target.
         Icon(
             imageVector = Icons.Default.DragHandle,
-            contentDescription = "Drag to reorder",
+            contentDescription = "Kéo để sắp xếp lại",
             modifier = Modifier
                 .size(40.dp)
                 .pointerInput(queued.id) {
@@ -9031,7 +9031,7 @@ private fun QueuedPromptChip(
         )
         Column(Modifier.weight(1f)) {
             Text(
-                text = "Queued $position",
+                text = "Hàng chờ $position",
                 fontSize = 11.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -9043,7 +9043,7 @@ private fun QueuedPromptChip(
             )
             if (queued.attachments.isNotEmpty()) {
                 Text(
-                    text = "${queued.attachments.size} file${if (queued.attachments.size == 1) "" else "s"} attached",
+                    text = "Đã đính kèm ${queued.attachments.size} tệp",
                     fontSize = 11.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -9090,13 +9090,13 @@ private fun ModeExplanationCard(
                 ) {
                     Row(modifier = Modifier.padding(3.dp)) {
                         ModeSegOption("Xây dựng", active = isCodeMode, onClick = { onSelectMode(ExecutionMode.BUILD) })
-                        ModeSegOption("Chat", active = !isCodeMode, onClick = { onSelectMode(ExecutionMode.PLAN) })
+                        ModeSegOption("Trò chuyện", active = !isCodeMode, onClick = { onSelectMode(ExecutionMode.PLAN) })
                     }
                 }
             }
             Text(
-                if (isCodeMode) "Build mode gives the agent your repo, terminal and GitHub tools."
-                else "Chat mode answers questions only, with no file changes.",
+                if (isCodeMode) "Chế độ Build cấp cho tác tử quyền dùng kho mã, terminal và công cụ GitHub."
+                else "Chế độ Chat chỉ trả lời câu hỏi, không thay đổi tệp.",
                 fontSize = 13.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -9104,21 +9104,21 @@ private fun ModeExplanationCard(
             // answers without changing files, so both switches follow it.
             val setMode: (Boolean) -> Unit = { on -> onSelectMode(if (on) ExecutionMode.BUILD else ExecutionMode.PLAN) }
             ModeToggleRow(
-                label = "Repo access",
-                subtitle = if (branch != null) "${projectName ?: "No project open"} / $branch branch"
-                else (projectName ?: "No project open"),
+                label = "Quyền truy cập kho mã",
+                subtitle = if (branch != null) "${projectName ?: "Chưa mở dự án nào"} / nhánh $branch"
+                else (projectName ?: "Chưa mở dự án nào"),
                 checked = isCodeMode,
                 onCheckedChange = setMode,
             )
             ModeToggleRow(
-                label = "Terminal access",
-                subtitle = "Run commands in this project",
+                label = "Quyền truy cập terminal",
+                subtitle = "Chạy lệnh trong dự án này",
                 checked = isCodeMode,
                 onCheckedChange = setMode,
             )
             ModeToggleRow(
                 label = "Tự động tạo điểm lưu",
-                subtitle = "Save a checkpoint before every edit",
+                subtitle = "Lưu điểm khôi phục trước mỗi lần sửa",
                 checked = autoCheckpoints,
                 onCheckedChange = {
                     AppPreferences(context).autoCheckpointsEnabled = it
@@ -9132,8 +9132,8 @@ private fun ModeExplanationCard(
                 Column(Modifier.weight(1f)) {
                     Text("Mô hình", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface, maxLines = 1, softWrap = false)
                     Text(
-                        if (modelName.isNotBlank()) "$modelName (${agentKind.title}), full tools"
-                        else "${agentKind.title}, full tools",
+                        if (modelName.isNotBlank()) "$modelName (${agentKind.title}), đầy đủ công cụ"
+                        else "${agentKind.title}, đầy đủ công cụ",
                         fontSize = 12.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
@@ -9148,8 +9148,8 @@ private fun ModeExplanationCard(
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Text(
-                    if (isCodeMode) "Build mode is on. Ask for a change and I will edit, test and commit it here."
-                    else "Chat mode is on. Ask a question and I will answer without changing files.",
+                    if (isCodeMode) "Chế độ Build đang bật. Hãy yêu cầu thay đổi, tôi sẽ sửa, kiểm tra và commit tại đây."
+                    else "Chế độ Chat đang bật. Hãy đặt câu hỏi, tôi sẽ trả lời mà không sửa tệp.",
                     fontSize = 13.sp,
                     color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
@@ -9206,11 +9206,11 @@ private fun LiveClaudeProcess(
     // the real fetched runs — its detail feeds the trace's workflow row.
     val taskRun = latestWorkflowRunForTask(workflowRuns, startedAtMillis)
     val workflowDetail = taskRun?.let {
-        "Workflow run ${it.runNumber} started on branch ${it.headBranch}. " +
+        "Lần chạy workflow ${it.runNumber} đã bắt đầu trên nhánh ${it.headBranch}. " +
             when (it.status) {
-                "queued" -> "Build job queued."
-                "completed" -> "Build job ${it.conclusion ?: "completed"}."
-                else -> "Build job running."
+                "queued" -> "Tác vụ build đang xếp hàng."
+                "completed" -> "Tác vụ build ${it.conclusion ?: "đã hoàn thành"}."
+                else -> "Tác vụ build đang chạy."
             }
     }
     Column(Modifier.fillMaxWidth()) {
@@ -9219,7 +9219,7 @@ private fun LiveClaudeProcess(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                "Working for ${formatDuration(elapsedSeconds)}",
+                "Đang làm việc trong ${formatDuration(elapsedSeconds)}",
                 fontSize = 12.sp,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onSurface,
@@ -9268,7 +9268,7 @@ private fun WorkBlockCard(
             )
         }
         Text(
-            text = if (isStopped) "Task stopped · Worked for ${formatDuration(seconds)}" else "Task completed · Worked for ${formatDuration(seconds)}",
+            text = if (isStopped) "Đã dừng tác vụ · Làm việc trong ${formatDuration(seconds)}" else "Đã hoàn thành tác vụ · Làm việc trong ${formatDuration(seconds)}",
             modifier = Modifier.padding(start = 29.dp, bottom = 6.dp),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             fontSize = 11.sp,
@@ -9291,7 +9291,7 @@ private fun WorkBlockCard(
             ) {
                 Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(
-                        "Workflow run ${taskRun.runNumber} passed",
+                        "Lần chạy workflow ${taskRun.runNumber} đã thành công",
                         fontWeight = FontWeight.SemiBold,
                         fontSize = 13.sp,
                         color = MaterialTheme.colorScheme.onSurface,
@@ -9323,23 +9323,23 @@ private fun ClaudeActivityDisclosure(
     val displayItems = remember(items, workflowDetail) {
         val summary = summarizeLiveTrace(items)
         val extra = mutableListOf<ActivityItem>()
-        extra += ActivityItem("Thought", summary.thought ?: "Waiting for the agent to think…")
+        extra += ActivityItem("Suy nghĩ", summary.thought ?: "Đang chờ tác tử suy nghĩ…")
         if (summary.tools.isNotEmpty()) {
-            val suffix = if (summary.allToolsCompleted) "All completed without errors."
-            else "Some steps did not complete — see the steps above."
+            val suffix = if (summary.allToolsCompleted) "Tất cả đã hoàn thành không lỗi."
+            else "Một số bước chưa hoàn thành — xem các bước phía trên."
             extra += ActivityItem(
-                "Ran tools",
-                "${summary.tools.size} tools — ${summary.tools.joinToString(", ")}. $suffix",
+                "Đã chạy công cụ",
+                "${summary.tools.size} công cụ — ${summary.tools.joinToString(", ")}. $suffix",
             )
         } else {
-            extra += ActivityItem("Ran tools", "No tools run yet")
+            extra += ActivityItem("Đã chạy công cụ", "Chưa chạy công cụ nào")
         }
         if (summary.readFiles.isNotEmpty()) {
-            extra += ActivityItem("Read repo files", summary.readFiles.joinToString(", "))
+            extra += ActivityItem("Đã đọc tệp kho mã", summary.readFiles.joinToString(", "))
         } else {
-            extra += ActivityItem("Read repo files", "No repo files read yet")
+            extra += ActivityItem("Đã đọc tệp kho mã", "Chưa đọc tệp kho mã nào")
         }
-        extra += ActivityItem("Ran GitHub workflow", workflowDetail ?: "No workflow run started yet")
+        extra += ActivityItem("Đã chạy workflow GitHub", workflowDetail ?: "Chưa chạy workflow nào")
         items + extra
     }
     Column(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 6.dp)) {
@@ -9353,7 +9353,7 @@ private fun ClaudeActivityDisclosure(
                     expandedItems = if (0 in expandedItems) expandedItems - 0 else expandedItems + 0
                 },
             )
-            if (0 in expandedItems) ActivityExpandedDetail(null, "Reviewing the request and planning the next action.")
+            if (0 in expandedItems) ActivityExpandedDetail(null, "Đang xem xét yêu cầu và lập kế hoạch bước tiếp theo.")
         } else {
             displayItems.forEachIndexed { index, item ->
                 val summaryText = remember(item) { compactActivityText(item) }
@@ -9529,7 +9529,7 @@ private fun ActivitySummaryRow(
         }
         Icon(
             if (expanded) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
-            if (expanded) "Collapse activity" else "Expand activity",
+            if (expanded) "Thu gọn hoạt động" else "Mở rộng hoạt động",
             Modifier.size(18.dp),
             tint = muted,
         )
@@ -9583,22 +9583,22 @@ private fun compactActivityText(item: ActivityItem): String = "${activityName(it
 
 private fun activityDetail(item: ActivityItem): String {
     if (item.title == "Think" && item.detail.contains("reasoning tokens processed", true)) {
-        return "Reviewed the request and planned the next action"
+        return "Đã xem xét yêu cầu và lập kế hoạch bước tiếp theo"
     }
     return item.detail.ifBlank { item.title }
 }
 
 private fun activityHeadline(items: List<ActivityItem>, seconds: Long, thinking: Boolean): String {
     val latest = items.lastOrNull()
-    if (latest == null) return "Think · Analyzing the request · ${formatDuration(seconds)}"
-    if (thinking && latest.title == "Think") return "Thought · ${latest.detail.replace(Regex("\\s+"), " ").trim().take(120)} · ${formatDuration(seconds)}"
+    if (latest == null) return "Suy nghĩ · Đang phân tích yêu cầu · ${formatDuration(seconds)}"
+    if (thinking && latest.title == "Think") return "Suy nghĩ · ${latest.detail.replace(Regex("\\s+"), " ").trim().take(120)} · ${formatDuration(seconds)}"
     val detail = latest.detail.replace(Regex("\\s+"), " ").trim().ifBlank { latest.title }
     return "${activityName(latest)} · ${detail.take(100)} · ${formatDuration(seconds)}"
 }
 
 private fun activityName(item: ActivityItem): String = when (item.title) {
     // Gap fix (home 1.11): the agent's thinking renders as a "Thought" row.
-    "Think" -> "Thought"
+    "Think" -> "Suy nghĩ"
     else -> item.title
         .removePrefix("Running ")
         .removeSuffix(" completed")
@@ -9611,8 +9611,8 @@ private fun completedProcessSummary(
     finishedAtMillis: Long?,
 ): String {
     val stopped = processItems.lastOrNull()?.title?.startsWith("Task stopped") == true
-    val outcome = if (stopped) "Task stopped" else "Task completed"
-    val steps = "${processItems.size} step${if (processItems.size == 1) "" else "s"}"
+    val outcome = if (stopped) "Đã dừng tác vụ" else "Đã hoàn thành tác vụ"
+    val steps = "${processItems.size} bước"
     val duration = startedAtMillis?.let { start ->
         val end = finishedAtMillis ?: System.currentTimeMillis()
         formatDuration(((end - start) / 1000L).coerceAtLeast(0))
@@ -9700,7 +9700,7 @@ private fun MessageBubble(
         ) {
             Column(Modifier.padding(top = 12.dp, bottom = 10.dp)) {
                 val hugeText = message.text.length > 100000
-                val displayText = if (hugeText) message.text.take(100000) + "\n\n… (message truncated for display)" else message.text
+                val displayText = if (hugeText) message.text.take(100000) + "\n\n… (tin nhắn đã được rút gọn để hiển thị)" else message.text
                 Box(
                     modifier = Modifier.fillMaxWidth(),
                     contentAlignment = Alignment.CenterStart,
@@ -9736,7 +9736,7 @@ private fun MessageBubble(
                         )
                     } else if (isStreaming) {
                         val streamDisplayText = if (message.text.length > MAX_STREAMING_DISPLAY_CHARS) {
-                            message.text.take(MAX_STREAMING_DISPLAY_CHARS) + "\n… (output continues; full text renders on completion)"
+                            message.text.take(MAX_STREAMING_DISPLAY_CHARS) + "\n… (đầu ra đang tiếp tục; toàn bộ văn bản sẽ hiển thị khi hoàn thành)"
                         } else {
                             message.text
                         }
@@ -9767,14 +9767,14 @@ private fun MessageBubble(
                             .clickable {
                                 clipboardManager.setText(AnnotatedString(message.text))
                                 copied = true
-                                val label = if (message.fromUser) "Prompt copied to clipboard" else "Response copied to clipboard"
+                                val label = if (message.fromUser) "Đã sao chép yêu cầu vào bộ nhớ tạm" else "Đã sao chép phản hồi vào bộ nhớ tạm"
                                 Toast.makeText(context, label, Toast.LENGTH_SHORT).show()
                             },
                         contentAlignment = Alignment.Center,
                     ) {
                         Icon(
                             imageVector = if (copied) Icons.Default.Check else Icons.Default.ContentCopy,
-                            contentDescription = if (message.fromUser) "Copy prompt" else "Copy response",
+                            contentDescription = if (message.fromUser) "Sao chép yêu cầu" else "Sao chép phản hồi",
                             tint = if (copied) MaterialTheme.colorScheme.primary
                             else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                             modifier = Modifier.size(15.dp),
@@ -9795,7 +9795,7 @@ private fun MessageBubble(
                                 Spacer(Modifier.width(10.dp))
                                 Column(Modifier.weight(1f)) {
                                     Text(message.roadmap.title.ifBlank { "Kế hoạch" }, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                    Text("${message.roadmap.steps.size} steps · ${if (message.roadmap.isApproved) "Approved" else "Review plan"}", fontSize = 11.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text("${message.roadmap.steps.size} bước · ${if (message.roadmap.isApproved) "Đã duyệt" else "Xem lại kế hoạch"}", fontSize = 11.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                                 Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
@@ -9823,7 +9823,7 @@ private fun MessageBubble(
 
                 if (!message.fromUser && message.workedMillis > 0L) {
                     Text(
-                        text = "Worked for ${formatDuration((message.workedMillis / 1_000L).coerceAtLeast(1L))}",
+                        text = "Làm việc trong ${formatDuration((message.workedMillis / 1_000L).coerceAtLeast(1L))}",
                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f),
                         fontSize = 10.sp,
                         modifier = Modifier.padding(start = 14.dp, top = 6.dp),
@@ -9860,12 +9860,12 @@ private fun AttachmentChip(
             }
             if (onSave != null) {
                 IconButton(onClick = onSave, modifier = Modifier.size(48.dp)) {
-                    Icon(Icons.Default.Save, "Save to", Modifier.size(15.dp))
+                    Icon(Icons.Default.Save, "Lưu vào", Modifier.size(15.dp))
                 }
             }
             if (onRemove != null) {
                 IconButton(onClick = onRemove, modifier = Modifier.size(48.dp)) {
-                    Icon(Icons.Default.Close, "Remove attachment", Modifier.size(15.dp))
+                    Icon(Icons.Default.Close, "Xóa tệp đính kèm", Modifier.size(15.dp))
                 }
             }
         }
@@ -9910,7 +9910,7 @@ private fun ApprovalBanner(
                 OutlinedButton(
                     onClick = { onApprovalWithLevel(com.codeair.mhe.security.PermissionLevel.CHAT, true) },
                     modifier = Modifier.weight(1f).heightIn(min = 48.dp),
-                ) { Text("Chat", fontSize = 13.sp, maxLines = 1) }
+                ) { Text("Trò chuyện", fontSize = 13.sp, maxLines = 1) }
                 Button(
                     onClick = { onApprovalWithLevel(com.codeair.mhe.security.PermissionLevel.ONCE, true) },
                     modifier = Modifier.weight(1.2f).heightIn(min = 48.dp),
@@ -9956,7 +9956,7 @@ private fun ApprovalCard(
                     },
                     modifier = Modifier.weight(1f),
                 ) {
-                    Text("Chat", fontSize = 12.sp)
+                    Text("Trò chuyện", fontSize = 12.sp)
                 }
                 Button(
                     onClick = {
@@ -10014,11 +10014,11 @@ private fun ChangesTab(
         // Files first: this is what "Tệp đã thay đổi" opens.
         item {
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text("Files changed (${changes.size})", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
+                Text("Tệp đã thay đổi (${changes.size})", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
                 Text("Chạm vào tệp để xem khác biệt, chọn Giữ hoặc Hoàn tác.", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
-        if (changes.isEmpty()) item { EmptyState(Icons.Default.Code, "No changes yet", "Ask Conzyx to update your project.") }
+        if (changes.isEmpty()) item { EmptyState(Icons.Default.Code, "Chưa có thay đổi nào", "Nhờ Conzyx cập nhật dự án của bạn.") }
         items(changes, key = { it.path }) { change ->
             val expanded = expandedPath == change.path
             Card(Modifier.fillMaxWidth()) {
@@ -10032,7 +10032,7 @@ private fun ChangesTab(
                         Column(Modifier.weight(1f)) {
                             Text(change.path, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             Text(
-                                if (expanded) "Hide line-by-line diff" else "Tap to review diff",
+                                if (expanded) "Ẩn so sánh từng dòng" else "Chạm để xem khác biệt",
                                 fontSize = 11.sp,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -10048,7 +10048,7 @@ private fun ChangesTab(
                                 )
                             )
                         }) {
-                            Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = "Open file")
+                            Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = "Mở tệp")
                         }
                         Text("+${change.additions}", color = MaterialTheme.colorScheme.primary)
                         Spacer(Modifier.width(7.dp))
@@ -10102,7 +10102,7 @@ private fun ChangesTab(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Column(Modifier.weight(1f)) {
-                            Text("Rollback / Checkpoints (${checkpoints.size})", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
+                            Text("Khôi phục / Điểm khôi phục (${checkpoints.size})", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
                             Text(
                                 "Ảnh chụp toàn bộ dự án. Khôi phục sẽ đưa mọi tệp về đúng điểm lưu đó.",
                                 fontSize = 12.sp,
@@ -10111,7 +10111,7 @@ private fun ChangesTab(
                         }
                         Icon(
                             if (rollbackExpanded) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
-                            contentDescription = if (rollbackExpanded) "Hide checkpoints" else "Show checkpoints",
+                            contentDescription = if (rollbackExpanded) "Ẩn điểm khôi phục" else "Hiện điểm khôi phục",
                         )
                     }
                     if (rollbackExpanded) {
@@ -10150,7 +10150,7 @@ private fun ChangesTab(
                                     )
                                     Row(verticalAlignment = Alignment.CenterVertically) {
                                         Text(
-                                            "${checkpoint.formattedDate} · ${checkpoint.fileCount} files",
+                                            "${checkpoint.formattedDate} · ${checkpoint.fileCount} tệp",
                                             fontSize = 11.sp,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                             modifier = Modifier.weight(1f),
@@ -10182,7 +10182,7 @@ private fun ChangesTab(
                                     contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
                                 ) {
                                     Text(
-                                        if (showAllCheckpoints) "Thu gọn" else "Show all ${checkpoints.size} checkpoints",
+                                        if (showAllCheckpoints) "Thu gọn" else "Hiện tất cả ${checkpoints.size} điểm khôi phục",
                                         fontSize = 12.sp,
                                     )
                                 }
@@ -10251,7 +10251,7 @@ private fun OnboardingLogo() {
         Spacer(Modifier.height(12.dp))
         androidx.compose.foundation.Image(
             painter = painterResource(id = R.drawable.conzyx_logo),
-            contentDescription = "Conzyx logo",
+            contentDescription = "Logo Conzyx",
             modifier = Modifier.size(72.dp),
             contentScale = androidx.compose.ui.layout.ContentScale.Fit,
         )

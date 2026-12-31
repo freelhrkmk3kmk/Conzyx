@@ -60,10 +60,10 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 private enum class LogSource(val label: String) {
-    APP("App Log"),
-    SYSTEM("System Log"),
-    RUNTIME_SETUP("Runtime Setup"),
-    LATEST_COMMAND("Latest Command Output"),
+    APP("Nhật ký ứng dụng"),
+    SYSTEM("Nhật ký hệ thống"),
+    RUNTIME_SETUP("Thiết lập Runtime"),
+    LATEST_COMMAND("Đầu ra lệnh gần nhất"),
 }
 
 private const val MAX_LINES = 800
@@ -73,7 +73,7 @@ fun DiagnosticsLogScreen(onBack: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var source by remember { mutableStateOf(LogSource.APP) }
-    var logText by remember { mutableStateOf("Loading...") }
+    var logText by remember { mutableStateOf("Đang tải...") }
     var autoScroll by remember { mutableStateOf(true) }
     val scrollState = rememberScrollState()
 
@@ -94,23 +94,23 @@ fun DiagnosticsLogScreen(onBack: () -> Unit) {
             val out = proc.inputStream.bufferedReader().readText()
             proc.waitFor()
             val lines = out.lines()
-            if (lines.isEmpty()) "(empty system log)"
+            if (lines.isEmpty()) "(nhật ký hệ thống trống)"
             else lines.takeLast(MAX_LINES).joinToString("\n")
         } catch (e: Exception) {
-            "Could not read system log: ${e.message}"
+            "Không thể đọc nhật ký hệ thống: ${e.message}"
         }
     }
 
     fun readTail(): String {
         if (source == LogSource.SYSTEM) return readSystemLog()
         val file = resolveFile()
-        if (file == null || !file.isFile) return "No log file yet for \"${source.label}\"."
+        if (file == null || !file.isFile) return "Chưa có tệp nhật ký cho \"${source.label}\"."
         return try {
             val lines = file.readLines()
-            if (lines.isEmpty()) "(empty log)"
+            if (lines.isEmpty()) "(nhật ký trống)"
             else lines.takeLast(MAX_LINES).joinToString("\n")
         } catch (e: Exception) {
-            "Could not read log: ${e.message}"
+            "Không thể đọc nhật ký: ${e.message}"
         }
     }
 
@@ -130,26 +130,26 @@ fun DiagnosticsLogScreen(onBack: () -> Unit) {
     fun copyLog() {
         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
         clipboard.setPrimaryClip(ClipData.newPlainText("diagnostics-${source.name}", logText))
-        Toast.makeText(context, "Log copied", Toast.LENGTH_SHORT).show()
+        Toast.makeText(context, "Đã sao chép nhật ký", Toast.LENGTH_SHORT).show()
     }
 
     fun shareLog() {
         val send = Intent(Intent.ACTION_SEND).apply {
             type = "text/plain"
-            putExtra(Intent.EXTRA_SUBJECT, "Conzyx diagnostics: ${source.label}")
+            putExtra(Intent.EXTRA_SUBJECT, "Chẩn đoán Conzyx: ${source.label}")
             putExtra(Intent.EXTRA_TEXT, logText)
         }
-        context.startActivity(Intent.createChooser(send, "Share log"))
+        context.startActivity(Intent.createChooser(send, "Chia sẻ nhật ký"))
     }
 
     BackHandler(onBack = onBack)
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Diagnostics", fontWeight = FontWeight.SemiBold) },
+                title = { Text("Chẩn đoán", fontWeight = FontWeight.SemiBold) },
                 actions = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Quay lại")
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -184,19 +184,19 @@ fun DiagnosticsLogScreen(onBack: () -> Unit) {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    "Live",
+                    "Trực tiếp",
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Medium,
                     color = MaterialTheme.colorScheme.primary,
                 )
                 Spacer(Modifier.width(4.dp))
                 Text(
-                    "refreshes every second",
+                    "làm mới mỗi giây",
                     fontSize = 12.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Spacer(Modifier.weight(1f))
-                Text("Auto-scroll", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("Tự cuộn", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.width(4.dp))
                 Switch(checked = autoScroll, onCheckedChange = { autoScroll = it })
             }
@@ -228,7 +228,7 @@ fun DiagnosticsLogScreen(onBack: () -> Unit) {
                 ) {
                     Icon(Icons.Default.ContentCopy, null, Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text("Copy")
+                    Text("Sao chép")
                 }
                 OutlinedButton(
                     onClick = ::shareLog,
@@ -236,7 +236,7 @@ fun DiagnosticsLogScreen(onBack: () -> Unit) {
                 ) {
                     Icon(Icons.Default.Share, null, Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text("Share")
+                    Text("Chia sẻ")
                 }
             }
             Spacer(Modifier.height(12.dp))

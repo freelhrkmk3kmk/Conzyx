@@ -76,52 +76,52 @@ fun CodingToolbar(
             ) {
                 if (onUndo != null) {
                     ToolbarButton(
-                        label = "Undo",
-                        description = "Undo",
+                        label = "Hoàn tác",
+                        description = "Hoàn tác",
                         enabled = canUndo,
                         onClick = onUndo,
                     )
                 }
                 if (onRedo != null) {
                     ToolbarButton(
-                        label = "Redo",
-                        description = "Redo",
+                        label = "Làm lại",
+                        description = "Làm lại",
                         enabled = canRedo,
                         onClick = onRedo,
                     )
                 }
                 if (onFold != null) {
-                    ToolbarButton(label = "Fold", description = "Fold block at cursor", onClick = onFold)
+                    ToolbarButton(label = "Thu gọn", description = "Thu gọn khối tại con trỏ", onClick = onFold)
                 }
                 if (onFoldAll != null) {
-                    ToolbarButton(label = "Fold all", description = "Fold all blocks", onClick = onFoldAll)
+                    ToolbarButton(label = "Gọn tất cả", description = "Thu gọn tất cả các khối", onClick = onFoldAll)
                 }
                 if (onFind != null) {
-                    ToolbarButton(label = "Find", description = "Find in file", onClick = onFind)
+                    ToolbarButton(label = "Tìm", description = "Tìm trong tệp", onClick = onFind)
                 }
                 if (onSave != null) {
-                    ToolbarButton(label = "Save", description = "Lưu tệp", enabled = canSave, onClick = onSave)
+                    ToolbarButton(label = "Lưu", description = "Lưu tệp", enabled = canSave, onClick = onSave)
                 }
 
-                ToolbarButton(label = "Tab", description = "Indent") {
+                ToolbarButton(label = "Tab", description = "Thụt lề") {
                     onValueChange(applyEditorSymbol(value, "TAB"))
                 }
-                ToolbarButton(label = "Untab", description = "Unindent") {
+                ToolbarButton(label = "Untab", description = "Bỏ thụt lề") {
                     onValueChange(applyEditorSymbol(value, "UNTAB"))
                 }
-                ToolbarButton(label = "//", description = "Toggle Comment") {
+                ToolbarButton(label = "//", description = "Bật/tắt ghi chú") {
                     onValueChange(applyEditorSymbol(value, "//"))
                 }
-                ToolbarButton(label = "←", description = "Move Left") {
+                ToolbarButton(label = "←", description = "Sang trái") {
                     onValueChange(applyEditorSymbol(value, "LEFT"))
                 }
-                ToolbarButton(label = "→", description = "Move Right") {
+                ToolbarButton(label = "→", description = "Sang phải") {
                     onValueChange(applyEditorSymbol(value, "RIGHT"))
                 }
 
                 ToolbarButton(
-                    label = if (symbolsExpanded) "Symbols ▾" else "Symbols ▸",
-                    description = if (symbolsExpanded) "Hide symbol keys" else "Show symbol keys",
+                    label = if (symbolsExpanded) "Ký hiệu ▾" else "Ký hiệu ▸",
+                    description = if (symbolsExpanded) "Ẩn phím ký hiệu" else "Hiện phím ký hiệu",
                     onClick = { symbolsExpanded = !symbolsExpanded },
                 )
             }

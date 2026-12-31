@@ -158,7 +158,7 @@ fun AuthScreen(
                 )
 
                 Text(
-                    text = if (uiState.isSignUpMode) "Create an account to save your profile" else "Sign in to access your workspace",
+                    text = if (uiState.isSignUpMode) "Tạo tài khoản để lưu hồ sơ của bạn" else "Đăng nhập để truy cập không gian làm việc",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
@@ -196,7 +196,7 @@ fun AuthScreen(
                                 contentAlignment = Alignment.Center,
                             ) {
                                 Text(
-                                    "Sign In",
+                                    "Đăng nhập",
                                     fontWeight = if (!uiState.isSignUpMode) FontWeight.Bold else FontWeight.Medium,
                                     fontSize = 14.sp,
                                     color = if (!uiState.isSignUpMode) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
@@ -215,7 +215,7 @@ fun AuthScreen(
                                 contentAlignment = Alignment.Center,
                             ) {
                                 Text(
-                                    "Create Account",
+                                    "Tạo tài khoản",
                                     fontWeight = if (uiState.isSignUpMode) FontWeight.Bold else FontWeight.Medium,
                                     fontSize = 14.sp,
                                     color = if (uiState.isSignUpMode) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
@@ -228,7 +228,7 @@ fun AuthScreen(
                             OutlinedTextField(
                                 value = name,
                                 onValueChange = { name = it },
-                                label = { Text("Display Name") },
+                                label = { Text("Tên hiển thị") },
                                 leadingIcon = { Icon(Icons.Default.Person, contentDescription = null) },
                                 singleLine = true,
                                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
@@ -240,7 +240,7 @@ fun AuthScreen(
                         OutlinedTextField(
                             value = email,
                             onValueChange = { email = it },
-                            label = { Text("Email address") },
+                            label = { Text("Địa chỉ email") },
                             leadingIcon = { Icon(Icons.Default.Email, contentDescription = null) },
                             singleLine = true,
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next),
@@ -251,7 +251,7 @@ fun AuthScreen(
                         OutlinedTextField(
                             value = password,
                             onValueChange = { password = it },
-                            label = { Text("Password") },
+                            label = { Text("Mật khẩu") },
                             leadingIcon = { Icon(Icons.Default.Lock, contentDescription = null) },
                             trailingIcon = {
                                 IconButton(onClick = { passwordVisible = !passwordVisible }) {
@@ -278,7 +278,7 @@ fun AuthScreen(
                             OutlinedTextField(
                                 value = confirmPassword,
                                 onValueChange = { confirmPassword = it },
-                                label = { Text("Confirm Password") },
+                                label = { Text("Xác nhận mật khẩu") },
                                 leadingIcon = { Icon(Icons.Default.Lock, contentDescription = null) },
                                 visualTransformation = PasswordVisualTransformation(),
                                 singleLine = true,
@@ -301,7 +301,7 @@ fun AuthScreen(
                                     onClick = { viewModel.showForgotPassword(true) },
                                     contentPadding = ButtonDefaults.TextButtonContentPadding,
                                 ) {
-                                    Text("Forgot password?", fontSize = 13.sp, color = PocketOrange)
+                                    Text("Quên mật khẩu?", fontSize = 13.sp, color = PocketOrange)
                                 }
                             }
                         }
@@ -326,7 +326,7 @@ fun AuthScreen(
                                 CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp, color = Color.White)
                             } else {
                                 Text(
-                                    if (uiState.isSignUpMode) "Create Account" else "Sign In",
+                                    if (uiState.isSignUpMode) "Tạo tài khoản" else "Đăng nhập",
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 15.sp,
                                 )
@@ -340,7 +340,7 @@ fun AuthScreen(
                         ) {
                             HorizontalDivider(modifier = Modifier.weight(1f))
                             Text(
-                                " OR ",
+                                " HOẶC ",
                                 fontSize = 12.sp,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.padding(horizontal = 8.dp),
@@ -382,7 +382,7 @@ fun AuthScreen(
                                     } else {
                                         Icon(
                                             painter = painterResource(id = R.drawable.ic_google_g),
-                                            contentDescription = "Sign in with Google",
+                                            contentDescription = "Đăng nhập bằng Google",
                                             modifier = Modifier.size(24.dp),
                                             tint = Color.Unspecified,
                                         )
@@ -395,7 +395,7 @@ fun AuthScreen(
                                         if (activity != null) {
                                             viewModel.signInWithGitHub(activity)
                                         } else {
-                                            viewModel.setErrorMessage("GitHub sign-in needs an activity context")
+                                            viewModel.setErrorMessage("Đăng nhập GitHub cần ngữ cảnh Activity")
                                         }
                                     },
                                     enabled = !uiState.isGoogleLoading && !uiState.isGitHubLoading && !uiState.isLoading,
@@ -408,7 +408,7 @@ fun AuthScreen(
                                     } else {
                                         Icon(
                                             painter = painterResource(id = R.drawable.ic_github),
-                                            contentDescription = "Sign in with GitHub",
+                                            contentDescription = "Đăng nhập bằng GitHub",
                                             modifier = Modifier.size(24.dp),
                                             tint = MaterialTheme.colorScheme.onSurface,
                                         )
@@ -424,7 +424,7 @@ fun AuthScreen(
                 // Continue as guest / offline fallback
                 TextButton(onClick = onContinueAsGuest) {
                     Text(
-                        "Guest mode",
+                        "Chế độ khách",
                         fontSize = 13.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

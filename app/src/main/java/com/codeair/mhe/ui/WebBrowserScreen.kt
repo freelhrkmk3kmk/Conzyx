@@ -73,7 +73,7 @@ import com.codeair.mhe.visual.ui.VisualDevToolsSheet
 
 private data class BrowserTab(
     val id: String = java.util.UUID.randomUUID().toString(),
-    val title: String = "New Tab",
+    val title: String = "Tab mới",
     val url: String = "",
     val activeUrl: String? = null,
     val isDesktopMode: Boolean = false,
@@ -106,7 +106,7 @@ private fun restoreTabsFromJson(savedTabs: List<String>): List<BrowserTab> {
             val json = org.json.JSONObject(encoded)
             BrowserTab(
                 id = json.optString("id").ifBlank { java.util.UUID.randomUUID().toString() },
-                title = json.optString("title", "New Tab"),
+                title = json.optString("title", "Tab mới"),
                 url = json.optString("url"),
                 activeUrl = json.optString("activeUrl").takeIf { it.isNotBlank() },
                 isDesktopMode = json.optBoolean("isDesktopMode", false),
@@ -209,8 +209,8 @@ private data class StandaloneSystemShortcut(
 private val STANDALONE_SYSTEM_SHORTCUTS = listOf(
     StandaloneSystemShortcut(
         name = "Meta Automation",
-        tag = "Automation",
-        description = "Multi-agent social automation harness",
+        tag = "Tự động hoá",
+        description = "Bộ công cụ tự động hoá mạng xã hội đa tác nhân",
         url = "https://github.com/sunmughan/meta-automation",
         icon = Icons.Default.Hub,
     ),
@@ -252,7 +252,7 @@ private fun AgentDriveBanner(tabLabel: String, onTakeOver: () -> Unit) {
                     color = PocketOrange,
                 )
                 Text(
-                    tabLabel.ifBlank { "Watching live. Tap anywhere or Take over to reclaim control." },
+                    tabLabel.ifBlank { "Đang xem trực tiếp. Chạm bất kỳ đâu hoặc Tiếp quản để lấy lại quyền điều khiển." },
                     fontSize = 11.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
@@ -321,7 +321,7 @@ fun PreviewTab(
                 val dir = java.io.File(context.cacheDir, "visual_snapshots").apply { mkdirs() }
                 val file = java.io.File(dir, "snapshot_${System.currentTimeMillis()}.png")
                 runCatching { file.outputStream().use { bmp.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) } }
-                cb(VisualSnapshot(title = title.ifBlank { "Snapshot" }, url = url, screenshotPath = file.absolutePath))
+                cb(VisualSnapshot(title = title.ifBlank { "Ảnh chụp" }, url = url, screenshotPath = file.absolutePath))
             }
         } else onSaveVisualSnapshot
     LaunchedEffect(Unit) { onScanPorts {} }
@@ -332,7 +332,7 @@ fun PreviewTab(
             listOf(
                 BrowserTab(
                     id = "tab_initial",
-                    title = if (ready && !url.isNullOrBlank()) "Project" else "New Tab",
+                    title = if (ready && !url.isNullOrBlank()) "Dự án" else "Tab mới",
                     url = if (ready && !url.isNullOrBlank()) url else "",
                     activeUrl = if (ready && !url.isNullOrBlank()) normalizePreviewUrl(url) else null,
                 ),
@@ -369,7 +369,7 @@ fun PreviewTab(
     val agentDriveAllowed = remember { appPrefs.agentBrowserDriveEnabled }
     val takeOverBrowserTab: () -> Unit = {
         onTakeOverBrowserTab()
-        Toast.makeText(context, "You took over the browser tab", Toast.LENGTH_SHORT).show()
+        Toast.makeText(context, "Bạn đã tiếp quản tab trình duyệt", Toast.LENGTH_SHORT).show()
     }
 
     // Find in Page state
@@ -391,7 +391,7 @@ fun PreviewTab(
         val normalized = initialUrl?.let { normalizePreviewUrl(it) }
         val newTab = BrowserTab(
             id = newId,
-            title = if (normalized != null) "Loading..." else "New Tab",
+            title = if (normalized != null) "Đang tải..." else "Tab mới",
             url = normalized.orEmpty(),
             activeUrl = normalized,
         )
@@ -426,7 +426,7 @@ fun PreviewTab(
     val selectTab: (BrowserTab) -> Unit = { tab ->
         val attachedUrl = agentDrive?.tabUrl.orEmpty()
         if (agentDrive != null && !isAttachedTab(tab.url, tab.activeUrl, attachedUrl)) {
-            Toast.makeText(context, "Agent is driving the live tab — take over first to switch tabs", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, "AI đang điều khiển tab trực tiếp — hãy tiếp quản trước khi chuyển tab", Toast.LENGTH_SHORT).show()
         } else {
             activeTabId = tab.id
             address = tab.url
@@ -438,7 +438,7 @@ fun PreviewTab(
         val tab = tabs.find { it.id == tabIdToClose }
         val attachedUrl = agentDrive?.tabUrl.orEmpty()
         if (agentDrive != null && tab != null && isAttachedTab(tab.url, tab.activeUrl, attachedUrl)) {
-            Toast.makeText(context, "Agent is driving this tab — take over first to close it", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, "AI đang điều khiển tab này — hãy tiếp quản trước khi đóng", Toast.LENGTH_SHORT).show()
         } else {
             closeTab(tabIdToClose)
         }
@@ -446,7 +446,7 @@ fun PreviewTab(
 
     val requestNewTab: () -> Unit = {
         if (agentDrive != null) {
-            Toast.makeText(context, "Agent is driving the live tab — take over first to open a new tab", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, "AI đang điều khiển tab trực tiếp — hãy tiếp quản trước khi mở tab mới", Toast.LENGTH_SHORT).show()
         } else {
             openNewTab(null)
         }
@@ -456,12 +456,12 @@ fun PreviewTab(
         // Guard: while the agent drives the live tab, no navigation away
         // from it. The user takes over from the banner first, then drives.
         if (agentDrive != null) {
-            Toast.makeText(context, "Agent is driving this tab — take over first to navigate", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, "AI đang điều khiển tab này — hãy tiếp quản trước khi điều hướng", Toast.LENGTH_SHORT).show()
             return@nav
         }
         val normalized = normalizePreviewUrl(targetInput)
         if (normalized == null) {
-            addressError = "Enter a valid URL or port (e.g. 3000, localhost:8080, google.com)"
+            addressError = "Nhập URL hoặc cổng hợp lệ (vd: 3000, localhost:8080, google.com)"
         } else {
             addressError = null
             address = normalized
@@ -516,7 +516,7 @@ fun PreviewTab(
     val toggleDomInspector: () -> Unit = {
         isInspectorActive = !isInspectorActive
         webView?.evaluateJavascript(DomInspectorEngine.buildInspectorScript(isInspectorActive), null)
-        Toast.makeText(context, if (isInspectorActive) "DOM Inspector enabled: Tap element" else "DOM Inspector disabled", Toast.LENGTH_SHORT).show()
+        Toast.makeText(context, if (isInspectorActive) "Đã bật trình soi DOM: Chạm vào phần tử" else "Đã tắt trình soi DOM", Toast.LENGTH_SHORT).show()
     }
 
     // Snapshot first, then the AI Visual Debugger dialog.
@@ -524,7 +524,7 @@ fun PreviewTab(
         val targetUrl = currentTab.activeUrl.orEmpty().ifBlank { address }
         val bmp = webView?.let { VisualCaptureEngine.captureWebView(it) }
         if (bmp != null) {
-            effectiveOnSaveVisualSnapshot(bmp, "Visual Bug Snapshot", targetUrl) { snap ->
+            effectiveOnSaveVisualSnapshot(bmp, "Ảnh chụp lỗi giao diện", targetUrl) { snap ->
                 aiDebuggerSnapshot = snap
                 showAiDebuggerDialog = true
             }
@@ -550,7 +550,7 @@ fun PreviewTab(
             normalizePreviewUrl(url)?.let { normUrl ->
                 if (tabs.firstOrNull()?.activeUrl == null) {
                     tabs = tabs.mapIndexed { idx, tab ->
-                        if (idx == 0 && tab.activeUrl == null) tab.copy(url = normUrl, activeUrl = normUrl, title = "Project") else tab
+                        if (idx == 0 && tab.activeUrl == null) tab.copy(url = normUrl, activeUrl = normUrl, title = "Dự án") else tab
                     }
                     address = normUrl
                 }
@@ -575,14 +575,14 @@ fun PreviewTab(
                 onMenuClick = onOpenDrawer,
                 title = when (subScreen) {
                     BrowserSubScreen.BROWSER -> null
-                    BrowserSubScreen.TABS -> "Tabs"
-                    BrowserSubScreen.HISTORY -> "History"
+                    BrowserSubScreen.TABS -> "Tab"
+                    BrowserSubScreen.HISTORY -> "Lịch sử"
                     BrowserSubScreen.VIEWPORT -> "Khung nhìn"
                     BrowserSubScreen.PAGE_TOOLS -> "Công cụ trang"
                 },
                 menuItems = listOf(
-                    HeaderMenuItem("Tabs (${tabs.size})") { subScreen = BrowserSubScreen.TABS },
-                    HeaderMenuItem("History (${historyList.size})") { subScreen = BrowserSubScreen.HISTORY },
+                    HeaderMenuItem("Tab (${tabs.size})") { subScreen = BrowserSubScreen.TABS },
+                    HeaderMenuItem("Lịch sử (${historyList.size})") { subScreen = BrowserSubScreen.HISTORY },
                     HeaderMenuItem("Tìm trong trang") {
                         subScreen = BrowserSubScreen.BROWSER
                         showFindInPage = true
@@ -590,7 +590,7 @@ fun PreviewTab(
                     HeaderMenuItem("Khung nhìn") { subScreen = BrowserSubScreen.VIEWPORT },
                     HeaderMenuItem("Công cụ trang") { subScreen = BrowserSubScreen.PAGE_TOOLS },
                     HeaderMenuItem("Trang web cho máy tính") { toggleDesktopSite() },
-                    HeaderMenuItem(if (isBookmarked) "Remove bookmark" else "Bookmark page") { toggleBookmark() },
+                    HeaderMenuItem(if (isBookmarked) "Bỏ dấu trang" else "Đánh dấu trang") { toggleBookmark() },
                     HeaderMenuItem("Phóng to") { webView?.zoomIn() },
                     HeaderMenuItem("Thu nhỏ") { webView?.zoomOut() },
                     HeaderMenuItem("Xoá dữ liệu duyệt web") {
@@ -598,12 +598,12 @@ fun PreviewTab(
                         webView?.clearHistory()
                         CookieManager.getInstance().removeAllCookies(null)
                         historyList = emptyList()
-                        Toast.makeText(context, "Browser cache and data cleared", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, "Đã xoá bộ nhớ đệm và dữ liệu trình duyệt", Toast.LENGTH_SHORT).show()
                     },
                     HeaderMenuItem("Kiểm tra giao diện bằng AI") {
                         val target = address.ifBlank { url.orEmpty() }
-                        onAttachVisualInspection(target, "Browser UI preview at $target")
-                        Toast.makeText(context, "Attached visual preview context to Agent", Toast.LENGTH_SHORT).show()
+                        onAttachVisualInspection(target, "Bản xem trước giao diện trình duyệt tại $target")
+                        Toast.makeText(context, "Đã đính kèm ngữ cảnh xem trước giao diện cho AI", Toast.LENGTH_SHORT).show()
                     },
                 ),
                 onBack = { subScreen = BrowserSubScreen.BROWSER },
@@ -650,7 +650,7 @@ fun PreviewTab(
                                     IconButton(
                                         onClick = {
                                             if (agentDrive != null) {
-                                                Toast.makeText(context, "Agent is driving this tab — take over first to reload", Toast.LENGTH_SHORT).show()
+                                                Toast.makeText(context, "AI đang điều khiển tab này — hãy tiếp quản trước khi tải lại", Toast.LENGTH_SHORT).show()
                                             } else {
                                                 webView?.reload() ?: navigate()
                                             }
@@ -659,7 +659,7 @@ fun PreviewTab(
                                     ) {
                                         Icon(
                                             imageVector = Icons.Default.Refresh,
-                                            contentDescription = "Reload",
+                                            contentDescription = "Tải lại",
                                             modifier = Modifier.size(16.dp),
                                             tint = if (currentTab.activeUrl != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                                         )
@@ -674,7 +674,7 @@ fun PreviewTab(
                                     ) {
                                         if (address.isEmpty()) {
                                             Text(
-                                                text = "Search or enter address",
+                                                text = "Tìm kiếm hoặc nhập địa chỉ",
                                                 style = TextStyle(
                                                     fontSize = 13.sp,
                                                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
@@ -714,7 +714,7 @@ fun PreviewTab(
                                         ) {
                                             Icon(
                                                 imageVector = Icons.Default.Close,
-                                                contentDescription = "Clear",
+                                                contentDescription = "Xoá",
                                                 modifier = Modifier.size(14.dp),
                                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                             )
@@ -770,7 +770,7 @@ fun PreviewTab(
                             IconButton(
                                 onClick = {
                                     if (agentDrive != null) {
-                                        Toast.makeText(context, "Agent is driving this tab — take over first to navigate", Toast.LENGTH_SHORT).show()
+                                        Toast.makeText(context, "AI đang điều khiển tab này — hãy tiếp quản trước khi điều hướng", Toast.LENGTH_SHORT).show()
                                     } else {
                                         webView?.goBack()
                                     }
@@ -780,7 +780,7 @@ fun PreviewTab(
                             ) {
                                 Icon(
                                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                    contentDescription = "Back",
+                                    contentDescription = "Quay lại",
                                     tint = if (canGoBack.value) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f),
                                     modifier = Modifier.size(18.dp),
                                 )
@@ -788,7 +788,7 @@ fun PreviewTab(
                             IconButton(
                                 onClick = {
                                     if (agentDrive != null) {
-                                        Toast.makeText(context, "Agent is driving this tab — take over first to navigate", Toast.LENGTH_SHORT).show()
+                                        Toast.makeText(context, "AI đang điều khiển tab này — hãy tiếp quản trước khi điều hướng", Toast.LENGTH_SHORT).show()
                                     } else {
                                         webView?.goForward()
                                     }
@@ -798,7 +798,7 @@ fun PreviewTab(
                             ) {
                                 Icon(
                                     imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-                                    contentDescription = "Forward",
+                                    contentDescription = "Tiến tới",
                                     tint = if (canGoForward.value) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f),
                                     modifier = Modifier.size(18.dp),
                                 )
@@ -832,7 +832,7 @@ fun PreviewTab(
                                 ) {
                                     Icon(
                                         imageVector = Icons.Default.MoreVert,
-                                        contentDescription = "Browser options",
+                                        contentDescription = "Tuỳ chọn trình duyệt",
                                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
                                 }
@@ -847,7 +847,7 @@ fun PreviewTab(
                                         text = {
                                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                                 Icon(Icons.Default.Tab, contentDescription = null, modifier = Modifier.size(18.dp))
-                                                Text("Tabs (${tabs.size})")
+                                                Text("Tab (${tabs.size})")
                                             }
                                         },
                                         onClick = {
@@ -861,7 +861,7 @@ fun PreviewTab(
                                         text = {
                                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                                 Icon(Icons.Default.History, contentDescription = null, modifier = Modifier.size(18.dp))
-                                                Text("History (${historyList.size})")
+                                                Text("Lịch sử (${historyList.size})")
                                             }
                                         },
                                         onClick = {
@@ -944,7 +944,7 @@ fun PreviewTab(
                                                     modifier = Modifier.size(18.dp),
                                                     tint = if (isBookmarked) PocketOrange else MaterialTheme.colorScheme.onSurface,
                                                 )
-                                                Text(if (isBookmarked) "Remove bookmark" else "Bookmark page")
+                                                Text(if (isBookmarked) "Bỏ dấu trang" else "Đánh dấu trang")
                                             }
                                         },
                                         onClick = {
@@ -995,7 +995,7 @@ fun PreviewTab(
                                             webView?.clearHistory()
                                             android.webkit.CookieManager.getInstance().removeAllCookies(null)
                                             historyList = emptyList()
-                                            Toast.makeText(context, "Browser cache and data cleared", Toast.LENGTH_SHORT).show()
+                                            Toast.makeText(context, "Đã xoá bộ nhớ đệm và dữ liệu trình duyệt", Toast.LENGTH_SHORT).show()
                                             showMoreMenu = false
                                         },
                                     )
@@ -1011,8 +1011,8 @@ fun PreviewTab(
                                         onClick = {
                                             showMoreMenu = false
                                             val target = address.ifBlank { url.orEmpty() }
-                                            onAttachVisualInspection(target, "Browser UI preview at $target")
-                                            Toast.makeText(context, "Attached visual preview context to Agent", Toast.LENGTH_SHORT).show()
+                                            onAttachVisualInspection(target, "Bản xem trước giao diện trình duyệt tại $target")
+                                            Toast.makeText(context, "Đã đính kèm ngữ cảnh xem trước giao diện cho AI", Toast.LENGTH_SHORT).show()
                                         },
                                     )
                                 }
@@ -1023,7 +1023,7 @@ fun PreviewTab(
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.ExpandLess,
-                                    contentDescription = "Hide toolbar",
+                                    contentDescription = "Ẩn thanh công cụ",
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.size(18.dp),
                                 )
@@ -1064,7 +1064,7 @@ fun PreviewTab(
                                                 tint = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                                             )
                                             Text(
-                                                text = tab.title.ifBlank { "New Tab" },
+                                                text = tab.title.ifBlank { "Tab mới" },
                                                 fontSize = 11.sp,
                                                 maxLines = 1,
                                                 fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
@@ -1093,7 +1093,7 @@ fun PreviewTab(
                                     onClick = { requestNewTab() },
                                     modifier = Modifier.size(48.dp),
                                 ) {
-                                    Icon(Icons.Default.Add, "New Tab", modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary)
+                                    Icon(Icons.Default.Add, "Tab mới", modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary)
                                 }
                             }
                         }
@@ -1143,13 +1143,13 @@ fun PreviewTab(
                                         onClick = { webView?.findNext(false) },
                                         modifier = Modifier.size(48.dp),
                                     ) {
-                                        Icon(Icons.Default.KeyboardArrowUp, "Previous match", modifier = Modifier.size(16.dp))
+                                        Icon(Icons.Default.KeyboardArrowUp, "Kết quả trước", modifier = Modifier.size(16.dp))
                                     }
                                     IconButton(
                                         onClick = { webView?.findNext(true) },
                                         modifier = Modifier.size(48.dp),
                                     ) {
-                                        Icon(Icons.Default.KeyboardArrowDown, "Next match", modifier = Modifier.size(16.dp))
+                                        Icon(Icons.Default.KeyboardArrowDown, "Kết quả tiếp", modifier = Modifier.size(16.dp))
                                     }
                                     IconButton(
                                         onClick = {
@@ -1159,7 +1159,7 @@ fun PreviewTab(
                                         },
                                         modifier = Modifier.size(48.dp),
                                     ) {
-                                        Icon(Icons.Default.Close, "Dismiss find", modifier = Modifier.size(14.dp))
+                                        Icon(Icons.Default.Close, "Đóng tìm kiếm", modifier = Modifier.size(14.dp))
                                     }
                                 }
                             }
@@ -1225,13 +1225,13 @@ fun PreviewTab(
                             }
                         }
                         Text(
-                            text = "Chromix Browser & Preview",
+                            text = "Trình duyệt & Xem trước Chromix",
                             fontWeight = FontWeight.Bold,
                             fontSize = 15.sp,
                             textAlign = TextAlign.Center,
                         )
                         Text(
-                            text = "Multiple tabs, Desktop view, DevTools inspection, and online/local web navigation.",
+                            text = "Đa tab, chế độ máy tính, kiểm tra DevTools và duyệt web trực tuyến/cục bộ.",
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             fontSize = 12.sp,
                             textAlign = TextAlign.Center,
@@ -1257,7 +1257,7 @@ fun PreviewTab(
                                     )
                                     Spacer(Modifier.width(8.dp))
                                     Text(
-                                        text = "Self-hosted tools",
+                                        text = "Công cụ tự lưu trữ",
                                         fontWeight = FontWeight.Bold,
                                         fontSize = 13.5.sp,
                                         color = MaterialTheme.colorScheme.onSurface,
@@ -1265,7 +1265,7 @@ fun PreviewTab(
                                 }
 
                                 Text(
-                                    text = "Run your social automation from one self-hosted harness:",
+                                    text = "Chạy tự động hoá mạng xã hội từ một bộ công cụ tự lưu trữ:",
                                     fontSize = 11.sp,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     lineHeight = 15.sp,
@@ -1456,7 +1456,7 @@ fun PreviewTab(
                                         val domElement = DomInspectorEngine.parseDomElementMessage(msg)
                                         if (domElement != null) {
                                             onSetInspectedDomElement(domElement)
-                                            Toast.makeText(context, "Selected ${domElement.displayName}", Toast.LENGTH_SHORT).show()
+                                            Toast.makeText(context, "Đã chọn ${domElement.displayName}", Toast.LENGTH_SHORT).show()
                                             return true
                                         }
                                         val consoleLog = DomInspectorEngine.parseConsoleMessage(msg)
@@ -1516,14 +1516,14 @@ fun PreviewTab(
                                         // Main-frame failures only: a broken image or
                                         // tracker must not blank the page with a banner.
                                         if (request?.isForMainFrame == true) {
-                                            pageError = "Could not load this page: ${error?.description ?: "Network error"}"
+                                            pageError = "Không thể tải trang này: ${error?.description ?: "Lỗi mạng"}"
                                         }
                                         if (request?.url != null) {
                                             onRecordNetworkLog(
                                                 NetworkLogEntry(
                                                     url = request.url.toString(),
                                                     method = request.method ?: "GET",
-                                                    error = error?.description?.toString() ?: "Network error",
+                                                    error = error?.description?.toString() ?: "Lỗi mạng",
                                                     isFailed = true,
                                                 )
                                             )
@@ -1533,7 +1533,7 @@ fun PreviewTab(
                                     override fun onReceivedHttpError(view: WebView?, request: WebResourceRequest?, errorResponse: android.webkit.WebResourceResponse?) {
                                         super.onReceivedHttpError(view, request, errorResponse)
                                         if (request?.isForMainFrame == true) {
-                                            pageError = "Page failed to load (HTTP ${errorResponse?.statusCode ?: "error"})"
+                                            pageError = "Không tải được trang (HTTP ${errorResponse?.statusCode ?: "lỗi"})"
                                         }
                                         if (request?.url != null) {
                                             onRecordNetworkLog(
@@ -1695,7 +1695,7 @@ fun PreviewTab(
                                         })();
                                     """.trimIndent()
                                     webView?.evaluateJavascript(erudaJs, null)
-                                    Toast.makeText(context, "Eruda DevTools injected", Toast.LENGTH_SHORT).show()
+                                    Toast.makeText(context, "Đã chèn Eruda DevTools", Toast.LENGTH_SHORT).show()
                                     showExtensionsModal = false
                                 },
                             ) {
@@ -1725,7 +1725,7 @@ fun PreviewTab(
                                     showExtensionsModal = false
                                 },
                             ) {
-                                Text(if (isInspectorActive) "Stop" else "Inspect", fontSize = 11.sp)
+                                Text(if (isInspectorActive) "Dừng" else "Soi", fontSize = 11.sp)
                             }
                         }
                     }
@@ -1760,7 +1760,7 @@ fun PreviewTab(
                                         })();
                                     """.trimIndent()
                                     webView?.evaluateJavascript(darkJs, null)
-                                    Toast.makeText(context, "Dark mode style toggled", Toast.LENGTH_SHORT).show()
+                                    Toast.makeText(context, "Đã bật/tắt chế độ nền tối", Toast.LENGTH_SHORT).show()
                                     showExtensionsModal = false
                                 },
                             ) {
@@ -1798,7 +1798,7 @@ fun PreviewTab(
                     }
 
                     if (scriptOutputText != null) {
-                        Text("Output: $scriptOutputText", fontFamily = FontFamily.Monospace, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurface)
+                        Text("Đầu ra: $scriptOutputText", fontFamily = FontFamily.Monospace, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurface)
                     }
                 }
             },
@@ -1839,7 +1839,7 @@ fun PreviewTab(
                 val bmp = webView?.let { VisualCaptureEngine.captureWebView(it) }
                 if (bmp != null) {
                     effectiveOnSaveVisualSnapshot(bmp, title, targetUrl) { snap ->
-                        Toast.makeText(context, "Captured snapshot: ${snap.title}", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, "Đã chụp ảnh: ${snap.title}", Toast.LENGTH_SHORT).show()
                     }
                 }
             },
@@ -1871,7 +1871,7 @@ fun PreviewTab(
                         val targetUrl = currentTab.activeUrl.orEmpty().ifBlank { address }
                         onDispatchAiVisualBugReport(targetUrl, aiDebuggerNotes, aiDebuggerSnapshot) {
                             showAiDebuggerDialog = false
-                            Toast.makeText(context, "Visual bug report dispatched to AI Agent", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, "Đã gửi báo cáo lỗi giao diện cho AI", Toast.LENGTH_SHORT).show()
                             onRequestSwitchToChat()
                         }
                     },
@@ -1895,7 +1895,7 @@ fun PreviewTab(
             },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Target: ${currentTab.activeUrl ?: address}", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                    Text("Mục tiêu: ${currentTab.activeUrl ?: address}", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                     if (inspectedDomElement != null) {
                         Surface(
                             color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
@@ -1903,7 +1903,7 @@ fun PreviewTab(
                             modifier = Modifier.fillMaxWidth(),
                         ) {
                             Column(Modifier.padding(6.dp)) {
-                                Text("Selected: ${inspectedDomElement.displayName}", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                                Text("Đã chọn: ${inspectedDomElement.displayName}", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                                 Text("Selector: ${inspectedDomElement.selector}", fontSize = 10.sp, fontFamily = FontFamily.Monospace)
                             }
                         }
@@ -1912,17 +1912,17 @@ fun PreviewTab(
                     val netFailCount = visualNetworkLogs.count { it.isFailed }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         if (errCount > 0) {
-                            Text("$errCount console error(s)", fontSize = 11.sp, color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.SemiBold)
+                            Text("$errCount lỗi console", fontSize = 11.sp, color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.SemiBold)
                         }
                         if (netFailCount > 0) {
-                            Text("$netFailCount failed request(s)", fontSize = 11.sp, color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.SemiBold)
+                            Text("$netFailCount yêu cầu thất bại", fontSize = 11.sp, color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.SemiBold)
                         }
                         if (errCount == 0 && netFailCount == 0) {
                             Text("Không phát hiện lỗi khi chạy", fontSize = 11.sp, color = MaterialTheme.colorScheme.primary)
                         }
                     }
                     if (aiDebuggerSnapshot != null) {
-                        Text("Screenshot: ${aiDebuggerSnapshot?.screenshotPath}", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("Ảnh chụp: ${aiDebuggerSnapshot?.screenshotPath}", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     Text("Mô tả vấn đề hoặc yêu cầu cho AI:", fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
                     OutlinedTextField(
@@ -1953,7 +1953,7 @@ fun PreviewTab(
                 Box(contentAlignment = Alignment.Center) {
                     Icon(
                         imageVector = Icons.Default.ExpandMore,
-                        contentDescription = "Show toolbar",
+                        contentDescription = "Hiện thanh công cụ",
                         tint = MaterialTheme.colorScheme.onPrimaryContainer,
                         modifier = Modifier.size(20.dp),
                     )
@@ -2225,7 +2225,7 @@ private fun BrowserPageToolsScreen(
     ) {
         BrowserNavRow(title = "Gỡ lỗi giao diện bằng AI", onClick = onOpenAiDebugger)
         BrowserNavRow(
-            title = "DOM Inspector",
+            title = "Trình soi DOM",
             onClick = onToggleInspector,
             trailing = {
                 Switch(checked = isInspectorActive, onCheckedChange = { onToggleInspector() })
@@ -2237,7 +2237,7 @@ private fun BrowserPageToolsScreen(
             trailing = {
                 if (devToolsErrorCount > 0) {
                     Text(
-                        "$devToolsErrorCount errors",
+                        "$devToolsErrorCount lỗi",
                         fontSize = 12.sp,
                         color = MaterialTheme.colorScheme.error,
                         fontWeight = FontWeight.SemiBold,

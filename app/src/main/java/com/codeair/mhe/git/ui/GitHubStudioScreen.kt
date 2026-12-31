@@ -241,20 +241,20 @@ fun GitHubStudioScreen(
                 onMenuClick = onOpenDrawer,
                 title = when (subScreen) {
                     GitHubSubScreen.HUB -> null
-                    GitHubSubScreen.REPOSITORIES -> "Repositories"
+                    GitHubSubScreen.REPOSITORIES -> "Kho lưu trữ"
                     GitHubSubScreen.STAGING -> "Staging"
-                    GitHubSubScreen.BRANCHES -> "Branches"
-                    GitHubSubScreen.COMMITS -> "Commits"
-                    GitHubSubScreen.CHECKPOINTS -> "Checkpoints"
-                    GitHubSubScreen.RELEASES -> "Releases"
-                    GitHubSubScreen.WORKFLOWS -> "Workflows"
-                    GitHubSubScreen.PULL_REQUESTS -> "Pull requests"
-                    GitHubSubScreen.ISSUES -> "Issues"
-                    GitHubSubScreen.AUTONOMOUS -> "Autonomous"
+                    GitHubSubScreen.BRANCHES -> "Nhánh"
+                    GitHubSubScreen.COMMITS -> "Commit"
+                    GitHubSubScreen.CHECKPOINTS -> "Điểm kiểm tra"
+                    GitHubSubScreen.RELEASES -> "Bản phát hành"
+                    GitHubSubScreen.WORKFLOWS -> "Quy trình"
+                    GitHubSubScreen.PULL_REQUESTS -> "Pull Request"
+                    GitHubSubScreen.ISSUES -> "Issue"
+                    GitHubSubScreen.AUTONOMOUS -> "Tự động"
                 },
                 menuItems = listOf(
-                    HeaderMenuItem("View diff") { viewingDiff = true },
-                    HeaderMenuItem("Refresh") { onRefresh() },
+                    HeaderMenuItem("Xem diff") { viewingDiff = true },
+                    HeaderMenuItem("Làm mới") { onRefresh() },
                 ),
                 onBack = if (subScreen == GitHubSubScreen.HUB) {
                     onBack
@@ -277,10 +277,10 @@ fun GitHubStudioScreen(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center
                 ) {
-                    Text("Not a git repository", fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                    Text("Không phải kho git", fontWeight = FontWeight.Bold, fontSize = 16.sp)
                     Spacer(Modifier.height(8.dp))
                     Text(
-                        "This project folder has no git repo yet. Clone a repo or run git init in the terminal to use GitHub Studio.",
+                        "Thư mục dự án này chưa có kho git. Hãy clone một kho hoặc chạy git init trong terminal để sử dụng GitHub Studio.",
                         fontSize = 13.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -290,7 +290,7 @@ fun GitHubStudioScreen(
                         colors = ButtonDefaults.buttonColors(containerColor = PocketOrange, contentColor = Color.Black),
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text("Import repo", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text("Nhập kho lưu trữ", maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
             } else {
@@ -441,10 +441,10 @@ private fun GitHubHub(
     onOpen: (GitHubSubScreen) -> Unit,
 ) {
     val authLabel = when (githubAuthStatus) {
-        GitHubAuthStatus.CONNECTED -> "Connected"
-        GitHubAuthStatus.STARTING, GitHubAuthStatus.AWAITING_USER -> "Connecting…"
-        GitHubAuthStatus.ERROR -> "Error"
-        GitHubAuthStatus.DISCONNECTED -> "Not connected"
+        GitHubAuthStatus.CONNECTED -> "Đã kết nối"
+        GitHubAuthStatus.STARTING, GitHubAuthStatus.AWAITING_USER -> "Đang kết nối…"
+        GitHubAuthStatus.ERROR -> "Lỗi"
+        GitHubAuthStatus.DISCONNECTED -> "Chưa kết nối"
     }
     val changeCount = statusInfo.stagedFiles.size + statusInfo.unstagedFiles.size + statusInfo.untrackedFiles.size
     LazyColumn(
@@ -459,26 +459,26 @@ private fun GitHubHub(
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
             ) {
                 Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(connectedRepo ?: "No repo linked", fontWeight = FontWeight.Bold, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text("Account: ${githubLogin ?: "Not connected"}", fontSize = 12.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(connectedRepo ?: "Chưa liên kết kho nào", fontWeight = FontWeight.Bold, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text("Tài khoản: ${githubLogin ?: "Chưa kết nối"}", fontSize = 12.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text("GitHub: $authLabel", fontSize = 12.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
-                    Text("Branch: ${statusInfo.currentBranch.ifBlank { "No branch" }}", fontSize = 12.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text("$changeCount changed files", fontSize = 12.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
-                    Text("$openIssueCount open issues · $openPrCount open PRs · $workflowRunCount workflow runs", fontSize = 12.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+                    Text("Nhánh: ${statusInfo.currentBranch.ifBlank { "Không có nhánh" }}", fontSize = 12.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text("$changeCount tệp đã thay đổi", fontSize = 12.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+                    Text("$openIssueCount issue mở · $openPrCount PR mở · $workflowRunCount lượt chạy quy trình", fontSize = 12.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
                 }
             }
         }
         // Old top-tab / sub-tab order: Repos, Staging, Branches,
         // Checkpoints, Commits, Releases, Workflows, Pull requests, Issues.
-        item { GitHubNavRow("Repositories") { onOpen(GitHubSubScreen.REPOSITORIES) } }
+        item { GitHubNavRow("Kho lưu trữ") { onOpen(GitHubSubScreen.REPOSITORIES) } }
         item { GitHubNavRow("Staging") { onOpen(GitHubSubScreen.STAGING) } }
-        item { GitHubNavRow("Branches") { onOpen(GitHubSubScreen.BRANCHES) } }
-        item { GitHubNavRow("Checkpoints") { onOpen(GitHubSubScreen.CHECKPOINTS) } }
-        item { GitHubNavRow("Commits") { onOpen(GitHubSubScreen.COMMITS) } }
-        item { GitHubNavRow("Releases") { onOpen(GitHubSubScreen.RELEASES) } }
-        item { GitHubNavRow("Workflows") { onOpen(GitHubSubScreen.WORKFLOWS) } }
-        item { GitHubNavRow("Pull requests") { onOpen(GitHubSubScreen.PULL_REQUESTS) } }
-        item { GitHubNavRow("Issues") { onOpen(GitHubSubScreen.ISSUES) } }
+        item { GitHubNavRow("Nhánh") { onOpen(GitHubSubScreen.BRANCHES) } }
+        item { GitHubNavRow("Điểm kiểm tra") { onOpen(GitHubSubScreen.CHECKPOINTS) } }
+        item { GitHubNavRow("Commit") { onOpen(GitHubSubScreen.COMMITS) } }
+        item { GitHubNavRow("Bản phát hành") { onOpen(GitHubSubScreen.RELEASES) } }
+        item { GitHubNavRow("Quy trình") { onOpen(GitHubSubScreen.WORKFLOWS) } }
+        item { GitHubNavRow("Pull Request") { onOpen(GitHubSubScreen.PULL_REQUESTS) } }
+        item { GitHubNavRow("Issue") { onOpen(GitHubSubScreen.ISSUES) } }
     }
 }
 
@@ -492,10 +492,10 @@ private fun NoLinkedRepo(onImport: () -> Unit) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        Text("No GitHub repo linked", fontWeight = FontWeight.Bold, fontSize = 16.sp, maxLines = 1)
+        Text("Chưa liên kết kho GitHub", fontWeight = FontWeight.Bold, fontSize = 16.sp, maxLines = 1)
         Spacer(Modifier.height(8.dp))
         Text(
-            "This project has no remote origin on github.com, so issues, PRs, Actions and releases stay empty here.",
+            "Dự án này chưa có remote origin trên github.com, nên issue, PR, GitHub Actions và bản phát hành sẽ trống.",
             fontSize = 13.sp,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -534,7 +534,7 @@ private fun StagingTab(
             OutlinedTextField(
                 value = fileQuery,
                 onValueChange = { fileQuery = it },
-                label = { Text("Search files", maxLines = 1) },
+                label = { Text("Tìm tệp", maxLines = 1) },
                 leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, modifier = Modifier.size(18.dp)) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
@@ -550,21 +550,21 @@ private fun StagingTab(
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
             ) {
                 Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Commit Composer", fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                    Text("Soạn Commit", fontWeight = FontWeight.Bold, fontSize = 14.sp)
                     OutlinedTextField(
                         value = commitMessage,
                         onValueChange = { commitMessage = it },
-                        label = { Text("Commit message") },
-                        placeholder = { Text("feat: add new feature...") },
+                        label = { Text("Nội dung commit") },
+                        placeholder = { Text("feat: thêm tính năng mới...") },
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(8.dp)
                     )
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Checkbox(checked = amend, onCheckedChange = { amend = it })
-                        Text("Amend", fontSize = 12.sp)
+                        Text("Sửa commit gần nhất (Amend)", fontSize = 12.sp)
                         Spacer(Modifier.width(16.dp))
                         Checkbox(checked = signOff, onCheckedChange = { signOff = it })
-                        Text("Sign-off (-s)", fontSize = 12.sp)
+                        Text("Ký xác nhận (-s)", fontSize = 12.sp)
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                         Button(
@@ -595,10 +595,10 @@ private fun StagingTab(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("Staged Changes (${statusInfo.stagedFiles.size})", fontWeight = FontWeight.Bold, fontSize = 13.5.sp)
+                Text("Thay đổi đã stage (${statusInfo.stagedFiles.size})", fontWeight = FontWeight.Bold, fontSize = 13.5.sp)
                 if (statusInfo.stagedFiles.isNotEmpty()) {
                     TextButton(onClick = onUnstageAll) {
-                        Text("Unstage All", fontSize = 11.5.sp, maxLines = 1)
+                        Text("Bỏ stage tất cả", fontSize = 11.5.sp, maxLines = 1)
                     }
                 }
             }
@@ -607,7 +607,7 @@ private fun StagingTab(
         if (stagedFiles.isEmpty()) {
             item {
                 Text(
-                    if (fileQuery.isBlank()) "No changes staged." else "No staged files match \"$fileQuery\".",
+                    if (fileQuery.isBlank()) "Chưa có thay đổi nào được stage." else "Không có tệp đã stage nào khớp \"$fileQuery\".",
                     fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1
                 )
             }
@@ -615,7 +615,7 @@ private fun StagingTab(
             items(stagedFiles) { file ->
                 FileRowItem(
                     file = file,
-                    actionLabel = "Unstage",
+                    actionLabel = "Bỏ stage",
                     onAction = { onUnstageFile(file.path) }
                 )
             }
@@ -630,14 +630,14 @@ private fun StagingTab(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("Unstaged Changes ($unstagedTotal)", fontWeight = FontWeight.Bold, fontSize = 13.5.sp)
+                Text("Thay đổi chưa stage ($unstagedTotal)", fontWeight = FontWeight.Bold, fontSize = 13.5.sp)
                 if (unstagedTotal > 0) {
                     Row {
                         TextButton(onClick = onStageAll) {
-                            Text("Stage All", fontSize = 11.5.sp, maxLines = 1)
+                            Text("Stage tất cả", fontSize = 11.5.sp, maxLines = 1)
                         }
                         TextButton(onClick = onDiscardAll) {
-                            Text("Discard All", fontSize = 11.5.sp, color = MaterialTheme.colorScheme.error, maxLines = 1)
+                            Text("Huỷ tất cả", fontSize = 11.5.sp, color = MaterialTheme.colorScheme.error, maxLines = 1)
                         }
                     }
                 }
@@ -647,7 +647,7 @@ private fun StagingTab(
         if (worktreeFiles.isEmpty()) {
             item {
                 Text(
-                    if (fileQuery.isBlank()) "Working tree clean." else "No files match \"$fileQuery\".",
+                    if (fileQuery.isBlank()) "Thư mục làm việc sạch." else "Không có tệp nào khớp \"$fileQuery\".",
                     fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1
                 )
             }
@@ -704,7 +704,7 @@ private fun FileRowItem(
             }
             if (onSecondaryAction != null) {
                 IconButton(onClick = onSecondaryAction, modifier = Modifier.size(48.dp)) {
-                    Icon(Icons.Default.Delete, contentDescription = "Discard", tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(16.dp))
+                    Icon(Icons.Default.Delete, contentDescription = "Huỷ thay đổi", tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(16.dp))
                 }
             }
         }
@@ -739,7 +739,7 @@ private fun BranchesTab(
             OutlinedTextField(
                 value = branchQuery,
                 onValueChange = { branchQuery = it },
-                label = { Text("Search branches", maxLines = 1) },
+                label = { Text("Tìm nhánh", maxLines = 1) },
                 leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, modifier = Modifier.size(18.dp)) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
@@ -763,12 +763,12 @@ private fun BranchesTab(
         }
 
         item {
-            Text("Branch picker (${filteredBranches.size} of ${branches.size})", fontWeight = FontWeight.Bold, fontSize = 13.5.sp, maxLines = 1)
+            Text("Chọn nhánh (${filteredBranches.size} / ${branches.size})", fontWeight = FontWeight.Bold, fontSize = 13.5.sp, maxLines = 1)
         }
 
         item {
             Text(
-                "Switching saves a checkpoint on the current branch first.",
+                "Khi chuyển nhánh, một điểm kiểm tra sẽ được lưu trên nhánh hiện tại trước.",
                 fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
@@ -776,7 +776,7 @@ private fun BranchesTab(
         if (filteredBranches.isEmpty()) {
             item {
                 Text(
-                    if (branchQuery.isBlank()) "No branches." else "No branches match \"$branchQuery\".",
+                    if (branchQuery.isBlank()) "Không có nhánh nào." else "Không có nhánh nào khớp \"$branchQuery\".",
                     fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1
                 )
             }
@@ -807,9 +807,9 @@ private fun BranchesTab(
                             Text(branch.name, fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Medium, fontSize = 13.sp, color = if (isCurrent) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface)
                             if (isCurrent) {
                                 Spacer(Modifier.width(6.dp))
-                                Text("(current)", fontSize = 11.sp, color = MaterialTheme.colorScheme.primary)
+                                Text("(hiện tại)", fontSize = 11.sp, color = MaterialTheme.colorScheme.primary)
                                 Spacer(Modifier.width(4.dp))
-                                Icon(Icons.Default.Check, contentDescription = "Current branch", tint = PocketGreen, modifier = Modifier.size(14.dp))
+                                Icon(Icons.Default.Check, contentDescription = "Nhánh hiện tại", tint = PocketGreen, modifier = Modifier.size(14.dp))
                             }
                         }
                         if (!branch.latestCommitSubject.isNullOrBlank()) {
@@ -819,13 +819,13 @@ private fun BranchesTab(
 
                     if (!isCurrent) {
                         TextButton(onClick = { onCheckoutBranch(branch.name) }) {
-                            Text("Switch", fontSize = 11.sp, maxLines = 1)
+                            Text("Chuyển", fontSize = 11.sp, maxLines = 1)
                         }
                         IconButton(onClick = { onMergeBranch(branch.name) }, modifier = Modifier.size(48.dp)) {
-                            Icon(Icons.Default.CallMerge, contentDescription = "Merge", modifier = Modifier.size(16.dp))
+                            Icon(Icons.Default.CallMerge, contentDescription = "Gộp nhánh", modifier = Modifier.size(16.dp))
                         }
                         IconButton(onClick = { onDeleteBranch(branch.name) }, modifier = Modifier.size(48.dp)) {
-                            Icon(Icons.Default.Delete, contentDescription = "Delete", tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(16.dp))
+                            Icon(Icons.Default.Delete, contentDescription = "Xoá", tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(16.dp))
                         }
                     }
                 }
@@ -848,7 +848,7 @@ private fun BranchesTab(
                         OutlinedTextField(
                             value = newBranchName,
                             onValueChange = { newBranchName = it },
-                            label = { Text("New branch name") },
+                            label = { Text("Tên nhánh mới") },
                             modifier = Modifier.weight(1f),
                             shape = RoundedCornerShape(8.dp)
                         )
@@ -876,7 +876,7 @@ private fun BranchesTab(
                     ),
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text("+ New branch", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text("+ Nhánh mới", maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
         }
@@ -887,8 +887,8 @@ private fun BranchesTab(
     if (showPushConfirm) {
         AlertDialog(
             onDismissRequest = { showPushConfirm = false },
-            title = { Text("Push commits to remote?") },
-            text = { Text("Push the current branch's commits to the remote repository.") },
+            title = { Text("Push các commit lên remote?") },
+            text = { Text("Đẩy các commit của nhánh hiện tại lên kho lưu trữ từ xa.") },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -898,7 +898,7 @@ private fun BranchesTab(
                 ) { Text("Push", maxLines = 1, overflow = TextOverflow.Ellipsis) }
             },
             dismissButton = {
-                TextButton(onClick = { showPushConfirm = false }) { Text("Cancel", maxLines = 1) }
+                TextButton(onClick = { showPushConfirm = false }) { Text("Huỷ", maxLines = 1) }
             },
         )
     }
@@ -917,8 +917,8 @@ private fun CommitsTab(
         val target = commitForReset
         AlertDialog(
             onDismissRequest = { selectedCommitForReset = null },
-            title = { Text("Reset Branch to ${target.shortHash}") },
-            text = { Text("Choose reset mode to move HEAD to commit: ${target.message.take(60)}...") },
+            title = { Text("Đặt lại nhánh về ${target.shortHash}") },
+            text = { Text("Chọn chế độ đặt lại để chuyển HEAD về commit: ${target.message.take(60)}...") },
             confirmButton = {
                 Button(
                     onClick = {
@@ -960,7 +960,7 @@ private fun CommitsTab(
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         item {
-            Text("Commit Log (${commits.size})", fontWeight = FontWeight.Bold, fontSize = 14.sp, maxLines = 1)
+            Text("Nhật ký Commit (${commits.size})", fontWeight = FontWeight.Bold, fontSize = 14.sp, maxLines = 1)
         }
 
         items(commits, key = { it.hash }) { commit ->
@@ -1005,10 +1005,10 @@ private fun CommitsTab(
                             onClick = { clipboard.setText(AnnotatedString(commit.hash)) },
                             modifier = Modifier.size(48.dp)
                         ) {
-                            Icon(Icons.Default.ContentCopy, contentDescription = "Copy Hash", modifier = Modifier.size(16.dp))
+                            Icon(Icons.Default.ContentCopy, contentDescription = "Sao chép hash", modifier = Modifier.size(16.dp))
                         }
                         TextButton(onClick = { selectedCommitForReset = commit }) {
-                            Text("Reset Here", fontSize = 11.sp, maxLines = 1)
+                            Text("Đặt lại tại đây", fontSize = 11.sp, maxLines = 1)
                         }
                     }
                 }
@@ -1025,9 +1025,9 @@ private fun DirectGitHubImportCard(onImport: () -> Unit) {
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
     ) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Direct GitHub import", fontWeight = FontWeight.Bold, fontSize = 13.sp, maxLines = 1)
+            Text("Nhập trực tiếp từ GitHub", fontWeight = FontWeight.Bold, fontSize = 13.sp, maxLines = 1)
             Text(
-                "Import any GitHub repo straight into a Conzyx project. No zip files, no manual clone steps.",
+                "Nhập bất kỳ kho GitHub nào thẳng vào dự án Conzyx. Không cần tệp zip, không cần clone thủ công.",
                 fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Button(
@@ -1035,7 +1035,7 @@ private fun DirectGitHubImportCard(onImport: () -> Unit) {
                 colors = ButtonDefaults.buttonColors(containerColor = PocketOrange, contentColor = Color.Black),
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text("Import repo", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text("Nhập kho lưu trữ", maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     }
@@ -1073,7 +1073,7 @@ private fun ReposSection(
             OutlinedTextField(
                 value = repoQuery,
                 onValueChange = { repoQuery = it },
-                label = { Text("Search repos", maxLines = 1) },
+                label = { Text("Tìm kho lưu trữ", maxLines = 1) },
                 leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, modifier = Modifier.size(18.dp)) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
@@ -1088,13 +1088,13 @@ private fun ReposSection(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    if (repositoriesLoading) "Loading repositories…"
-                    else "${repositories.size} repos accessible",
+                    if (repositoriesLoading) "Đang tải kho lưu trữ…"
+                    else "${repositories.size} kho có thể truy cập",
                     fontWeight = FontWeight.Bold, fontSize = 13.5.sp, maxLines = 1,
                     modifier = Modifier.weight(1f),
                 )
                 TextButton(onClick = onRefreshRepositories, enabled = !repositoriesLoading) {
-                    Text("Refresh", fontSize = 11.sp, maxLines = 1)
+                    Text("Làm mới", fontSize = 11.sp, maxLines = 1)
                 }
             }
         }
@@ -1104,19 +1104,19 @@ private fun ReposSection(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
                     Spacer(Modifier.width(8.dp))
-                    Text("Loading repositories…", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("Đang tải kho lưu trữ…", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         } else if (repositories.isEmpty()) {
             item {
                 Text(
-                    repositoriesMessage ?: "No repositories loaded. Connect GitHub to list the repos your account can access.",
+                    repositoriesMessage ?: "Chưa tải được kho nào. Hãy kết nối GitHub để liệt kê các kho tài khoản của bạn có thể truy cập.",
                     fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         } else if (filtered.isEmpty()) {
             item {
-                Text("No repos match \"$repoQuery\".", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+                Text("Không có kho nào khớp \"$repoQuery\".", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
             }
         } else {
             items(filtered, key = { it.fullName }) { repository ->
@@ -1136,7 +1136,7 @@ private fun ReposSection(
                                 modifier = Modifier.border(1.dp, PocketOrange.copy(alpha = 0.5f), RoundedCornerShape(4.dp))
                             ) {
                                 Text(
-                                    if (isConnected) "Connected" else if (repository.private) "Private" else "Public",
+                                    if (isConnected) "Đã kết nối" else if (repository.private) "Riêng tư" else "Công khai",
                                     color = PocketOrange,
                                     fontSize = 10.sp,
                                     fontWeight = FontWeight.Bold,
@@ -1164,9 +1164,9 @@ private fun ReposSection(
                         }
                         Text(
                             listOfNotNull(
-                                if (repository.private) "Private" else "Public",
+                                if (repository.private) "Riêng tư" else "Công khai",
                                 repository.language.takeIf { it.isNotBlank() },
-                                "updated ${relativeTimeFromGithubIso(repository.updatedAt)}",
+                                "cập nhật ${relativeTimeFromGithubIso(repository.updatedAt)}",
                             ).joinToString(" · "),
                             fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1
                         )
@@ -1208,17 +1208,17 @@ private fun CheckpointsTab(
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
             ) {
                 Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Checkpoints ($total)", fontWeight = FontWeight.Bold, fontSize = 14.sp, maxLines = 1)
+                    Text("Điểm kiểm tra ($total)", fontWeight = FontWeight.Bold, fontSize = 14.sp, maxLines = 1)
                     Text(
-                        "A checkpoint saves the full project state. Restore brings every file back to that point.",
+                        "Điểm kiểm tra lưu lại toàn bộ trạng thái dự án. Khôi phục sẽ đưa mọi tệp quay lại thời điểm đó.",
                         fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Button(
-                        onClick = { onCreateCheckpoint("Manual checkpoint") },
+                        onClick = { onCreateCheckpoint("Điểm kiểm tra thủ công") },
                         colors = ButtonDefaults.buttonColors(containerColor = PocketOrange, contentColor = Color.Black),
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text("New checkpoint", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text("Tạo điểm kiểm tra mới", maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
             }
@@ -1226,7 +1226,7 @@ private fun CheckpointsTab(
 
         if (checkpoints.isEmpty()) {
             item {
-                Text("No checkpoints saved yet for this project.", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("Chưa có điểm kiểm tra nào được lưu cho dự án này.", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
 
@@ -1244,11 +1244,11 @@ private fun CheckpointsTab(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("Checkpoint $number", fontWeight = FontWeight.Bold, fontSize = 13.sp, maxLines = 1)
+                        Text("Điểm kiểm tra $number", fontWeight = FontWeight.Bold, fontSize = 13.sp, maxLines = 1)
                         Text(checkpoint.formattedDate, fontSize = 10.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
                     }
                     Text(checkpoint.label, fontSize = 12.sp, maxLines = 2)
-                    Text("${checkpoint.fileCount} files", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+                    Text("${checkpoint.fileCount} tệp", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.End
@@ -1258,7 +1258,7 @@ private fun CheckpointsTab(
                             enabled = restoringId == null,
                             colors = ButtonDefaults.buttonColors(containerColor = PocketOrange, contentColor = Color.Black),
                         ) {
-                            Text("Restore", fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text("Khôi phục", fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                     }
                 }
@@ -1271,8 +1271,8 @@ private fun CheckpointsTab(
         val number = total - checkpoints.indexOf(target)
         AlertDialog(
             onDismissRequest = { restoringId = null },
-            title = { Text("Restore Checkpoint $number?") },
-            text = { Text("Every file in this project goes back to \"${target.label}\". Changes since then are lost unless they are committed.") },
+            title = { Text("Khôi phục điểm kiểm tra $number?") },
+            text = { Text("Mọi tệp trong dự án này sẽ quay về \"${target.label}\". Các thay đổi sau đó sẽ bị mất nếu chưa được commit.") },
             confirmButton = {
                 Button(
                     onClick = {
@@ -1280,10 +1280,10 @@ private fun CheckpointsTab(
                         onRestoreCheckpoint(target.id)
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = PocketOrange, contentColor = Color.Black),
-                ) { Text("Restore", maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                ) { Text("Khôi phục", maxLines = 1, overflow = TextOverflow.Ellipsis) }
             },
             dismissButton = {
-                TextButton(onClick = { restoringId = null }) { Text("Cancel", maxLines = 1) }
+                TextButton(onClick = { restoringId = null }) { Text("Huỷ", maxLines = 1) }
             },
         )
     }
@@ -1348,7 +1348,7 @@ private fun DirectGitHubImportScreen(
         previewError = null
         previewLoading = true
         preview = runCatching { onFetchPreview(repo.fullName, selectedBranch) }.getOrNull()
-        if (preview == null) previewError = "Could not load the import preview for ${repo.fullName}@$selectedBranch. Check the connection and try again."
+        if (preview == null) previewError = "Không thể tải bản xem trước khi nhập cho ${repo.fullName}@$selectedBranch. Vui lòng kiểm tra kết nối và thử lại."
         previewLoading = false
     }
 
@@ -1368,19 +1368,19 @@ private fun DirectGitHubImportScreen(
         ) {
             item {
                 Text(
-                    "Import any GitHub repo straight into a Conzyx project. No zip files, no manual clone steps.",
+                    "Nhập bất kỳ kho GitHub nào thẳng vào dự án Conzyx. Không cần tệp zip, không cần clone thủ công.",
                     fontSize = 12.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
 
             item {
-                Text("Repository", fontWeight = FontWeight.Bold, fontSize = 13.5.sp)
+                Text("Kho lưu trữ", fontWeight = FontWeight.Bold, fontSize = 13.5.sp)
             }
             item {
                 OutlinedTextField(
                     value = repoQuery,
                     onValueChange = { repoQuery = it },
-                    label = { Text("Search repos", maxLines = 1) },
+                    label = { Text("Tìm kho lưu trữ", maxLines = 1) },
                     leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, modifier = Modifier.size(18.dp)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
@@ -1403,7 +1403,7 @@ private fun DirectGitHubImportScreen(
                             fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         OutlinedButton(onClick = onRefreshRepositories, modifier = Modifier.fillMaxWidth()) {
-                            Text("Refresh repositories", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text("Làm mới kho lưu trữ", maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                     }
                 }
@@ -1421,13 +1421,13 @@ private fun DirectGitHubImportScreen(
                             Column(Modifier.weight(1f)) {
                                 Text(repository.fullName, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, maxLines = 1)
                                 Text(
-                                    "${if (repository.private) "Private" else "Public"} · ${repository.defaultBranch}" +
+                                    "${if (repository.private) "Riêng tư" else "Công khai"} · ${repository.defaultBranch}" +
                                         (repository.language.takeIf { it.isNotBlank() }?.let { " · $it" } ?: ""),
                                     fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1
                                 )
                             }
                             if (selected) {
-                                Icon(Icons.Default.Check, contentDescription = "Selected", tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
+                                Icon(Icons.Default.Check, contentDescription = "Đã chọn", tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
                             }
                         }
                     }
@@ -1438,22 +1438,22 @@ private fun DirectGitHubImportScreen(
             if (repo != null) {
                 item {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("Branch", fontWeight = FontWeight.Bold, fontSize = 13.5.sp)
+                        Text("Nhánh", fontWeight = FontWeight.Bold, fontSize = 13.5.sp)
                         if (branchesLoading) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
                                 Spacer(Modifier.width(8.dp))
-                                Text("Loading branches…", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text("Đang tải nhánh…", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                         } else if (branches.isEmpty()) {
-                            Text("No branches loaded for ${repo.fullName}.", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text("Chưa tải được nhánh nào cho ${repo.fullName}.", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         } else {
                             Box {
                                 OutlinedButton(
                                     onClick = { branchMenuOpen = true },
                                     modifier = Modifier.fillMaxWidth()
                                 ) {
-                                    Text(selectedBranch.ifBlank { "Select a branch" }, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                                    Text(selectedBranch.ifBlank { "Chọn một nhánh" }, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                                 }
                                 AnimatedDropdownMenu(expanded = branchMenuOpen, onDismissRequest = { branchMenuOpen = false }) {
                                     branches.forEach { branch ->
@@ -1475,10 +1475,10 @@ private fun DirectGitHubImportScreen(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Switch(checked = linkPushes, onCheckedChange = { linkPushes = it })
                         Column {
-                            Text("Link future pushes", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                            Text("Liên kết các lần push sau", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
                             Text(
-                                if (linkPushes) "Commits from Conzyx go to this repo."
-                                else "The origin remote is removed after import, so nothing pushes to GitHub.",
+                                if (linkPushes) "Các commit từ Conzyx sẽ push lên kho này."
+                                else "Remote origin sẽ bị xoá sau khi nhập, nên không có gì được push lên GitHub.",
                                 fontSize = 11.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
@@ -1497,19 +1497,19 @@ private fun DirectGitHubImportScreen(
                                     Row(verticalAlignment = Alignment.CenterVertically) {
                                         CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
                                         Spacer(Modifier.width(8.dp))
-                                        Text("Loading import preview…", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                        Text("Đang tải bản xem trước…", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     }
                                 }
                                 previewError != null -> Text(previewError!!, fontSize = 12.sp, color = MaterialTheme.colorScheme.error)
                                 preview != null -> {
                                     val p = preview!!
                                     Text(
-                                        "Import size ${formatImportSize(p.sizeBytes)}, ${"%,d".format(p.fileCount)} files" +
-                                            if (p.truncated) " (at least — GitHub truncated the tree)" else "",
+                                        "Dung lượng nhập ${formatImportSize(p.sizeBytes)}, ${"%,d".format(p.fileCount)} tệp" +
+                                            if (p.truncated) " (ít nhất — GitHub đã cắt gọn cây thư mục)" else "",
                                         fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold, maxLines = 2
                                     )
                                     if (p.language.isNotBlank()) {
-                                        Text("Language: ${p.language}", fontSize = 11.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                        Text("Ngôn ngữ: ${p.language}", fontSize = 11.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     }
                                     // G4: Ready is a badge chip, not green text.
                                     Surface(
@@ -1517,7 +1517,7 @@ private fun DirectGitHubImportScreen(
                                         color = PocketGreen
                                     ) {
                                         Text(
-                                            "Ready",
+                                            "Sẵn sàng",
                                             color = Color.Black,
                                             fontSize = 11.sp,
                                             fontWeight = FontWeight.Bold,
@@ -1526,7 +1526,7 @@ private fun DirectGitHubImportScreen(
                                         )
                                     }
                                 }
-                                else -> Text("Select a branch to preview the import.", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                else -> Text("Chọn một nhánh để xem trước khi nhập.", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                         }
                     }
@@ -1539,13 +1539,13 @@ private fun DirectGitHubImportScreen(
                         colors = ButtonDefaults.buttonColors(containerColor = PocketOrange, contentColor = Color.Black),
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text("Import GitHub", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text("Nhập từ GitHub", maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
 
                 item {
                     Text(
-                        "Uses your connected GitHub account. Private repos stay private.",
+                        "Sử dụng tài khoản GitHub đã kết nối của bạn. Kho riêng tư vẫn được giữ riêng tư.",
                         fontSize = 11.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
@@ -1569,7 +1569,7 @@ private fun IssuesSection(
     ) {
         item {
             OutlinedButton(onClick = onOpenAutonomous, modifier = Modifier.fillMaxWidth()) {
-                Text("Autonomous workflow", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text("Quy trình tự động", maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
         // Creation is inline: a title field plus a "Create issue" button
@@ -1579,7 +1579,7 @@ private fun IssuesSection(
                 OutlinedTextField(
                     value = newTitle,
                     onValueChange = { newTitle = it },
-                    label = { Text("New issue title", maxLines = 1) },
+                    label = { Text("Tiêu đề issue mới", maxLines = 1) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(8.dp)
@@ -1595,10 +1595,10 @@ private fun IssuesSection(
                     colors = ButtonDefaults.buttonColors(containerColor = PocketOrange, contentColor = Color.Black),
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text("Create issue", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text("Tạo issue", maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 Text(
-                    "Issues post to the linked GitHub repo with your account.",
+                    "Issue sẽ được đăng lên kho GitHub đã liên kết bằng tài khoản của bạn.",
                     fontSize = 11.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
@@ -1606,7 +1606,7 @@ private fun IssuesSection(
 
         if (issues.isEmpty()) {
             item {
-                Text("No issues loaded for this repo.", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+                Text("Chưa tải được issue nào cho kho này.", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
             }
         }
 
@@ -1636,7 +1636,7 @@ private fun IssuesSection(
                     }
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        "by ${issue.user} • ${issue.comments} comments" + if (issue.createdAt.isNotBlank()) " • ${issue.createdAt}" else "",
+                        "bởi ${issue.user} • ${issue.comments} bình luận" + if (issue.createdAt.isNotBlank()) " • ${issue.createdAt}" else "",
                         fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1
                     )
                     if (issue.labels.isNotEmpty()) {
@@ -1693,7 +1693,7 @@ private fun PullRequestsSection(
     ) {
         if (prs.isEmpty()) {
             item {
-                Text("No pull requests loaded for this repo.", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+                Text("Chưa tải được Pull Request nào cho kho này.", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
             }
         }
 
@@ -1720,7 +1720,7 @@ private fun PullRequestsSection(
                         }
                     }
                     Text("${pr.headBranch} → ${pr.baseBranch}", fontSize = 11.5.sp, fontFamily = FontFamily.Monospace, maxLines = 1)
-                    Text("by ${pr.user}", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+                    Text("bởi ${pr.user}", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
                     if (pr.body.isNotBlank()) {
                         Text(pr.body, fontSize = 11.5.sp, maxLines = 2, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
@@ -1743,11 +1743,11 @@ private fun PullRequestsSection(
                                 }
                             }
                             val checksText = when {
-                                stats.merged -> "Merged"
-                                stats.checksState == "success" -> "Checks pass"
-                                stats.checksState == "pending" -> "${stats.checksTotal ?: 0} checks running"
-                                stats.checksState == "failure" || stats.checksState == "error" -> "Checks failing"
-                                stats.checksState != null -> "Checks ${stats.checksState}"
+                                stats.merged -> "Đã gộp"
+                                stats.checksState == "success" -> "Kiểm tra đạt"
+                                stats.checksState == "pending" -> "${stats.checksTotal ?: 0} kiểm tra đang chạy"
+                                stats.checksState == "failure" || stats.checksState == "error" -> "Kiểm tra thất bại"
+                                stats.checksState != null -> "Kiểm tra ${stats.checksState}"
                                 else -> null
                             }
                             if (checksText != null) {
@@ -1784,7 +1784,7 @@ private fun PullRequestsSection(
                                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
                                 modifier = Modifier.weight(1f)
                             ) {
-                                Text("Open PR", fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text("Mở PR", fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
                         }
                         if (pr.state == "open") {
@@ -1795,7 +1795,7 @@ private fun PullRequestsSection(
                             ) {
                                 Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(16.dp))
                                 Spacer(Modifier.width(6.dp))
-                                Text("Squash & Merge", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text("Squash & Gộp", maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
                         }
                     }
@@ -1814,11 +1814,11 @@ private fun ActionsSection(runs: List<GitHubWorkflowRun>) {
     ) {
         if (runs.isEmpty()) {
             item {
-                Text("No workflow runs loaded for this repo.", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+                Text("Chưa tải được lượt chạy quy trình nào cho kho này.", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
             }
         } else {
             item {
-                Text("Latest workflow runs", fontWeight = FontWeight.Bold, fontSize = 15.sp, maxLines = 1, softWrap = false)
+                Text("Lượt chạy quy trình gần nhất", fontWeight = FontWeight.Bold, fontSize = 15.sp, maxLines = 1, softWrap = false)
             }
         }
 
@@ -1836,9 +1836,9 @@ private fun ActionsSection(runs: List<GitHubWorkflowRun>) {
 @Composable
 private fun WorkflowRunRow(run: GitHubWorkflowRun) {
     val badgeLabel = when (run.conclusion) {
-        "success" -> "Pass"
-        "failure", "cancelled" -> "Fail"
-        else -> "Running"
+        "success" -> "Đạt"
+        "failure", "cancelled" -> "Lỗi"
+        else -> "Đang chạy"
     }
     val badgeBg = when (run.conclusion) {
         "success" -> PocketGreen
@@ -1847,11 +1847,11 @@ private fun WorkflowRunRow(run: GitHubWorkflowRun) {
     }
     val duration = formatWorkflowRunDuration(run)
     val subtitle = when (run.conclusion) {
-        "success" -> "Run ${run.runNumber} passed" + (duration?.let { ", $it" } ?: "")
-        "failure", "cancelled" -> "Run ${run.runNumber} failed" + (duration?.let { ", $it" } ?: "")
-        else -> "Run ${run.runNumber} " + when (run.status) {
-            "in_progress" -> "running"
-            "queued" -> "queued"
+        "success" -> "Lượt chạy ${run.runNumber} đạt" + (duration?.let { ", $it" } ?: "")
+        "failure", "cancelled" -> "Lượt chạy ${run.runNumber} thất bại" + (duration?.let { ", $it" } ?: "")
+        else -> "Lượt chạy ${run.runNumber} " + when (run.status) {
+            "in_progress" -> "đang chạy"
+            "queued" -> "đang chờ"
             else -> run.status
         }
     }
@@ -1911,7 +1911,7 @@ private fun ReleasesSection(releases: List<GitHubRelease>) {
     ) {
         if (releases.isEmpty()) {
             item {
-                Text("No releases for this repo.", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+                Text("Chưa có bản phát hành nào cho kho này.", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
             }
         }
 
@@ -1948,9 +1948,9 @@ private fun AutonomousWorkflowTab(
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         item {
-            Text("Autonomous Issue-to-PR Engine", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            Text("Công cụ tự động xử lý Issue thành PR", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             Text(
-                "Executes the full cycle: Issue → Understand → Branch → Implement → Build → Test → Fix → Commit → Push → PR",
+                "Thực hiện toàn bộ chu trình: Issue → Hiểu → Tạo nhánh → Triển khai → Build → Kiểm thử → Sửa lỗi → Commit → Push → PR",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -1964,9 +1964,9 @@ private fun AutonomousWorkflowTab(
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
                 ) {
                     Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("Select Target Issue", fontWeight = FontWeight.Bold, maxLines = 1)
+                        Text("Chọn Issue mục tiêu", fontWeight = FontWeight.Bold, maxLines = 1)
                         if (issues.isEmpty()) {
-                            Text("No open issues found.", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text("Không tìm thấy issue nào đang mở.", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         } else {
                             issues.filter { it.state == "open" }.forEach { issue ->
                                 Surface(
@@ -1996,7 +1996,7 @@ private fun AutonomousWorkflowTab(
                         ) {
                             Icon(Icons.Default.RocketLaunch, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(8.dp))
-                            Text("Fix issue", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text("Sửa issue", maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                     }
                 }
@@ -2005,7 +2005,7 @@ private fun AutonomousWorkflowTab(
 
         if (workflowState.steps.isNotEmpty()) {
             item {
-                Text("Autonomous Execution Pipeline", fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                Text("Quy trình thực thi tự động", fontWeight = FontWeight.Bold, fontSize = 14.sp)
             }
 
             items(workflowState.steps) { step ->
@@ -2049,7 +2049,7 @@ private fun AutonomousWorkflowTab(
                     )
                 ) {
                     Column(Modifier.padding(14.dp)) {
-                        Text("Autonomous Workflow Completed!", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                        Text("Quy trình tự động đã hoàn tất!", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                         Text("Pull Request: ${workflowState.prUrl}", fontSize = 12.sp, fontFamily = FontFamily.Monospace, color = MaterialTheme.colorScheme.onSurface)
                     }
                 }

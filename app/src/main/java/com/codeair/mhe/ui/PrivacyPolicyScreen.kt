@@ -46,122 +46,122 @@ import androidx.compose.ui.unit.dp
  */
 const val CONZYX_PRIVACY_POLICY_URL = "https://telegra.ph/Conzyx-Privacy-Policy-10-23"
 
-const val PRIVACY_POLICY_MARKDOWN = """# Conzyx Privacy Policy
+const val PRIVACY_POLICY_MARKDOWN = """# Chính sách bảo mật Conzyx
 
-**Effective date:** October 3, 2026
+**Ngày có hiệu lực:** 3 tháng 10, 2026
 
-Conzyx is a local-first Android development workspace for building and managing software projects from an Android device. This policy explains what information the app handles, where it is stored, and when information leaves the device.
+Conzyx là không gian phát triển Android ưu tiên lưu trữ cục bộ (local-first) giúp xây dựng và quản lý dự án phần mềm ngay trên thiết bị Android. Chính sách này giải thích những thông tin ứng dụng xử lý, nơi lưu trữ và khi nào thông tin rời khỏi thiết bị.
 
-## Information handled by the app
+## Thông tin ứng dụng xử lý
 
-Conzyx may handle information you choose to provide or generate while using the app, including:
+Conzyx có thể xử lý thông tin bạn chủ động cung cấp hoặc tạo ra khi sử dụng ứng dụng, bao gồm:
 
-- AI-provider API keys, authentication details, model selections, and connection settings
-- Prompts, AI responses, conversation history, and agent task context
-- Project files, source code, imported ZIP files, Git/GitHub repository data, documents, images, audio, and other attachments you explicitly provide
-- Terminal commands, command output, working-directory information, file changes, diffs, checkpoints, and diagnostic information
-- Build and runtime information needed to operate the local development environment, such as Android version, processor architecture, memory, storage, and installed runtime/agent versions
-- Information required to download, install, update, and verify runtime components and app updates
+- API Key của nhà cung cấp AI, thông tin xác thực, lựa chọn mô hình và cài đặt kết nối
+- Câu lệnh (prompt), phản hồi AI, lịch sử trò chuyện và ngữ cảnh tác vụ của tác nhân
+- Tệp dự án, mã nguồn, tệp ZIP đã nhập, dữ liệu kho Git/GitHub, tài liệu, hình ảnh, âm thanh và các tệp đính kèm bạn cung cấp
+- Lệnh Terminal, kết quả đầu ra lệnh, thư mục làm việc, thay đổi tệp, diff, điểm lưu và thông tin chẩn đoán
+- Thông tin bản dựng và môi trường cần thiết để vận hành môi trường phát triển cục bộ, như phiên bản Android, kiến trúc vi xử lý, bộ nhớ, dung lượng lưu trữ và phiên bản runtime/tác nhân đã cài
+- Thông tin cần thiết để tải xuống, cài đặt, cập nhật và xác minh các thành phần môi trường và bản cập nhật ứng dụng
 
-## Local storage
+## Lưu trữ cục bộ
 
-Projects, conversations, attachments, imported repositories, editor content, terminal history, checkpoints, runtime files, and diagnostics are stored in the app's private storage on your device unless you explicitly use a feature that sends information elsewhere.
+Dự án, cuộc trò chuyện, tệp đính kèm, kho đã nhập, nội dung trình soạn thảo, lịch sử Terminal, điểm lưu, tệp môi trường và chẩn đoán đều được lưu trong bộ nhớ riêng của ứng dụng trên thiết bị, trừ khi bạn chủ động dùng tính năng gửi dữ liệu ra ngoài.
 
-AI-provider API keys are protected using Android Keystore-backed encryption before they are persisted. OAuth tokens used by integrated command-line tools (GitHub, Antigravity) are stored in the app's private on-device Linux environment.
+API Key của nhà cung cấp AI được bảo vệ bằng mã hóa dựa trên Android Keystore trước khi lưu. Token OAuth của các công cụ dòng lệnh tích hợp (GitHub, Antigravity) được lưu trong môi trường Linux cục bộ riêng của ứng dụng.
 
-Conzyx does not include advertising SDKs and does not operate a first-party user account system. It does include Firebase Crashlytics for crash reporting, described below.
+Conzyx không tích hợp SDK quảng cáo và không vận hành hệ thống tài khoản người dùng bên thứ nhất. Ứng dụng có sử dụng Firebase Crashlytics để báo cáo sự cố, được mô tả bên dưới.
 
-## Code, projects, and AI requests
+## Mã nguồn, dự án và yêu cầu AI
 
-The app provides features including local project management, Git/GitHub import, ZIP import, an integrated terminal, file editing, search and replace, code navigation, AI coding agents, diffs/checkpoints, web preview, and Android build/install workflows.
+Ứng dụng cung cấp các tính năng gồm quản lý dự án cục bộ, nhập từ Git/GitHub, nhập tệp ZIP, Terminal tích hợp, chỉnh sửa tệp, tìm và thay thế, điều hướng mã nguồn, tác nhân lập trình AI, diff/điểm lưu, xem trước web và quy trình build/cài đặt Android.
 
-When you use an AI feature, content required to perform the requested task may be transmitted to the AI provider you configured. Depending on the task, this can include prompts, conversation context, relevant source code, file paths, file contents, tool results, and attachments.
+Khi bạn dùng tính năng AI, nội dung cần thiết để thực hiện tác vụ có thể được gửi tới nhà cung cấp AI bạn đã cấu hình. Tùy tác vụ, nội dung có thể gồm prompt, ngữ cảnh hội thoại, mã nguồn liên quan, đường dẫn tệp, nội dung tệp, kết quả công cụ và tệp đính kèm.
 
-Conzyx does not send project contents to its developer as part of ordinary local project use. Information can leave the device when you explicitly use an external service such as an AI provider, Git/GitHub operation, repository import, runtime/package download, update check, web resource, or another network-backed feature.
+Conzyx không gửi nội dung dự án cho nhà phát triển khi bạn sử dụng dự án cục bộ thông thường. Thông tin chỉ rời khỏi thiết bị khi bạn chủ động dùng dịch vụ bên ngoài như nhà cung cấp AI, thao tác Git/GitHub, nhập kho mã, tải runtime/gói, kiểm tra cập nhật, tài nguyên web hoặc tính năng cần mạng khác.
 
-## Network services and downloads
+## Dịch vụ mạng và tải xuống
 
-The app may connect to external services to:
+Ứng dụng có thể kết nối tới dịch vụ bên ngoài để:
 
-- Communicate with the AI provider selected by you
-- Access Git/GitHub repositories and repository metadata when you request repository operations
-- Download Linux/runtime components, development toolchains, package dependencies, and agent assets required by the selected configuration
-- Check for Conzyx app updates and retrieve release metadata
-- Send crash and diagnostic reports to Firebase Crashlytics
-- Load web previews or other network resources when you explicitly use those features
+- Giao tiếp với nhà cung cấp AI bạn đã chọn
+- Truy cập kho Git/GitHub và siêu dữ liệu kho khi bạn yêu cầu thao tác kho
+- Tải các thành phần Linux/runtime, bộ công cụ phát triển, gói phụ thuộc và tài nguyên tác nhân theo cấu hình bạn chọn
+- Kiểm tra bản cập nhật ứng dụng Conzyx và tải thông tin phát hành
+- Gửi báo cáo sự cố và chẩn đoán tới Firebase Crashlytics
+- Tải bản xem trước web hoặc tài nguyên mạng khác khi bạn chủ động mở
 
-Crash reports may include stack traces, device information (such as Android version and device model), and file paths from the app's private storage. Crash reporting is always on; there is no in-app opt-out.
+Báo cáo sự cố có thể chứa stack trace, thông tin thiết bị (như phiên bản Android và dòng máy) và đường dẫn tệp trong bộ nhớ riêng của ứng dụng. Báo cáo sự cố luôn bật; hiện chưa có tùy chọn tắt trong ứng dụng.
 
-Those services may receive standard network information such as your IP address, request time, requested resource, and user-agent information. The third-party service's own privacy policy and terms govern information it receives.
+Các dịch vụ đó có thể nhận thông tin mạng tiêu chuẩn như địa chỉ IP, thời gian yêu cầu, tài nguyên được yêu cầu và user-agent. Chính sách bảo mật và điều khoản riêng của bên thứ ba sẽ điều chỉnh thông tin họ nhận được.
 
-Conzyx does not sell personal information.
+Conzyx không bán thông tin cá nhân.
 
-## Permissions
+## Quyền truy cập
 
-The app may request permissions or Android capabilities needed for the features you choose:
+Ứng dụng có thể yêu cầu các quyền hoặc khả năng Android cần thiết cho tính năng bạn chọn:
 
-- **Internet and network state:** Communicate with selected AI providers, Git/GitHub, runtime/package sources, update services, and web resources.
-- **Notifications:** Report user-started setup, builds, agent tasks, downloads, and other foreground/background work.
-- **Foreground service and wake lock:** Keep a user-started task active long enough to complete and prevent interruption while work is actively running.
-- **Document picker access:** Import only files and folders you explicitly select through Android's system picker.
-- **Camera/microphone or media access:** Only when a feature explicitly requires user-selected media or device input and Android grants the corresponding permission.
-- **Install packages:** Submit an Android APK built from your selected project to Android's system installer. Android requires user confirmation; Conzyx cannot silently install an app.
+- **Internet và trạng thái mạng:** Giao tiếp với nhà cung cấp AI đã chọn, Git/GitHub, nguồn runtime/gói, dịch vụ cập nhật và tài nguyên web.
+- **Thông báo:** Báo cáo quá trình thiết lập, bản dựng, tác vụ tác nhân, lượt tải và các công việc tiền cảnh/nền do bạn khởi chạy.
+- **Dịch vụ tiền cảnh và wake lock:** Giữ tác vụ do bạn khởi chạy hoạt động đủ lâu để hoàn tất và tránh bị gián đoạn khi đang chạy.
+- **Quyền truy cập trình chọn tài liệu:** Chỉ nhập các tệp và thư mục bạn chủ động chọn qua trình chọn hệ thống Android.
+- **Camera/micrô hoặc phương tiện:** Chỉ khi một tính năng yêu cầu rõ phương tiện hoặc đầu vào thiết bị do bạn chọn và Android cấp quyền tương ứng.
+- **Cài đặt gói (APK):** Chuyển tệp APK Android được build từ dự án bạn chọn sang trình cài đặt hệ thống Android. Android yêu cầu người dùng xác nhận; Conzyx không thể tự cài đặt âm thầm.
 
-Notification permission and battery-optimization exemption may be requested in context and can be declined. Some background features may be less reliable without them.
+Quyền thông báo và miễn tối ưu hóa pin có thể được yêu cầu theo ngữ cảnh và bạn có thể từ chối. Một số tính năng nền có thể kém ổn định hơn nếu không cấp quyền.
 
-## Retention and deletion
+## Lưu giữ và xoá dữ liệu
 
-Local projects, conversations, terminal history, editor data, attachments, checkpoints, runtime files, and diagnostics remain on the device until you delete the relevant data, clear it from the app, or uninstall Conzyx. Uninstalling the app removes its private local data according to Android behavior.
+Dự án cục bộ, cuộc trò chuyện, lịch sử Terminal, dữ liệu trình soạn thảo, tệp đính kèm, điểm lưu, tệp môi trường và chẩn đoán được giữ trên thiết bị cho tới khi bạn xoá dữ liệu liên quan, dọn trong ứng dụng hoặc gỡ cài đặt Conzyx. Gỡ cài đặt ứng dụng sẽ xoá toàn bộ dữ liệu cục bộ riêng theo cơ chế của Android.
 
-Information already transmitted to an AI provider, Git/GitHub, package/runtime host, or another third-party service is governed by that service's retention and deletion policies. Contact the relevant provider directly for requests concerning information held by that provider.
+Thông tin đã gửi tới nhà cung cấp AI, Git/GitHub, máy chủ gói/runtime hoặc bên thứ ba khác tuân theo chính sách lưu giữ và xoá của dịch vụ đó. Vui lòng liên hệ trực tiếp nhà cung cấp tương ứng nếu có yêu cầu liên quan tới dữ liệu do họ lưu giữ.
 
-## Security
+## Bảo mật
 
-Conzyx uses app-private Android storage, Android Keystore-backed credential encryption, HTTPS where supported by external services, and checksum verification for supported runtime downloads. Local Linux commands and project code execute with the capabilities granted to the app/runtime environment. No system can guarantee complete security; only run code and install dependencies you trust.
+Conzyx sử dụng bộ nhớ riêng của ứng dụng Android, mã hóa thông tin xác thực bằng Android Keystore, HTTPS ở các dịch vụ ngoài có hỗ trợ và kiểm tra checksum cho các bản tải runtime được hỗ trợ. Lệnh Linux cục bộ và mã dự án chạy với quyền được cấp cho môi trường ứng dụng/runtime. Không hệ thống nào đảm bảo an toàn tuyệt đối; chỉ chạy mã và cài phụ thuộc mà bạn tin tưởng.
 
-## Children
+## Trẻ em
 
-Conzyx is a developer tool and is not directed to children under 13. The app does not knowingly collect personal information from children.
+Conzyx là công cụ dành cho nhà phát triển và không hướng tới trẻ em dưới 13 tuổi. Ứng dụng không cố ý thu thập thông tin cá nhân từ trẻ em.
 
-## Changes to this policy
+## Thay đổi chính sách này
 
-This policy may be updated as Conzyx changes. Material changes will be reflected by updating the effective date and publishing the revised policy at this public repository location.
+Chính sách này có thể được cập nhật khi Conzyx thay đổi. Các thay đổi quan trọng sẽ được phản ánh bằng việc cập nhật ngày hiệu lực và đăng bản sửa đổi tại kho công khai này.
 
-## Contact
+## Liên hệ
 
-For privacy questions or requests, open an issue in the Conzyx repository:
+Nếu có câu hỏi hoặc yêu cầu về quyền riêng tư, hãy mở issue tại kho GitHub của Conzyx:
 https://github.com/sunmughan/Conzyx/issues
 """
 
-const val TERMS_OF_USE_MARKDOWN = """# Conzyx Terms of Use
+const val TERMS_OF_USE_MARKDOWN = """# Điều khoản sử dụng Conzyx
 
-**Effective date:** December 10, 2026
+**Ngày có hiệu lực:** 10 tháng 12, 2026
 
-## What Conzyx is
+## Conzyx là gì
 
-Conzyx is a local-first Android development workspace. You use it to build and manage your own software projects from your device.
+Conzyx là không gian phát triển Android ưu tiên lưu trữ cục bộ. Bạn sử dụng ứng dụng để xây dựng và quản lý các dự án phần mềm của riêng mình ngay trên thiết bị.
 
-## Your code stays yours
+## Mã nguồn luôn thuộc về bạn
 
-Projects, files, prompts and checkpoints you create in Conzyx belong to you. Conzyx does not claim ownership of your work.
+Dự án, tệp tin, câu lệnh (prompt) và điểm lưu bạn tạo trong Conzyx thuộc quyền sở hữu của bạn. Conzyx không nhận quyền sở hữu đối với sản phẩm của bạn.
 
-## What you agree to
+## Những điều bạn đồng ý
 
-- Use Conzyx only for work you have the right to do: your own projects, or projects you are authorised to change.
-- Do not use Conzyx to break into systems, accounts or devices you do not own or are not authorised to test.
-- Only run code and install dependencies you trust. Commands and agent runs act on your device with the permissions you grant.
+- Chỉ sử dụng Conzyx cho công việc bạn có quyền thực hiện: dự án của riêng bạn hoặc dự án bạn được phép chỉnh sửa.
+- Không sử dụng Conzyx để xâm nhập hệ thống, tài khoản hoặc thiết bị bạn không sở hữu hoặc không được phép kiểm thử.
+- Chỉ chạy mã và cài các gói phụ thuộc bạn tin tưởng. Lệnh và lượt chạy tác nhân tác động trực tiếp lên thiết bị theo quyền bạn cấp.
 
-## AI providers and other services
+## Nhà cung cấp AI và dịch vụ khác
 
-When you connect an AI provider, GitHub, or another external service, that service's own terms govern what it does with the content you send it. Conzyx does not control those services.
+Khi bạn kết nối nhà cung cấp AI, GitHub hoặc dịch vụ ngoài khác, điều khoản của dịch vụ đó sẽ điều chỉnh cách họ xử lý nội dung bạn gửi. Conzyx không kiểm soát các dịch vụ đó.
 
-## No warranty
+## Không bảo đảm
 
-Conzyx is provided as-is, without warranty of any kind. Agent runs, terminal commands and builds can change or delete files in your projects; checkpoints exist so you can roll back, and you are responsible for keeping your own backups of work that matters.
+Conzyx được cung cấp theo hiện trạng (as-is), không kèm bất kỳ bảo đảm nào. Lượt chạy tác nhân, lệnh Terminal và bản dựng có thể thay đổi hoặc xoá tệp trong dự án; điểm lưu giúp bạn hoàn tác, nhưng bạn vẫn có trách nhiệm tự sao lưu những công việc quan trọng.
 
-## Changes
+## Thay đổi
 
-These terms may change as Conzyx changes. Material changes will be reflected by updating the effective date above.
+Các điều khoản này có thể thay đổi khi Conzyx phát triển. Những thay đổi quan trọng sẽ được cập nhật ở ngày hiệu lực phía trên.
 """
 
 @Composable
@@ -230,37 +230,37 @@ fun PrivacyPolicyScreen(
         ) {
             // The design's short lines (10.35), above the full text.
             Text(
-                text = if (termsShown) "The short version of the Conzyx terms."
-                else "How Conzyx handles your data, in short lines.",
+                text = if (termsShown) "Tóm tắt ngắn gọn điều khoản của Conzyx."
+                else "Cách Conzyx xử lý dữ liệu của bạn, tóm tắt ngắn gọn.",
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.SemiBold,
             )
             Spacer(modifier = Modifier.height(8.dp))
             if (termsShown) {
                 PrivacyShortLine(
-                    title = "Your code",
-                    body = "Your projects, files and checkpoints belong to you.",
+                    title = "Mã nguồn của bạn",
+                    body = "Dự án, tệp tin và điểm lưu thuộc quyền sở hữu của bạn.",
                 )
                 PrivacyShortLine(
-                    title = "Use it lawfully",
-                    body = "Only work on projects you own or are authorised to change.",
+                    title = "Sử dụng hợp pháp",
+                    body = "Chỉ làm việc trên dự án của bạn hoặc dự án bạn được phép sửa.",
                 )
                 PrivacyShortLine(
-                    title = "No warranty",
-                    body = "Conzyx is provided as-is; keep your own backups of work that matters.",
+                    title = "Không bảo đảm",
+                    body = "Conzyx được cung cấp theo hiện trạng; hãy tự sao lưu công việc quan trọng.",
                 )
             } else {
                 PrivacyShortLine(
-                    title = "Your code",
-                    body = "Project files are used only to run the tasks you start.",
+                    title = "Mã nguồn của bạn",
+                    body = "Tệp dự án chỉ được dùng để chạy các tác vụ do bạn khởi chạy.",
                 )
                 PrivacyShortLine(
-                    title = "Secrets",
-                    body = "API keys and tokens are encrypted and never shown in output.",
+                    title = "Thông tin mật",
+                    body = "API Key và token được mã hóa và không bao giờ hiển thị trong kết quả.",
                 )
                 PrivacyShortLine(
-                    title = "Checkpoints",
-                    body = "Stored for your projects, deleted when the project is deleted.",
+                    title = "Điểm lưu",
+                    body = "Được lưu cho dự án của bạn và xoá khi dự án bị xoá.",
                 )
             }
             Spacer(modifier = Modifier.height(12.dp))
@@ -269,12 +269,12 @@ fun PrivacyPolicyScreen(
                 // lines: the full policy opens the published page, Terms
                 // opens the terms inside this screen.
                 PrivacyChevronRow(
-                    title = "Full policy",
-                    subtitle = "Opens the complete policy page",
+                    title = "Chính sách đầy đủ",
+                    subtitle = "Mở trang chính sách hoàn chỉnh",
                     onClick = { uriHandler.openUri(CONZYX_PRIVACY_POLICY_URL) },
                 )
                 PrivacyChevronRow(
-                    title = "Terms of use",
+                    title = "Điều khoản sử dụng",
                     subtitle = null,
                     onClick = { showTermsScreen = true },
                 )
@@ -289,7 +289,7 @@ fun PrivacyPolicyScreen(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        text = "Published policy:",
+                        text = "Chính sách đã đăng:",
                         style = MaterialTheme.typography.bodyMedium,
                     )
                     TextButton(onClick = { uriHandler.openUri(CONZYX_PRIVACY_POLICY_URL) }) {

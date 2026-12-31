@@ -58,18 +58,18 @@ fun GitHubActionsBuildScreen(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = "Build",
+                text = "Bản dựng",
                 style = MaterialTheme.typography.headlineSmall
             )
             IconButton(onClick = onClose) {
-                Icon(Icons.Default.Close, contentDescription = "Close")
+                Icon(Icons.Default.Close, contentDescription = "Đóng")
             }
         }
 
         Spacer(modifier = Modifier.height(16.dp))
 
         Text(
-            text = "Choose where to run this build. GitHub Actions can build for any OS: Android, Linux, macOS, Windows, iOS.",
+            text = "Chọn nơi chạy bản dựng này. GitHub Actions hỗ trợ mọi hệ điều hành: Android, Linux, macOS, Windows, iOS.",
             style = MaterialTheme.typography.bodyMedium
         )
 
@@ -78,11 +78,11 @@ fun GitHubActionsBuildScreen(
         Card(modifier = Modifier.fillMaxWidth()) {
             Column(modifier = Modifier.padding(16.dp)) {
                 Text(
-                    text = "Build Locally",
+                    text = "Build cục bộ",
                     style = MaterialTheme.typography.titleMedium
                 )
                 Text(
-                    text = "Run the build on this device using the local runtime.",
+                    text = "Chạy bản dựng trên thiết bị này bằng runtime cục bộ.",
                     style = MaterialTheme.typography.bodySmall
                 )
                 Spacer(modifier = Modifier.height(8.dp))
@@ -93,7 +93,7 @@ fun GitHubActionsBuildScreen(
                     },
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text("Build now")
+                    Text("Build ngay")
                 }
             }
         }
@@ -103,11 +103,11 @@ fun GitHubActionsBuildScreen(
         Card(modifier = Modifier.fillMaxWidth()) {
             Column(modifier = Modifier.padding(16.dp)) {
                 Text(
-                    text = "Build in GitHub Actions",
+                    text = "Build trên GitHub Actions",
                     style = MaterialTheme.typography.titleMedium
                 )
                 Text(
-                    text = "Dispatch to GitHub Actions runners. Supports Android, Linux, macOS, Windows, and iOS builds.",
+                    text = "Điều phối lên runner của GitHub Actions. Hỗ trợ build Android, Linux, macOS, Windows và iOS.",
                     style = MaterialTheme.typography.bodySmall
                 )
                 Spacer(modifier = Modifier.height(8.dp))
@@ -118,7 +118,7 @@ fun GitHubActionsBuildScreen(
                     }
                     !state.isAuthenticated -> {
                         Text(
-                            text = "GitHub is not connected. Connect to dispatch builds.",
+                            text = "Chưa kết nối GitHub. Hãy kết nối để điều phối bản dựng.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.error
                         )
@@ -127,12 +127,12 @@ fun GitHubActionsBuildScreen(
                             onClick = { coordinator.startDeviceFlowAuth() },
                             modifier = Modifier.fillMaxWidth()
                         ) {
-                            Text("Connect GitHub")
+                            Text("Kết nối GitHub")
                         }
                     }
                     else -> {
                         Text(
-                            text = "Connected as ${state.authenticatedUser ?: "GitHub user"}",
+                            text = "Đã kết nối với ${state.authenticatedUser ?: "người dùng GitHub"}",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.primary
                         )
@@ -148,7 +148,7 @@ fun GitHubActionsBuildScreen(
                             if (state.isDispatching) {
                                 CircularProgressIndicator()
                             } else {
-                                Text("Dispatch")
+                                Text("Điều phối")
                             }
                         }
                     }
@@ -165,7 +165,7 @@ fun GitHubActionsBuildScreen(
                 state.runStatus?.let { status ->
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        text = "Run status: $status",
+                        text = "Trạng thái lần chạy: $status",
                         style = MaterialTheme.typography.bodySmall
                     )
                 }

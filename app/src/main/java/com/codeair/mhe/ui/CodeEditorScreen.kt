@@ -311,7 +311,7 @@ fun CodeEditorScreen(
         }.onFailure { e ->
             secondaryValue = TextFieldValue("")
             secondarySavedText = ""
-            secondaryLoadError = e.message ?: "Could not read file"
+            secondaryLoadError = e.message ?: "Không thể đọc tệp"
         }
     }
     var savingSecondary by rememberSaveable(filePath) { mutableStateOf(false) }
@@ -423,7 +423,7 @@ fun CodeEditorScreen(
     fun goToDefinition() {
         val sym = getSymbolUnderCursor()
         if (sym.isBlank()) {
-            onShowToast("Place the cursor on a symbol to go to its definition.")
+            onShowToast("Đặt con trỏ vào một ký hiệu để đi tới định nghĩa.")
             return
         }
         val dir = workspaceDir
@@ -440,7 +440,7 @@ fun CodeEditorScreen(
                 SemanticCodeEngine.findDefinitions(sym, summaries, exactMatch = true).firstOrNull()
             }
             if (target == null) {
-                onShowToast("No definition found for '$sym'.")
+                onShowToast("Không tìm thấy định nghĩa cho '$sym'.")
                 return@launch
             }
             onNavigateToFileLine?.invoke(File(dir, target.first).absolutePath, target.second.line)
@@ -455,7 +455,7 @@ fun CodeEditorScreen(
             return
         }
         if (sym.isBlank()) {
-            onShowToast("Place the cursor on a symbol to find references.")
+            onShowToast("Đặt con trỏ vào một ký hiệu để tìm nơi tham chiếu.")
             return
         }
         // QA H31: the workspace walk + per-file reads used to run on the
@@ -476,7 +476,7 @@ fun CodeEditorScreen(
     fun findImplementationsForSymbol() {
         val sym = getSymbolUnderCursor()
         if (sym.isBlank()) {
-            onShowToast("Place the cursor on a symbol to find implementations.")
+            onShowToast("Đặt con trỏ vào một ký hiệu để tìm phần triển khai.")
             return
         }
         val dir = workspaceDir
@@ -495,7 +495,7 @@ fun CodeEditorScreen(
             }
             activeImplementations = graph.getImplementations(sym)
             if (activeImplementations.isEmpty()) {
-                onShowToast("No implementations found for '$sym'.")
+                onShowToast("Không tìm thấy phần triển khai cho '$sym'.")
             }
             implementationsOpen = true
         }
@@ -504,7 +504,7 @@ fun CodeEditorScreen(
     fun showCallHierarchyForSymbol() {
         val sym = getSymbolUnderCursor()
         if (sym.isBlank()) {
-            onShowToast("Place the cursor on a symbol to view its call hierarchy.")
+            onShowToast("Đặt con trỏ vào một ký hiệu để xem cây gọi hàm.")
             return
         }
         val dir = workspaceDir
@@ -583,8 +583,8 @@ fun CodeEditorScreen(
         val command = detectPaletteBuildCommand(dir, forTests)
         if (command == null) {
             onShowToast(
-                if (forTests) "No test command detected for this project."
-                else "No build command detected for this project."
+                if (forTests) "Không phát hiện lệnh kiểm thử cho dự án này."
+                else "Không phát hiện lệnh build cho dự án này."
             )
             return
         }
@@ -712,8 +712,8 @@ fun CodeEditorScreen(
             title = { Text("Thay đổi chưa lưu") },
             text = {
                 Text(
-                    "Lưu thay đổi vào " + filePath.substringAfterLast('/') + " before closing?" +
-                        if (secondaryDirty) " Pane 2 (" + secondaryFilePath.substringAfterLast('/') + ") has unsaved changes too — saving will include them." else ""
+                    "Lưu thay đổi vào " + filePath.substringAfterLast('/') + " trước khi đóng?" +
+                        if (secondaryDirty) " Khung 2 (" + secondaryFilePath.substringAfterLast('/') + ") cũng có thay đổi chưa lưu — thao tác lưu sẽ bao gồm cả hai." else ""
                 )
             },
             confirmButton = {
@@ -774,7 +774,7 @@ fun CodeEditorScreen(
                     onClick = {
                         val name = newEntryName.trim()
                         newFileDialogOpen = false
-                        if (onCreateFile(name)) onShowToast("Created $name") else onShowToast("Could not create $name")
+                        if (onCreateFile(name)) onShowToast("Đã tạo $name") else onShowToast("Không thể tạo $name")
                     },
                 ) { Text("Tạo") }
             },
@@ -801,7 +801,7 @@ fun CodeEditorScreen(
                     onClick = {
                         val name = newEntryName.trim()
                         newFolderDialogOpen = false
-                        if (onCreateFolder(name)) onShowToast("Created folder $name") else onShowToast("Could not create folder $name")
+                        if (onCreateFolder(name)) onShowToast("Đã tạo thư mục $name") else onShowToast("Không thể tạo thư mục $name")
                     },
                 ) { Text("Tạo") }
             },
@@ -818,7 +818,7 @@ fun CodeEditorScreen(
             title = { Text("Tình trạng môi trường") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Storage: ${snapshot.storageStatus} — ${formatBytes(snapshot.storageUsableBytes)} free of ${formatBytes(snapshot.storageTotalBytes)}")
+                    Text("Bộ nhớ lưu trữ: ${snapshot.storageStatus} — còn trống ${formatBytes(snapshot.storageUsableBytes)} / ${formatBytes(snapshot.storageTotalBytes)}")
                     snapshot.storageMessage?.let {
                         Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
@@ -829,7 +829,7 @@ fun CodeEditorScreen(
                     if (snapshot.rootfsCorruptedPaths.isNotEmpty()) {
                         Text("Bị hỏng: " + snapshot.rootfsCorruptedPaths.joinToString(", "))
                     }
-                    Text("Memory: ${formatBytes(snapshot.memoryUsedBytes)} used of ${formatBytes(snapshot.memoryMaxBytes)} max")
+                    Text("RAM: đang dùng ${formatBytes(snapshot.memoryUsedBytes)} / tối đa ${formatBytes(snapshot.memoryMaxBytes)}")
                 }
             },
             confirmButton = { TextButton(onClick = { healthDialogOpen = false }) { Text("Đóng") } },
@@ -849,7 +849,7 @@ fun CodeEditorScreen(
             text = {
                 Text(
                     "Lưu thay đổi vào " + secondaryFilePath.substringAfterLast('/') +
-                        " before " + if (switching) "switching files?" else "closing split view?"
+                        " trước khi " + if (switching) "chuyển tệp?" else "đóng chia đôi?"
                 )
             },
             confirmButton = {
@@ -902,9 +902,9 @@ fun CodeEditorScreen(
                     .height(460.dp)
                     .padding(horizontal = 18.dp),
             ) {
-                Text("References to '${getSymbolUnderCursor()}'", style = MaterialTheme.typography.titleLarge)
+                Text("Tham chiếu tới '${getSymbolUnderCursor()}'", style = MaterialTheme.typography.titleLarge)
                 Spacer(Modifier.height(8.dp))
-                Text("${activeReferences.size} usages found in workspace", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("Tìm thấy ${activeReferences.size} vị trí sử dụng trong không gian làm việc", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.height(12.dp))
                 if (activeReferences.isEmpty()) {
                     Text("Không tìm thấy tham chiếu nào trong dự án.", color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -925,7 +925,7 @@ fun CodeEditorScreen(
                             ) {
                                 Column(Modifier.padding(10.dp)) {
                                     Text(ref.sourceFilePath, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
-                                    Text("Line ${ref.line} (${ref.referenceType.name})", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurface)
+                                    Text("Dòng ${ref.line} (${ref.referenceType.name})", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurface)
                                 }
                             }
                         }
@@ -944,7 +944,7 @@ fun CodeEditorScreen(
                     .height(440.dp)
                     .padding(horizontal = 18.dp),
             ) {
-                Text("Implementations of '${getSymbolUnderCursor()}'", style = MaterialTheme.typography.titleLarge)
+                Text("Triển khai của '${getSymbolUnderCursor()}'", style = MaterialTheme.typography.titleLarge)
                 Spacer(Modifier.height(8.dp))
                 if (activeImplementations.isEmpty()) {
                     Text("Không tìm thấy triển khai nào trong dự án.", color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -986,9 +986,9 @@ fun CodeEditorScreen(
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = 18.dp),
             ) {
-                Text("Call Hierarchy: '${getSymbolUnderCursor()}'", style = MaterialTheme.typography.titleLarge)
+                Text("Cây gọi hàm: '${getSymbolUnderCursor()}'", style = MaterialTheme.typography.titleLarge)
                 Spacer(Modifier.height(8.dp))
-                Text("Incoming Callers (${activeCallers.size}):", fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                Text("Hàm gọi tới (${activeCallers.size}):", fontWeight = FontWeight.Bold, fontSize = 13.sp)
                 if (activeCallers.isEmpty()) {
                     Text("Không có hàm nào gọi tới.", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 } else {
@@ -1003,7 +1003,7 @@ fun CodeEditorScreen(
                             color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
                         ) {
                             Text(
-                                "• ${caller.name} in ${caller.filePath}:${caller.line}",
+                                "• ${caller.name} tại ${caller.filePath}:${caller.line}",
                                 fontSize = 12.sp,
                                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
                             )
@@ -1011,7 +1011,7 @@ fun CodeEditorScreen(
                     }
                 }
                 Spacer(Modifier.height(12.dp))
-                Text("Outgoing Calls (${activeCallees.size}):", fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                Text("Lệnh gọi đi (${activeCallees.size}):", fontWeight = FontWeight.Bold, fontSize = 13.sp)
                 if (activeCallees.isEmpty()) {
                     Text("Không có lệnh gọi đi nào.", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 } else {
@@ -1026,7 +1026,7 @@ fun CodeEditorScreen(
                             color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
                         ) {
                             Text(
-                                "• ${callee.name} in ${callee.filePath}:${callee.line}",
+                                "• ${callee.name} tại ${callee.filePath}:${callee.line}",
                                 fontSize = 12.sp,
                                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
                             )
@@ -1059,49 +1059,49 @@ fun CodeEditorScreen(
                             ),
                         )
                     }
-                    add(HeaderMenuItem("Find and replace") { subScreen = EditorSubScreen.FIND })
-                    add(HeaderMenuItem(if (splitScreenOpen) "Close split editor" else "Split editor") { splitScreenOpen = !splitScreenOpen })
-                    add(HeaderMenuItem("Command palette") { subScreen = EditorSubScreen.COMMANDS })
-                    add(HeaderMenuItem("Diagnostics (${diagnostics.size})") { subScreen = EditorSubScreen.DIAGNOSTICS })
-                    add(HeaderMenuItem("Go to definition") { subScreen = EditorSubScreen.SYMBOLS })
+                    add(HeaderMenuItem("Tìm và thay thế") { subScreen = EditorSubScreen.FIND })
+                    add(HeaderMenuItem(if (splitScreenOpen) "Đóng chia đôi" else "Chia đôi trình soạn thảo") { splitScreenOpen = !splitScreenOpen })
+                    add(HeaderMenuItem("Bảng lệnh") { subScreen = EditorSubScreen.COMMANDS })
+                    add(HeaderMenuItem("Chẩn đoán (${diagnostics.size})") { subScreen = EditorSubScreen.DIAGNOSTICS })
+                    add(HeaderMenuItem("Đi tới định nghĩa") { subScreen = EditorSubScreen.SYMBOLS })
                     add(HeaderMenuItem("Tìm nơi tham chiếu") { subScreen = EditorSubScreen.SYMBOLS })
                     add(
-                        HeaderMenuItem("Undo rename") {
+                        HeaderMenuItem("Hoàn tác đổi tên") {
                             scope.launch {
                                 if (!onUndoRename()) {
-                                    onShowToast("Nothing to undo: no rename has been applied.")
+                                    onShowToast("Không có gì để hoàn tác: chưa có thao tác đổi tên nào.")
                                 }
                             }
                         },
                     )
                     add(HeaderMenuItem("Tìm phần triển khai") { subScreen = EditorSubScreen.SYMBOLS })
                     add(HeaderMenuItem("Cây gọi hàm") { subScreen = EditorSubScreen.SYMBOLS })
-                    add(HeaderMenuItem("Fold/unfold block") { toggleFoldAtCursor() })
-                    add(HeaderMenuItem("Fold all blocks (${foldableRanges.size})") { activeFolds = foldableRanges.toSet() })
-                    add(HeaderMenuItem("Unfold all blocks") { activeFolds = emptySet() })
+                    add(HeaderMenuItem("Thu gọn/mở rộng khối") { toggleFoldAtCursor() })
+                    add(HeaderMenuItem("Thu gọn tất cả (${foldableRanges.size})") { activeFolds = foldableRanges.toSet() })
+                    add(HeaderMenuItem("Mở rộng tất cả") { activeFolds = emptySet() })
                     if (workspaceDir != null) {
-                        add(HeaderMenuItem("Project search & replace") { subScreen = EditorSubScreen.SEARCH })
+                        add(HeaderMenuItem("Tìm & thay thế toàn dự án") { subScreen = EditorSubScreen.SEARCH })
                     }
-                    add(HeaderMenuItem(if (wordWrap) "Word wrap: On" else "Word wrap: Off") { wordWrap = !wordWrap })
-                    add(HeaderMenuItem("Symbol outline") { subScreen = EditorSubScreen.SYMBOLS })
+                    add(HeaderMenuItem(if (wordWrap) "Tự xuống dòng: Bật" else "Tự xuống dòng: Tắt") { wordWrap = !wordWrap })
+                    add(HeaderMenuItem("Cấu trúc ký hiệu") { subScreen = EditorSubScreen.SYMBOLS })
                     add(HeaderMenuItem("Tới dòng") { subScreen = EditorSubScreen.SYMBOLS })
                     if (openTabs.size > 1) {
-                        add(HeaderMenuItem("Close other tabs") { onCloseOtherTabs(filePath) })
-                        add(HeaderMenuItem("Close all tabs") { onCloseAllTabs() })
+                        add(HeaderMenuItem("Đóng các tab khác") { onCloseOtherTabs(filePath) })
+                        add(HeaderMenuItem("Đóng tất cả tab") { onCloseAllTabs() })
                     }
                     add(
-                        HeaderMenuItem("Close editor") {
+                        HeaderMenuItem("Đóng trình soạn thảo") {
                             if (dirty && !readOnly) showDiscardDialog = true else onClose()
                         },
                     )
                 },
                 title = when (subScreen) {
                     EditorSubScreen.EDITOR -> null
-                    EditorSubScreen.FIND -> "Find and replace"
-                    EditorSubScreen.SYMBOLS -> "Symbols"
-                    EditorSubScreen.SEARCH -> "Search files"
-                    EditorSubScreen.DIAGNOSTICS -> "Code Diagnostics (${diagnostics.size})"
-                    EditorSubScreen.COMMANDS -> "Commands"
+                    EditorSubScreen.FIND -> "Tìm và thay thế"
+                    EditorSubScreen.SYMBOLS -> "Ký hiệu"
+                    EditorSubScreen.SEARCH -> "Tìm tệp"
+                    EditorSubScreen.DIAGNOSTICS -> "Chẩn đoán mã (${diagnostics.size})"
+                    EditorSubScreen.COMMANDS -> "Lệnh"
                 },
                 isWorking = saving,
                 onBack = if (subScreen != EditorSubScreen.EDITOR) {
@@ -1141,7 +1141,7 @@ fun CodeEditorScreen(
                         ) {
                             Icon(
                                 Icons.AutoMirrored.Filled.ArrowBack,
-                                contentDescription = "Previous tab",
+                                contentDescription = "Tab trước",
                                 modifier = Modifier.size(14.dp),
                                 tint = if (currentTabIdx > 0) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.35f),
                             )
@@ -1204,7 +1204,7 @@ fun CodeEditorScreen(
                     ) {
                         Icon(
                             Icons.AutoMirrored.Filled.ArrowForward,
-                            contentDescription = "Next tab",
+                            contentDescription = "Tab tiếp theo",
                             modifier = Modifier.size(14.dp),
                             tint = if (currentTabIdx >= 0 && currentTabIdx < openTabs.size - 1) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.35f),
                         )
@@ -1337,7 +1337,7 @@ fun CodeEditorScreen(
                                     tint = MaterialTheme.colorScheme.onSurface,
                                 )
                                 Text(
-                                    text = "Pane 2: " + secondaryFilePath.substringAfterLast('/'),
+                                    text = "Khung 2: " + secondaryFilePath.substringAfterLast('/'),
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.SemiBold,
                                     color = MaterialTheme.colorScheme.onSurface,
@@ -1345,7 +1345,7 @@ fun CodeEditorScreen(
                                 // QA H3: pane-2 dirty indicator.
                                 if (secondaryDirty) {
                                     Text(
-                                        text = "· Unsaved",
+                                        text = "· Chưa lưu",
                                         fontSize = 11.sp,
                                         fontWeight = FontWeight.SemiBold,
                                         color = PocketOrange,
@@ -1368,7 +1368,7 @@ fun CodeEditorScreen(
                                         } else {
                                             Icon(
                                                 Icons.Default.Save,
-                                                contentDescription = "Save Pane 2",
+                                                contentDescription = "Lưu khung 2",
                                                 modifier = Modifier.size(14.dp),
                                                 tint = MaterialTheme.colorScheme.onSurface,
                                             )
@@ -1416,7 +1416,7 @@ fun CodeEditorScreen(
                                 ) {
                                     Icon(
                                         Icons.Default.Close,
-                                        contentDescription = "Close Split",
+                                        contentDescription = "Đóng chia đôi",
                                         modifier = Modifier.size(14.dp),
                                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
@@ -1543,7 +1543,7 @@ fun CodeEditorScreen(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        (if (splitScreenOpen) "[Split] " else "") + statusText(value, dirty, bracketPair, lastSavedCheckpointNumber) + (if (splitScreenOpen) " | Pane 2: " + secondaryFilePath.substringAfterLast('/') else ""),
+                        (if (splitScreenOpen) "[Chia đôi] " else "") + statusText(value, dirty, bracketPair, lastSavedCheckpointNumber) + (if (splitScreenOpen) " | Khung 2: " + secondaryFilePath.substringAfterLast('/') else ""),
                         fontFamily = FontFamily.Monospace,
                         fontSize = 11.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -1566,12 +1566,12 @@ fun CodeEditorScreen(
                         ) {
                             Icon(
                                 if (errorCount > 0) Icons.Default.Error else if (warnCount > 0) Icons.Default.Warning else Icons.Default.Check,
-                                contentDescription = "Diagnostics",
+                                contentDescription = "Chẩn đoán",
                                 modifier = Modifier.size(12.dp),
                                 tint = if (errorCount > 0) MaterialTheme.colorScheme.error else if (warnCount > 0) PocketOrange else MaterialTheme.colorScheme.onSurface,
                             )
                             Text(
-                                if (errorCount > 0) "$errorCount err" else if (warnCount > 0) "$warnCount warn" else "0 err",
+                                if (errorCount > 0) "$errorCount lỗi" else if (warnCount > 0) "$warnCount c.báo" else "0 lỗi",
                                 fontSize = 10.sp,
                                 fontFamily = FontFamily.Monospace,
                                 color = if (errorCount > 0) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
@@ -1606,7 +1606,7 @@ fun CodeEditorScreen(
                             ?: 0
                     }
                     val matchCountText = if (find.isBlank()) "" else {
-                        if (matchCount == 0) "No matches" else "$matchCount match${if (matchCount == 1) "" else "es"}"
+                        if (matchCount == 0) "Không khớp" else "$matchCount kết quả"
                     }
                     Surface(
                         Modifier
@@ -1628,7 +1628,7 @@ fun CodeEditorScreen(
                                     onValueChange = { find = it },
                                     modifier = Modifier.weight(1f),
                                     singleLine = true,
-                                    label = { Text(if (searchInSelection) "Find in selection" else "Find in file") },
+                                    label = { Text(if (searchInSelection) "Tìm trong vùng chọn" else "Tìm trong tệp") },
                                     // E2: the current position badge, inside the field.
                                     trailingIcon = {
                                         if (matchOffsets.isNotEmpty()) {
@@ -1637,7 +1637,7 @@ fun CodeEditorScreen(
                                                 color = MaterialTheme.colorScheme.surfaceVariant
                                             ) {
                                                 Text(
-                                                    "${currentMatchIndex + 1} of ${matchOffsets.size}",
+                                                    "${currentMatchIndex + 1} / ${matchOffsets.size}",
                                                     fontSize = 11.sp,
                                                     fontWeight = FontWeight.Bold,
                                                     maxLines = 1,
@@ -1718,7 +1718,7 @@ fun CodeEditorScreen(
                                 // §9.5: the replace-all button carries the real
                                 // match count ("Replace all 9"), not just "All".
                                 TextButton(onClick = ::replaceAll, enabled = find.isNotBlank() && !readOnly) {
-                                    Text("Replace all $matchCount", maxLines = 1, softWrap = false)
+                                    Text("Thay tất cả $matchCount", maxLines = 1, softWrap = false)
                                 }
                             }
                             // E2: tappable hits list with line numbers; a tap
@@ -1738,7 +1738,7 @@ fun CodeEditorScreen(
                                             verticalAlignment = Alignment.CenterVertically,
                                         ) {
                                             Text(
-                                                "line $lineNumber",
+                                                "dòng $lineNumber",
                                                 fontSize = 11.sp,
                                                 fontFamily = FontFamily.Monospace,
                                                 fontWeight = if (index == currentMatchIndex) FontWeight.Bold else FontWeight.Normal,
@@ -1759,7 +1759,7 @@ fun CodeEditorScreen(
                                     }
                                     if (matchOffsets.size > 100) {
                                         Text(
-                                            "+${matchOffsets.size - 100} more matches — refine the query to see them.",
+                                            "+${matchOffsets.size - 100} kết quả khác — hãy thu hẹp từ khóa để xem.",
                                             fontSize = 11.sp,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         )
@@ -1831,7 +1831,7 @@ fun CodeEditorScreen(
                         }
                         Text("Cấu trúc tệp", style = MaterialTheme.typography.titleMedium)
                         Text(
-                            symbols.size.toString() + " declarations in " + filePath,
+                            symbols.size.toString() + " khai báo trong " + filePath,
                             fontSize = 12.sp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -1948,7 +1948,7 @@ fun CodeEditorScreen(
                                         )
                                         Column(Modifier.weight(1f)) {
                                             Text(diag.message, fontSize = 13.sp, fontWeight = FontWeight.Medium)
-                                            Text("Line ${diag.lineNumber}, Col ${diag.column} · ${diag.ruleId}", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                            Text("Dòng ${diag.lineNumber}, Cột ${diag.column} · ${diag.ruleId}", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                         }
                                     }
                                 }
@@ -2000,7 +2000,7 @@ fun CodeEditorScreen(
                                 "run_build" -> runPaletteCommand(forTests = false)
                                 "run_tests" -> runPaletteCommand(forTests = true)
                                 "check_health" -> healthDialogOpen = true
-                                else -> onShowToast("Action \"$actionId\" is not available.")
+                                else -> onShowToast("Thao tác \"$actionId\" hiện không khả dụng.")
                             }
                         },
                     )
@@ -2253,19 +2253,19 @@ private fun statusText(
     return buildString {
         append("Dòng ")
         append(line)
-        append(", column ")
+        append(", cột ")
         append(column)
         append(". ")
         when {
-            dirty -> append("Unsaved changes save a checkpoint first.")
+            dirty -> append("Thay đổi chưa lưu sẽ tạo điểm lưu trước.")
             lastSavedCheckpointNumber != null -> {
-                append("Saved to checkpoint ")
+                append("Đã lưu vào điểm lưu ")
                 append(lastSavedCheckpointNumber)
-                append(" on edit.")
+                append(" khi sửa.")
             }
         }
         if (bracketPair != null) {
-            append("  ·  Match line ")
+            append("  ·  Cặp ngoặc dòng ")
             append(value.text.take(bracketPair.match).count { it == '\n' } + 1)
         }
     }

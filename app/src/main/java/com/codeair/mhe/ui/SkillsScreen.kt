@@ -116,13 +116,13 @@ private fun redButtonColors() = ButtonDefaults.buttonColors(
 
 /** Folder subtitle with the real skill count and the HTML suffix. */
 private fun folderSubtitle(folder: String, count: Int): String {
-    val n = if (count == 1) "1 skill" else "$count skills"
+    val n = "$count kỹ năng"
     return when (folder) {
-        "Coding" -> "$n, cap ${SkillManager.MAX_SKILLS_PER_FOLDER} per folder"
-        "GitHub" -> "$n, workflows and PRs"
-        "Automation" -> "$n, Meta bridge and posting"
-        "Voice" -> "$n, commands and status"
-        else -> "$n, cap ${SkillManager.MAX_SKILLS_PER_FOLDER} per folder"
+        "Coding" -> "$n, tối đa ${SkillManager.MAX_SKILLS_PER_FOLDER} mỗi thư mục"
+        "GitHub" -> "$n, quy trình và PR"
+        "Automation" -> "$n, cầu nối Meta và đăng bài"
+        "Voice" -> "$n, lệnh và trạng thái"
+        else -> "$n, tối đa ${SkillManager.MAX_SKILLS_PER_FOLDER} mỗi thư mục"
     }
 }
 
@@ -272,7 +272,7 @@ fun SkillsScreen(
                 putExtra(Intent.EXTRA_STREAM, uri)
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
-            context.startActivity(Intent.createChooser(send, "Share skill"))
+            context.startActivity(Intent.createChooser(send, "Chia sẻ kỹ năng"))
             onExportShared()
         }
     }
@@ -285,20 +285,20 @@ fun SkillsScreen(
                     title = when (effectiveSkillSub) {
                         SkillSubScreen.LIST -> null
                         SkillSubScreen.DETAIL -> detailSkill?.let { templateDisplayName(it.name) }
-                        SkillSubScreen.FOLDERS -> "Skill folders"
-                        SkillSubScreen.FIND -> "Find skills"
-                        SkillSubScreen.ADD -> "Add skill"
-                        SkillSubScreen.TEMPLATES -> "Built-in templates"
-                        SkillSubScreen.UPDATES -> "Skill updates"
+                        SkillSubScreen.FOLDERS -> "Thư mục kỹ năng"
+                        SkillSubScreen.FIND -> "Tìm kỹ năng"
+                        SkillSubScreen.ADD -> "Thêm kỹ năng"
+                        SkillSubScreen.TEMPLATES -> "Mẫu có sẵn"
+                        SkillSubScreen.UPDATES -> "Cập nhật kỹ năng"
                     },
                     menuItems = buildList {
                         if (skillSub == SkillSubScreen.LIST) {
-                            add(HeaderMenuItem("Add skill") { skillSub = SkillSubScreen.ADD })
+                            add(HeaderMenuItem("Thêm kỹ năng") { skillSub = SkillSubScreen.ADD })
                         }
                         if (skillSub == SkillSubScreen.FOLDERS) {
                             add(HeaderMenuItem("Thêm thư mục") { showAddFolderDialog = true })
                         }
-                        add(HeaderMenuItem("New chat") { onNewChat() })
+                        add(HeaderMenuItem("Chat mới") { onNewChat() })
                     },
                     onBack = if (effectiveSkillSub != SkillSubScreen.LIST) {
                         { backSkills() }
@@ -410,7 +410,7 @@ fun SkillsScreen(
                         if (!busy && results.isEmpty()) {
                             item {
                                 Text(
-                                    text = if (githubQuery.isBlank()) "Search GitHub for reusable skills." else "No GitHub skills found for \"$githubQuery\"",
+                                    text = if (githubQuery.isBlank()) "Tìm kỹ năng tái sử dụng trên GitHub." else "Không tìm thấy kỹ năng GitHub cho \"$githubQuery\"",
                                     fontSize = 12.sp,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
@@ -645,8 +645,8 @@ fun SkillsScreen(
                     if (installed.isNotEmpty()) {
                         item {
                             Text(
-                                if (query.isBlank()) "Installed Agent Skills (${installed.size})"
-                                else "Installed Agent Skills (${filteredInstalled.size} of ${installed.size})",
+                                if (query.isBlank()) "Kỹ năng tác nhân đã cài (${installed.size})"
+                                else "Kỹ năng tác nhân đã cài (${filteredInstalled.size}/${installed.size})",
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
                             )
@@ -654,7 +654,7 @@ fun SkillsScreen(
                         if (filteredInstalled.isEmpty()) {
                             item {
                                 Text(
-                                    "No installed skills match \"$query\"",
+                                    "Không có kỹ năng đã cài nào khớp \"$query\"",
                                     fontSize = 12.sp,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
@@ -676,11 +676,11 @@ fun SkillsScreen(
                     }
 
                     // Sub-screen rows: one row per screen, nothing else here.
-                    item { SkillsNavRow("Skill folders", "Organise skills into folders", onClick = { skillSub = SkillSubScreen.FOLDERS }) }
-                    item { SkillsNavRow("Find skills", "Search GitHub for new skills", onClick = { skillSub = SkillSubScreen.FIND }) }
-                    item { SkillsNavRow("Add skill", "GitHub URL, ZIP or folder", onClick = { skillSub = SkillSubScreen.ADD }) }
-                    item { SkillsNavRow("Built-in templates", "Six ready-made skills", onClick = { skillSub = SkillSubScreen.TEMPLATES }) }
-                    item { SkillsNavRow("Skill updates", "Auto-update and check now", onClick = { skillSub = SkillSubScreen.UPDATES }) }
+                    item { SkillsNavRow("Thư mục kỹ năng", "Sắp xếp kỹ năng theo thư mục", onClick = { skillSub = SkillSubScreen.FOLDERS }) }
+                    item { SkillsNavRow("Tìm kỹ năng", "Tìm kỹ năng mới trên GitHub", onClick = { skillSub = SkillSubScreen.FIND }) }
+                    item { SkillsNavRow("Thêm kỹ năng", "URL GitHub, tệp ZIP hoặc thư mục", onClick = { skillSub = SkillSubScreen.ADD }) }
+                    item { SkillsNavRow("Mẫu có sẵn", "Sáu kỹ năng dựng sẵn", onClick = { skillSub = SkillSubScreen.TEMPLATES }) }
+                    item { SkillsNavRow("Cập nhật kỹ năng", "Tự cập nhật và kiểm tra ngay", onClick = { skillSub = SkillSubScreen.UPDATES }) }
 
                     // Empty installed list: the nav rows above are the way in.
                     if (!busy && installed.isEmpty()) {
@@ -691,12 +691,12 @@ fun SkillsScreen(
                                 verticalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
                                 Text(
-                                    text = if (query.isNotBlank()) "No skills found for \"$query\"" else "No skills installed yet",
+                                    text = if (query.isNotBlank()) "Không tìm thấy kỹ năng cho \"$query\"" else "Chưa cài kỹ năng nào",
                                     fontWeight = FontWeight.SemiBold,
                                     textAlign = TextAlign.Center,
                                 )
                                 Text(
-                                    text = "Find skills or add one from the rows above.",
+                                    text = "Tìm hoặc thêm kỹ năng từ các mục phía trên.",
                                     fontSize = 12.sp,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     textAlign = TextAlign.Center,
@@ -981,7 +981,7 @@ private fun SkillCard(
                 }
                 TextButton(onClick = onExport, enabled = !busy) { Text("Xuất", fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis) }
                 IconButton(onClick = onRemove, enabled = !busy, modifier = Modifier.size(36.dp)) {
-                    Icon(Icons.Default.Delete, contentDescription = "Remove skill", modifier = Modifier.size(18.dp))
+                    Icon(Icons.Default.Delete, contentDescription = "Gỡ kỹ năng", modifier = Modifier.size(18.dp))
                 }
             }
         }
@@ -1015,14 +1015,14 @@ private fun SkillScanReportCard(
                 Column(Modifier.weight(1f)) {
                     Text("Báo cáo quét", fontWeight = FontWeight.Bold, fontSize = 14.sp)
                     Text(
-                        if (report.isSkill) "Real skill: ${report.skills.size} skill(s) found" else "Not a skill repository",
+                        if (report.isSkill) "Kỹ năng hợp lệ: tìm thấy ${report.skills.size} kỹ năng" else "Không phải kho kỹ năng",
                         fontSize = 11.sp,
                         color = verdictColor,
                         fontWeight = FontWeight.SemiBold,
                     )
                 }
                 IconButton(onClick = onDismiss, modifier = Modifier.size(32.dp)) {
-                    Icon(Icons.Default.Close, contentDescription = "Dismiss scan", modifier = Modifier.size(16.dp))
+                    Icon(Icons.Default.Close, contentDescription = "Bỏ qua bản quét", modifier = Modifier.size(16.dp))
                 }
             }
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -1031,7 +1031,7 @@ private fun SkillScanReportCard(
                     Text(report.repoDescription, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 3, overflow = TextOverflow.Ellipsis)
                 }
                 Text(
-                    "Branch ${report.defaultBranch} · ${report.stars} stars",
+                    "Nhánh ${report.defaultBranch} · ${report.stars} sao",
                     fontSize = 10.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -1051,7 +1051,7 @@ private fun SkillScanReportCard(
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text("Bản phát hành mới nhất", fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
                     Text(
-                        "${release.tag} (${release.name})" + if (release.newerThanBranch) " · newer than ${report.defaultBranch}" else " · same as ${report.defaultBranch}",
+                        "${release.tag} (${release.name})" + if (release.newerThanBranch) " · mới hơn ${report.defaultBranch}" else " · giống ${report.defaultBranch}",
                         fontSize = 11.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -1095,7 +1095,7 @@ private fun SkillScanReportCard(
                             modifier = Modifier.weight(1f).heightIn(min = 44.dp),
                             shape = RoundedCornerShape(8.dp),
                         ) {
-                            Text("Install ${release.tag}", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text("Cài ${release.tag}", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                     }
                 }
@@ -1123,7 +1123,7 @@ private fun BuiltinSkillInstallDialog(
     var folderMenuOpen by remember { mutableStateOf(false) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Install ${templateDisplayName(template.name)}", fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 2) },
+        title = { Text("Cài đặt ${templateDisplayName(template.name)}", fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 2) },
         text = {
             Column(
                 modifier = Modifier.verticalScroll(rememberScrollState()),

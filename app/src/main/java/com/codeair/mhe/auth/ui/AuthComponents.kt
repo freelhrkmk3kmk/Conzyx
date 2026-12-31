@@ -76,7 +76,7 @@ fun ForgotPasswordDialog(
         onDismissRequest = onDismiss,
         title = {
             Text(
-                "Reset Password",
+                "Đặt lại mật khẩu",
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
             )
@@ -84,14 +84,14 @@ fun ForgotPasswordDialog(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(
-                    "Enter your email address and we will send you a password reset link.",
+                    "Nhập địa chỉ email của bạn, chúng tôi sẽ gửi liên kết đặt lại mật khẩu.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 OutlinedTextField(
                     value = email,
                     onValueChange = { email = it },
-                    label = { Text("Email address") },
+                    label = { Text("Địa chỉ email") },
                     leadingIcon = { Icon(Icons.Default.Email, contentDescription = null) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
@@ -107,13 +107,13 @@ fun ForgotPasswordDialog(
                 if (isLoading) {
                     CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
                 } else {
-                    Text("Send link")
+                    Text("Gửi liên kết")
                 }
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss, enabled = !isLoading) {
-                Text("Cancel")
+                Text("Hủy")
             }
         },
     )
@@ -170,7 +170,7 @@ fun EmailVerificationDialog(
         },
         title = {
             Text(
-                text = "Email Verification Required",
+                text = "Cần xác minh email",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center,
@@ -184,7 +184,7 @@ fun EmailVerificationDialog(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Text(
-                    text = "A verification email was sent to ${email ?: "your address"}. Please check your inbox and verify your email to unlock all features.",
+                    text = "Một email xác minh đã được gửi đến ${email ?: "địa chỉ của bạn"}. Vui lòng kiểm tra hộp thư và xác minh email để mở khóa toàn bộ tính năng.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
@@ -207,7 +207,7 @@ fun EmailVerificationDialog(
                         )
                         Spacer(Modifier.width(8.dp))
                         Text(
-                            text = if (isLoading) "Checking verification status..." else "Auto-verifying in background...",
+                            text = if (isLoading) "Đang kiểm tra trạng thái xác minh..." else "Đang tự động kiểm tra nền...",
                             fontSize = 11.sp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -236,7 +236,7 @@ fun EmailVerificationDialog(
                     } else {
                         Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("I've Verified", fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                        Text("Tôi đã xác minh", fontSize = 13.sp, fontWeight = FontWeight.Bold)
                     }
                 }
 
@@ -252,11 +252,11 @@ fun EmailVerificationDialog(
                     ) {
                         Icon(Icons.AutoMirrored.Filled.Send, contentDescription = null, modifier = Modifier.size(14.dp))
                         Spacer(Modifier.width(4.dp))
-                        Text("Resend Email", fontSize = 11.sp)
+                        Text("Gửi lại email", fontSize = 11.sp)
                     }
 
                     TextButton(onClick = onSignOut) {
-                        Text("Sign Out", fontSize = 11.sp, color = MaterialTheme.colorScheme.error)
+                        Text("Đăng xuất", fontSize = 11.sp, color = MaterialTheme.colorScheme.error)
                     }
                 }
             }
@@ -291,14 +291,14 @@ fun EmailVerificationBanner(
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    "Email Verification Required",
+                    "Cần xác minh email",
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold,
                     color = PocketOrange,
                 )
             }
             Text(
-                "A verification email was sent to ${email ?: "your address"}. Please verify your email to unlock all features.",
+                "Một email xác minh đã được gửi đến ${email ?: "địa chỉ của bạn"}. Vui lòng xác minh email để mở khóa toàn bộ tính năng.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurface,
             )
@@ -317,7 +317,7 @@ fun EmailVerificationBanner(
                     } else {
                         Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(4.dp))
-                        Text("I've Verified", fontSize = 12.sp)
+                        Text("Tôi đã xác minh", fontSize = 12.sp)
                     }
                 }
                 OutlinedButton(
@@ -327,11 +327,11 @@ fun EmailVerificationBanner(
                 ) {
                     Icon(Icons.AutoMirrored.Filled.Send, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(modifier = Modifier.width(4.dp))
-                    Text("Resend Email", fontSize = 12.sp)
+                    Text("Gửi lại email", fontSize = 12.sp)
                 }
                 Spacer(modifier = Modifier.weight(1f))
                 TextButton(onClick = onSignOut) {
-                    Text("Sign Out", fontSize = 12.sp, color = MaterialTheme.colorScheme.error)
+                    Text("Đăng xuất", fontSize = 12.sp, color = MaterialTheme.colorScheme.error)
                 }
             }
         }
@@ -349,12 +349,12 @@ fun EditDisplayNameDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Edit Display Name", fontWeight = FontWeight.Bold) },
+        title = { Text("Đổi tên hiển thị", fontWeight = FontWeight.Bold) },
         text = {
             OutlinedTextField(
                 value = name,
                 onValueChange = { name = it },
-                label = { Text("Display Name") },
+                label = { Text("Tên hiển thị") },
                 leadingIcon = { Icon(Icons.Default.Person, contentDescription = null) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
@@ -368,13 +368,13 @@ fun EditDisplayNameDialog(
                 if (isLoading) {
                     CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
                 } else {
-                    Text("Save")
+                    Text("Lưu")
                 }
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss, enabled = !isLoading) {
-                Text("Cancel")
+                Text("Hủy")
             }
         },
     )
@@ -394,13 +394,13 @@ fun ChangePasswordDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Change Password", fontWeight = FontWeight.Bold) },
+        title = { Text("Đổi mật khẩu", fontWeight = FontWeight.Bold) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 OutlinedTextField(
                     value = currentPass,
                     onValueChange = { currentPass = it },
-                    label = { Text("Current Password") },
+                    label = { Text("Mật khẩu hiện tại") },
                     leadingIcon = { Icon(Icons.Default.Lock, contentDescription = null) },
                     trailingIcon = {
                         IconButton(onClick = { showCurrent = !showCurrent }) {
@@ -414,7 +414,7 @@ fun ChangePasswordDialog(
                 OutlinedTextField(
                     value = newPass,
                     onValueChange = { newPass = it },
-                    label = { Text("New Password (min 6 chars)") },
+                    label = { Text("Mật khẩu mới (tối thiểu 6 ký tự)") },
                     leadingIcon = { Icon(Icons.Default.Lock, contentDescription = null) },
                     trailingIcon = {
                         IconButton(onClick = { showNew = !showNew }) {
@@ -428,7 +428,7 @@ fun ChangePasswordDialog(
                 OutlinedTextField(
                     value = confirmPass,
                     onValueChange = { confirmPass = it },
-                    label = { Text("Confirm New Password") },
+                    label = { Text("Xác nhận mật khẩu mới") },
                     leadingIcon = { Icon(Icons.Default.Lock, contentDescription = null) },
                     visualTransformation = PasswordVisualTransformation(),
                     singleLine = true,
@@ -444,13 +444,13 @@ fun ChangePasswordDialog(
                 if (isLoading) {
                     CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
                 } else {
-                    Text("Update Password")
+                    Text("Cập nhật mật khẩu")
                 }
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss, enabled = !isLoading) {
-                Text("Cancel")
+                Text("Hủy")
             }
         },
     )
@@ -471,7 +471,7 @@ fun DeleteAccountDialog(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Default.ErrorOutline, null, tint = MaterialTheme.colorScheme.error)
                 Spacer(modifier = Modifier.width(8.dp))
-                Text("Delete Account", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.error)
+                Text("Xóa tài khoản", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.error)
             }
         },
         text = {
@@ -480,19 +480,19 @@ fun DeleteAccountDialog(
                 // what is deleted is projects, checkpoints, skills and
                 // tricks — not the Firebase identity wording.
                 Text(
-                    "Deletes your projects, checkpoints, skills and tricks. This cannot be undone.",
+                    "Xóa toàn bộ dự án, điểm lưu, kỹ năng và mẹo của bạn. Thao tác này không thể hoàn tác.",
                     style = MaterialTheme.typography.bodyMedium,
                 )
                 if (isEmailProvider) {
                     Text(
-                        "Please enter your password to confirm:",
+                        "Vui lòng nhập mật khẩu để xác nhận:",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     OutlinedTextField(
                         value = password,
                         onValueChange = { password = it },
-                        label = { Text("Password") },
+                        label = { Text("Mật khẩu") },
                         visualTransformation = PasswordVisualTransformation(),
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
@@ -509,13 +509,13 @@ fun DeleteAccountDialog(
                 if (isLoading) {
                     CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp, color = Color.White)
                 } else {
-                    Text("Delete account", color = Color.White)
+                    Text("Xóa tài khoản", color = Color.White)
                 }
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss, enabled = !isLoading) {
-                Text("Cancel")
+                Text("Hủy")
             }
         },
     )

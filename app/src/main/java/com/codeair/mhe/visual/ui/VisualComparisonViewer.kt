@@ -61,7 +61,7 @@ fun VisualComparisonViewer(
         properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false),
         confirmButton = {
             TextButton(onClick = onDismiss) {
-                Text("Close")
+                Text("Đóng")
             }
         },
         title = {
@@ -72,10 +72,10 @@ fun VisualComparisonViewer(
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Icon(Icons.Default.Compare, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                    Text("Visual Comparison", fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                    Text("So sánh trực quan", fontWeight = FontWeight.Bold, fontSize = 16.sp)
                 }
                 IconButton(onClick = onDismiss) {
-                    Icon(Icons.Default.Close, contentDescription = "Close")
+                    Icon(Icons.Default.Close, contentDescription = "Đóng")
                 }
             }
         },
@@ -91,7 +91,7 @@ fun VisualComparisonViewer(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        pair.title.ifBlank { "Before vs After UI" },
+                        pair.title.ifBlank { "Giao diện Trước vs Sau" },
                         fontSize = 13.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -100,12 +100,12 @@ fun VisualComparisonViewer(
                         FilterChip(
                             selected = !isSideBySide,
                             onClick = { isSideBySide = false },
-                            label = { Text("Split Slider", fontSize = 11.sp) },
+                            label = { Text("Thanh trượt", fontSize = 11.sp) },
                         )
                         FilterChip(
                             selected = isSideBySide,
                             onClick = { isSideBySide = true },
-                            label = { Text("Side-by-Side", fontSize = 11.sp) },
+                            label = { Text("Song song", fontSize = 11.sp) },
                             leadingIcon = { Icon(Icons.Default.ViewColumn, null, Modifier.size(14.dp)) },
                         )
                     }
@@ -122,9 +122,9 @@ fun VisualComparisonViewer(
                         shape = RoundedCornerShape(8.dp),
                     ) {
                         Column(Modifier.padding(8.dp)) {
-                            Text("BEFORE (Baseline)", fontWeight = FontWeight.Bold, fontSize = 11.sp, color = MaterialTheme.colorScheme.error)
+                            Text("TRƯỚC (Gốc)", fontWeight = FontWeight.Bold, fontSize = 11.sp, color = MaterialTheme.colorScheme.error)
                             Text(pair.beforeSnapshot.title, fontSize = 11.sp, maxLines = 1)
-                            Text("Errors: ${pair.beforeSnapshot.consoleErrorsCount}", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text("Lỗi: ${pair.beforeSnapshot.consoleErrorsCount}", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
                     Surface(
@@ -133,9 +133,9 @@ fun VisualComparisonViewer(
                         shape = RoundedCornerShape(8.dp),
                     ) {
                         Column(Modifier.padding(8.dp)) {
-                            Text("AFTER (Updated)", fontWeight = FontWeight.Bold, fontSize = 11.sp, color = MaterialTheme.colorScheme.primary)
+                            Text("SAU (Cập nhật)", fontWeight = FontWeight.Bold, fontSize = 11.sp, color = MaterialTheme.colorScheme.primary)
                             Text(pair.afterSnapshot.title, fontSize = 11.sp, maxLines = 1)
-                            Text("Errors: ${pair.afterSnapshot.consoleErrorsCount}", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text("Lỗi: ${pair.afterSnapshot.consoleErrorsCount}", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
                 }
@@ -160,12 +160,12 @@ fun VisualComparisonViewer(
                                 if (beforeBitmap != null) {
                                     Image(
                                         bitmap = beforeBitmap.asImageBitmap(),
-                                        contentDescription = "Before",
+                                        contentDescription = "Trước",
                                         modifier = Modifier.fillMaxSize(),
                                         contentScale = ContentScale.Fit,
                                     )
                                 } else {
-                                    Text("No Before Image", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text("Không có ảnh Trước", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                             }
                             Box(
@@ -175,12 +175,12 @@ fun VisualComparisonViewer(
                                 if (afterBitmap != null) {
                                     Image(
                                         bitmap = afterBitmap.asImageBitmap(),
-                                        contentDescription = "After",
+                                        contentDescription = "Sau",
                                         modifier = Modifier.fillMaxSize(),
                                         contentScale = ContentScale.Fit,
                                     )
                                 } else {
-                                    Text("No After Image", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text("Không có ảnh Sau", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                             }
                         }
@@ -194,7 +194,7 @@ fun VisualComparisonViewer(
                             if (afterBitmap != null) {
                                 Image(
                                     bitmap = afterBitmap.asImageBitmap(),
-                                    contentDescription = "After",
+                                    contentDescription = "Sau",
                                     modifier = Modifier.fillMaxSize(),
                                     contentScale = ContentScale.Fit,
                                 )
@@ -210,7 +210,7 @@ fun VisualComparisonViewer(
                                 ) {
                                     Image(
                                         bitmap = beforeBitmap.asImageBitmap(),
-                                        contentDescription = "Before",
+                                        contentDescription = "Trước",
                                         modifier = Modifier.fillMaxHeight().width(boxWidth),
                                         contentScale = ContentScale.Fit,
                                         alignment = Alignment.CenterStart,

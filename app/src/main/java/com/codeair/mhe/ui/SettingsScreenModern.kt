@@ -257,7 +257,7 @@ fun SettingsScreen(
     stackPendingRemoval?.let { stack ->
         AlertDialog(
             onDismissRequest = { stackPendingRemoval = null },
-            title = { Text("Remove ${stack.label}?") },
+            title = { Text("Gỡ bỏ ${stack.label}?") },
             text = {
                 Text("Thao tác này gỡ bộ công cụ để giải phóng bộ nhớ. Dự án và mã nguồn của bạn vẫn giữ nguyên.")
             },
@@ -318,10 +318,10 @@ fun SettingsScreen(
                 onMenuClick = onOpenDrawer,
                 menuItems = listOf(
                     HeaderMenuItem("Chat mới") { onNewChat() },
-                    HeaderMenuItem("Replay app tour") { onReplayAppTour() },
-                    HeaderMenuItem("Diagnostics") { onOpenDiagnostics() },
-                    HeaderMenuItem("Privacy Policy") { onOpenPrivacyPolicy() },
-                    HeaderMenuItem("Terms of use") { onOpenTermsOfUse() },
+                    HeaderMenuItem("Xem lại hướng dẫn") { onReplayAppTour() },
+                    HeaderMenuItem("Chẩn đoán") { onOpenDiagnostics() },
+                    HeaderMenuItem("Chính sách bảo mật") { onOpenPrivacyPolicy() },
+                    HeaderMenuItem("Điều khoản sử dụng") { onOpenTermsOfUse() },
                 ),
             )
             }
@@ -403,7 +403,7 @@ fun SettingsScreen(
                                     overflow = TextOverflow.Ellipsis,
                                 )
                                 Text(
-                                    "${headerTricks.size} tricks built, $headerStreak day trick streak",
+                                    "Đã tạo ${headerTricks.size} mẹo, chuỗi $headerStreak ngày",
                                     fontSize = 11.sp,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     maxLines = 1,
@@ -420,12 +420,12 @@ fun SettingsScreen(
                     }
                 }
                 item {
-                    SettingsGroupLabel("App")
+                    SettingsGroupLabel("Ứng dụng")
                 }
                 item {
                     SettingsRow(
-                        title = "General",
-                        subtitle = "Mode, checkpoints, editor & terminal",
+                        title = "Chung",
+                        subtitle = "Chế độ, điểm lưu, trình soạn thảo & Terminal",
                         icon = Icons.Default.Tune,
                         onClick = { expanded = SettingsSection.GENERAL },
                     )
@@ -433,23 +433,23 @@ fun SettingsScreen(
                 item {
                     SettingsRow(
                         title = "Thông báo",
-                        subtitle = if (quietHoursEnabled) "Quiet hours on · 10pm-7am" else "Quiet hours off",
+                        subtitle = if (quietHoursEnabled) "Giờ yên lặng bật · 22h-7h" else "Giờ yên lặng tắt",
                         icon = Icons.Default.Notifications,
                         onClick = { expanded = SettingsSection.NOTIFICATIONS },
                     )
                 }
                 item {
                     SettingsRow(
-                        title = "Account",
-                        subtitle = user?.displayName?.ifBlank { null } ?: user?.email ?: if (user != null) "Signed in" else "Guest mode · Local only",
+                        title = "Tài khoản",
+                        subtitle = user?.displayName?.ifBlank { null } ?: user?.email ?: if (user != null) "Đã đăng nhập" else "Chế độ khách · Chỉ lưu cục bộ",
                         icon = Icons.Default.Person,
                         onClick = { expanded = SettingsSection.ACCOUNT },
                     )
                 }
                 item {
                     SettingsRow(
-                        title = "Usage",
-                        subtitle = "Run history and trick streak",
+                        title = "Sử dụng",
+                        subtitle = "Lịch sử chạy và chuỗi mẹo",
                         icon = Icons.Default.Bolt,
                         onClick = { expanded = SettingsSection.USAGE },
                     )
@@ -459,51 +459,51 @@ fun SettingsScreen(
                 }
                 item {
                     SettingsRow(
-                        title = "Appearance",
-                        subtitle = when (state.themeMode) { AppThemeMode.DARK -> "Dark theme"; AppThemeMode.LIGHT -> "Light theme"; AppThemeMode.SYSTEM -> "Follow system" },
+                        title = "Giao diện",
+                        subtitle = when (state.themeMode) { AppThemeMode.DARK -> "Giao diện tối"; AppThemeMode.LIGHT -> "Giao diện sáng"; AppThemeMode.SYSTEM -> "Theo hệ thống" },
                         icon = Icons.Default.DarkMode,
                         onClick = { expanded = SettingsSection.APPEARANCE },
                     )
                 }
                 item {
                     SettingsRow(
-                        title = "Machine details",
-                        subtitle = "Developer tools, Linux runtime and environment",
+                        title = "Chi tiết máy",
+                        subtitle = "Công cụ phát triển, Linux runtime và môi trường",
                         icon = Icons.Default.Terminal,
                         onClick = { expanded = SettingsSection.MACHINE },
                     )
                 }
                 item {
                     SettingsRow(
-                        title = "Permissions & Safety",
-                        subtitle = "Granular execution boundaries & audit trails",
+                        title = "Quyền & An toàn",
+                        subtitle = "Giới hạn thực thi chi tiết & nhật ký kiểm tra",
                         icon = Icons.Default.Lock,
                         onClick = { expanded = SettingsSection.PERMISSIONS },
                     )
                 }
                 item {
                     SettingsRow(
-                        title = "Contributors",
-                        subtitle = "People building Conzyx",
+                        title = "Người đóng góp",
+                        subtitle = "Những người xây dựng Conzyx",
                         icon = Icons.Default.Person,
                         onClick = { expanded = SettingsSection.CONTRIBUTORS },
                     )
                 }
                 item {
-                    SettingsGroupLabel("Legal")
+                    SettingsGroupLabel("Pháp lý")
                 }
                 item {
                     SettingsRow(
-                        title = "Legal",
-                        subtitle = "Privacy Policy and About",
+                        title = "Pháp lý",
+                        subtitle = "Chính sách bảo mật và Giới thiệu",
                         icon = Icons.Default.PrivacyTip,
                         onClick = { expanded = SettingsSection.LEGAL },
                     )
                 }
                 item {
                     SettingsRow(
-                        title = "App update",
-                        subtitle = "Update channel and manifest",
+                        title = "Cập nhật ứng dụng",
+                        subtitle = "Kênh cập nhật và manifest",
                         icon = Icons.Default.Download,
                         onClick = { expanded = SettingsSection.APP_UPDATE },
                     )
@@ -512,17 +512,17 @@ fun SettingsScreen(
                 item {
                     SettingsBackBar(
                         title = when (expanded) {
-                            SettingsSection.GENERAL -> "General"
+                            SettingsSection.GENERAL -> "Chung"
                             SettingsSection.NOTIFICATIONS -> "Thông báo"
-                            SettingsSection.ACCOUNT -> "Account"
-                            SettingsSection.USAGE -> "Usage"
-                            SettingsSection.APPEARANCE -> "Appearance"
-                            SettingsSection.MACHINE -> "Machine details"
-                            SettingsSection.PERMISSIONS -> "Permissions & Safety"
-                            SettingsSection.CONTRIBUTORS -> "Contributors"
-                            SettingsSection.LEGAL -> "Legal"
-                            SettingsSection.APP_UPDATE -> "App update"
-                            null -> "Settings"
+                            SettingsSection.ACCOUNT -> "Tài khoản"
+                            SettingsSection.USAGE -> "Sử dụng"
+                            SettingsSection.APPEARANCE -> "Giao diện"
+                            SettingsSection.MACHINE -> "Chi tiết máy"
+                            SettingsSection.PERMISSIONS -> "Quyền & An toàn"
+                            SettingsSection.CONTRIBUTORS -> "Người đóng góp"
+                            SettingsSection.LEGAL -> "Pháp lý"
+                            SettingsSection.APP_UPDATE -> "Cập nhật ứng dụng"
+                            null -> "Cài đặt"
                         },
                         onBack = { expanded = null },
                     )
@@ -542,8 +542,8 @@ fun SettingsScreen(
                                         .getOrDefault(listOf("bash"))
                                 }
                                     GeneralPickerRow(
-                                        label = "Default mode",
-                                        subtitle = "New chats open in ${state.executionMode.title} mode",
+                                        label = "Chế độ mặc định",
+                                        subtitle = "Cuộc trò chuyện mới mở ở chế độ ${state.executionMode.title}",
                                         value = state.executionMode.title,
                                         onClick = { picker = GeneralPicker.MODE },
                                         valueAsBadge = true,
@@ -580,27 +580,27 @@ fun SettingsScreen(
                                         )
                                     }
                                     GeneralPickerRow(
-                                        label = "Editor font size",
+                                        label = "Cỡ chữ trình soạn thảo",
                                         subtitle = editorFontSize,
                                         value = null,
                                         onClick = { picker = GeneralPicker.FONT },
                                     )
                                     GeneralPickerRow(
-                                        label = "Terminal shell",
-                                        subtitle = "Default project shell",
+                                        label = "Shell Terminal",
+                                        subtitle = "Shell mặc định của dự án",
                                         value = terminalShellLabel(terminalShell),
                                         onClick = { picker = GeneralPicker.SHELL },
                                     )
                                     GeneralPickerRow(
-                                        label = "Language",
+                                        label = "Ngôn ngữ",
                                         subtitle = if (appLanguage == "hi") "Hindi" else "English",
                                         value = null,
                                         onClick = { picker = GeneralPicker.LANGUAGE },
                                     )
                                     var showBackupRestore by remember { mutableStateOf(false) }
                                     GeneralPickerRow(
-                                        label = "Backup & Restore",
-                                        subtitle = "Projects, chats and settings in one file",
+                                        label = "Sao lưu & Khôi phục",
+                                        subtitle = "Dự án, trò chuyện và cài đặt trong một tệp",
                                         value = null,
                                         onClick = { showBackupRestore = true },
                                     )
@@ -609,7 +609,7 @@ fun SettingsScreen(
                                     }
                                     when (picker) {
                                         GeneralPicker.MODE -> GeneralPickerDialog(
-                                            title = "Default mode",
+                                            title = "Chế độ mặc định",
                                             options = listOf(ExecutionMode.PLAN, ExecutionMode.BUILD, ExecutionMode.UNIFIED).map { it.title },
                                             selected = state.executionMode.title,
                                             onDismiss = { picker = null },
@@ -619,7 +619,7 @@ fun SettingsScreen(
                                             },
                                         )
                                         GeneralPicker.FONT -> GeneralPickerDialog(
-                                            title = "Editor font size",
+                                            title = "Cỡ chữ trình soạn thảo",
                                             options = EDITOR_FONT_SIZE_OPTIONS,
                                             selected = editorFontSize,
                                             onDismiss = { picker = null },
@@ -630,7 +630,7 @@ fun SettingsScreen(
                                             },
                                         )
                                         GeneralPicker.SHELL -> GeneralPickerDialog(
-                                            title = "Terminal shell",
+                                            title = "Shell Terminal",
                                             options = shells.map(::terminalShellLabel),
                                             selected = terminalShellLabel(terminalShell),
                                             onDismiss = { picker = null },
@@ -643,7 +643,7 @@ fun SettingsScreen(
                                             },
                                         )
                                         GeneralPicker.LANGUAGE -> GeneralPickerDialog(
-                                            title = "Language",
+                                            title = "Ngôn ngữ",
                                             options = listOf("English", "Hindi"),
                                             selected = if (appLanguage == "hi") "Hindi" else "English",
                                             note = null,
@@ -674,32 +674,32 @@ fun SettingsScreen(
                                 var streakReminderOn by remember { mutableStateOf(appPrefs.notificationTrickStreakReminderEnabled) }
                                 var teamUpdatesOn by remember { mutableStateOf(appPrefs.notificationTeamUpdatesEnabled) }
                                 NotificationToggleRow(
-                                    title = "Run finished",
-                                    subtitle = "When an agent run ends",
+                                    title = "Tác vụ hoàn tất",
+                                    subtitle = "Khi một lượt chạy tác nhân kết thúc",
                                     checked = runFinishedOn,
                                     onCheckedChange = { appPrefs.notificationRunFinishedEnabled = it; runFinishedOn = it },
                                 )
                                 NotificationToggleRow(
-                                    title = "Run needs input",
-                                    subtitle = "Agent is waiting on you",
+                                    title = "Tác vụ cần phản hồi",
+                                    subtitle = "Tác nhân đang chờ bạn",
                                     checked = runNeedsInputOn,
                                     onCheckedChange = { appPrefs.notificationRunNeedsInputEnabled = it; runNeedsInputOn = it },
                                 )
                                 NotificationToggleRow(
-                                    title = "Workflow result",
-                                    subtitle = "Pass or fail from GitHub",
+                                    title = "Kết quả workflow",
+                                    subtitle = "Thành công hoặc thất bại từ GitHub",
                                     checked = workflowResultOn,
                                     onCheckedChange = { appPrefs.notificationWorkflowResultEnabled = it; workflowResultOn = it },
                                 )
                                 NotificationToggleRow(
-                                    title = "Trick streak reminder",
-                                    subtitle = "Evening nudge if no trick yet",
+                                    title = "Nhắc chuỗi mẹo",
+                                    subtitle = "Nhắc buổi tối nếu chưa tạo mẹo nào",
                                     checked = streakReminderOn,
                                     onCheckedChange = { appPrefs.notificationTrickStreakReminderEnabled = it; streakReminderOn = it },
                                 )
                                 NotificationToggleRow(
-                                    title = "Team updates",
-                                    subtitle = "Each agent step change",
+                                    title = "Cập nhật nhóm",
+                                    subtitle = "Mỗi khi bước của tác nhân thay đổi",
                                     checked = teamUpdatesOn,
                                     onCheckedChange = { appPrefs.notificationTeamUpdatesEnabled = it; teamUpdatesOn = it },
                                 )
@@ -805,7 +805,7 @@ fun SettingsScreen(
                                             color = MaterialTheme.colorScheme.surfaceVariant,
                                         ) {
                                             Text(
-                                                "${tricks.size} tricks",
+                                                "${tricks.size} mẹo",
                                                 fontWeight = FontWeight.SemiBold,
                                                 fontSize = 11.sp,
                                                 color = MaterialTheme.colorScheme.onSurface,
@@ -832,7 +832,7 @@ fun SettingsScreen(
                                     ) {
                                         Text("Lượt chạy AI", fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false).padding(end = 8.dp))
                                         Text(
-                                            "${todaySummary.total} runs, ${todaySummary.passed} passed, ${todaySummary.stopped} stopped, ${todaySummary.failed} failed",
+                                            "${todaySummary.total} lượt, ${todaySummary.passed} đạt, ${todaySummary.stopped} dừng, ${todaySummary.failed} lỗi",
                                             fontSize = 12.sp,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                             maxLines = 1,
@@ -848,8 +848,8 @@ fun SettingsScreen(
                                         ) {
                                             Text("Thời gian hoạt động", fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                             Text(
-                                                if (activeByProject.isEmpty()) "No runs today"
-                                                else "${formatDurationMs(activeTotalMillis)} across ${activeByProject.size} project${if (activeByProject.size == 1) "" else "s"}",
+                                                if (activeByProject.isEmpty()) "Chưa có lượt chạy hôm nay"
+                                                else "${formatDurationMs(activeTotalMillis)} trên ${activeByProject.size} dự án",
                                                 fontSize = 12.sp,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                                 maxLines = 1,
@@ -905,7 +905,7 @@ fun SettingsScreen(
                                     ) {
                                         Text("Lần chạy lâu nhất", fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false).padding(end = 8.dp))
                                         Text(
-                                            if (longest == null) "No runs yet"
+                                            if (longest == null) "Chưa có lượt chạy nào"
                                             else "${sessionDisplayName(longest)}, ${formatDurationMs((longest.updatedAt - longest.startedAt).coerceAtLeast(0L))}, ${formatWeekdayShort(longest.startedAt)}",
                                             fontSize = 12.sp,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -953,10 +953,10 @@ fun SettingsScreen(
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                             )
                                             listOf(
-                                                "Ubuntu 20.04 ARM64" to "Included",
-                                                "Node.js + npm" to "Included",
-                                                "Git + OpenSSL + curl" to "Included",
-                                                "Claude Code Engine" to "Included",
+                                                "Ubuntu 20.04 ARM64" to "Đã kèm",
+                                                "Node.js + npm" to "Đã kèm",
+                                                "Git + OpenSSL + curl" to "Đã kèm",
+                                                "Claude Code Engine" to "Đã kèm",
                                             ).forEach { (label, detail) ->
                                                 RuntimeInfoRow(label, detail)
                                             }
@@ -980,7 +980,7 @@ fun SettingsScreen(
                                                 Column(Modifier.weight(1f).padding(end = 8.dp)) {
                                                     Text("Tự cập nhật công cụ & kỹ năng", fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
                                                     Text(
-                                                        state.toolsAutoUpdateMessage ?: "Automatically keep installed toolchains, tools, and skills up to date",
+                                                        state.toolsAutoUpdateMessage ?: "Tự động giữ bộ công cụ, công cụ và kỹ năng đã cài luôn mới nhất",
                                                         fontSize = 11.sp,
                                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                                     )
@@ -1013,20 +1013,20 @@ fun SettingsScreen(
                                             when (stack) {
                                                 DevStack.WEB -> "v24"
                                                 // Lookup miss = unknown, never an invented version.
-                                                DevStack.PYTHON -> installedEnvVersions["python"]?.substringBefore(" (pip")?.let { "v$it" } ?: "Unknown version"
-                                                DevStack.ANDROID -> installedEnvVersions["android"]?.let { "v$it" } ?: "Unknown version"
-                                                DevStack.CPP -> installedEnvVersions["cpp"]?.let { "v$it" } ?: "Unknown version"
-                                                DevStack.PHP -> installedEnvVersions["php"]?.let { "v$it" } ?: "Unknown version"
-                                                DevStack.BROWSER -> installedEnvVersions["browser"]?.let { "v$it" } ?: "Unknown version"
+                                                DevStack.PYTHON -> installedEnvVersions["python"]?.substringBefore(" (pip")?.let { "v$it" } ?: "Chưa rõ phiên bản"
+                                                DevStack.ANDROID -> installedEnvVersions["android"]?.let { "v$it" } ?: "Chưa rõ phiên bản"
+                                                DevStack.CPP -> installedEnvVersions["cpp"]?.let { "v$it" } ?: "Chưa rõ phiên bản"
+                                                DevStack.PHP -> installedEnvVersions["php"]?.let { "v$it" } ?: "Chưa rõ phiên bản"
+                                                DevStack.BROWSER -> installedEnvVersions["browser"]?.let { "v$it" } ?: "Chưa rõ phiên bản"
                                             }
                                         } else null
 
                                         val statusLabel = when {
-                                            removing -> "REMOVING"
+                                            removing -> "ĐANG GỠ BỎ"
                                             installing -> "ĐANG CÀI ĐẶT"
-                                            installed && stack == DevStack.WEB -> "INCLUDED"
-                                            installed -> "INSTALLED"
-                                            else -> "AVAILABLE"
+                                            installed && stack == DevStack.WEB -> "ĐÃ KÈM"
+                                            installed -> "ĐÃ CÀI"
+                                            else -> "CÓ SẴN"
                                         }
 
                                         Column(
@@ -1042,10 +1042,10 @@ fun SettingsScreen(
                                                     Text(stack.label, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
                                                     Text(
                                                         when {
-                                                            !installed -> "Not installed"
-                                                            versionBadge != null -> "$versionBadge · Ready in PRoot"
-                                                            stack == DevStack.WEB -> "Included in base rootfs"
-                                                            else -> "Installed & ready in PRoot"
+                                                            !installed -> "Chưa cài đặt"
+                                                            versionBadge != null -> "$versionBadge · Sẵn sàng trong PRoot"
+                                                            stack == DevStack.WEB -> "Đã kèm trong hệ thống lõi"
+                                                            else -> "Đã cài & sẵn sàng trong PRoot"
                                                         },
                                                         fontSize = 12.sp,
                                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -1060,7 +1060,7 @@ fun SettingsScreen(
                                                 Spacer(Modifier.width(8.dp))
                                                 Icon(
                                                     if (expanded) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
-                                                    contentDescription = if (expanded) "Collapse" else "Expand",
+                                                    contentDescription = if (expanded) "Thu gọn" else "Mở rộng",
                                                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                                     modifier = Modifier.size(20.dp),
                                                 )
@@ -1101,14 +1101,14 @@ fun SettingsScreen(
                                                                     Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
                                                                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                                                                             Text(
-                                                                                "${formatTransferMb(downloaded)} of ${formatTransferMb(total)}",
+                                                                                "${formatTransferMb(downloaded)} / ${formatTransferMb(total)}",
                                                                                 fontSize = 12.sp,
                                                                                 fontWeight = FontWeight.SemiBold,
                                                                                 fontFamily = FontFamily.Monospace,
                                                                             )
                                                                             state.devStackBytesPerSecond?.takeIf { it > 0L }?.let { speed ->
                                                                                 Text(
-                                                                                    "${formatTransferSpeed(speed)} · ${formatTransferEta(downloaded, total, speed)} left",
+                                                                                    "${formatTransferSpeed(speed)} · còn ${formatTransferEta(downloaded, total, speed)}",
                                                                                     fontSize = 11.sp,
                                                                                     color = PocketOrange,
                                                                                     fontFamily = FontFamily.Monospace,
@@ -1116,14 +1116,14 @@ fun SettingsScreen(
                                                                             }
                                                                         }
                                                                         Text(
-                                                                            state.devStackMessage ?: "Downloading…",
+                                                                            state.devStackMessage ?: "Đang tải xuống…",
                                                                             fontSize = 11.sp,
                                                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                                                         )
                                                                     }
                                                                 }
                                                             } ?: Text(
-                                                                state.devStackMessage ?: "Processing…",
+                                                                state.devStackMessage ?: "Đang xử lý…",
                                                                 fontSize = 11.sp,
                                                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                                             )
@@ -1215,11 +1215,11 @@ fun SettingsScreen(
                         item { Text("Môi trường Linux", fontSize = 15.sp, fontWeight = FontWeight.SemiBold) }
                         item {
                             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                                RuntimeInfoRow("Architecture", "ARM64 (aarch64)")
-                                RuntimeInfoRow("Environment", "Ubuntu 20.04 PRoot")
+                                RuntimeInfoRow("Kiến trúc", "ARM64 (aarch64)")
+                                RuntimeInfoRow("Môi trường", "Ubuntu 20.04 PRoot")
                                 RuntimeInfoRow(
-                                    "Active agent",
-                                    state.agentKind.title + if (state.installedAgentVersions.containsKey(state.agentKind)) "" else " · Not installed",
+                                    "Tác nhân đang dùng",
+                                    state.agentKind.title + if (state.installedAgentVersions.containsKey(state.agentKind)) "" else " · Chưa cài đặt",
                                 )
                                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                                 Text(
@@ -1229,7 +1229,7 @@ fun SettingsScreen(
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                                 if (state.installedAgentVersions.isEmpty()) {
-                                    RuntimeInfoRow("Status", "No verified agent installation")
+                                    RuntimeInfoRow("Trạng thái", "Chưa có tác nhân được xác minh")
                                 } else {
                                     AgentKind.entries.forEach { agent ->
                                         state.installedAgentVersions[agent]?.let { version ->
@@ -1244,7 +1244,7 @@ fun SettingsScreen(
                                 ) {
                                     Icon(Icons.Default.DeleteSweep, null, Modifier.size(17.dp))
                                     Spacer(Modifier.width(7.dp))
-                                    Text(if (terminalCleared) "Cleared" else "Clear history", maxLines = 1, softWrap = false)
+                                    Text(if (terminalCleared) "Đã xoá" else "Xoá lịch sử", maxLines = 1, softWrap = false)
                                 }
                                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                                 Text(
@@ -1294,7 +1294,7 @@ fun SettingsScreen(
                                                         runCatching {
                                                             context.startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS).apply { addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) })
                                                         }.onFailure {
-                                                            Toast.makeText(context, "Could not open battery settings", Toast.LENGTH_SHORT).show()
+                                                            Toast.makeText(context, "Không thể mở cài đặt pin", Toast.LENGTH_SHORT).show()
                                                         }
                                                     }
                                             },
@@ -1311,7 +1311,7 @@ fun SettingsScreen(
                                             ) {
                                                 Icon(Icons.Default.Settings, null, Modifier.size(17.dp))
                                                 Spacer(Modifier.width(7.dp))
-                                                Text("Configure ${BackgroundProtectionHelper.getOemName()} Autostart", maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                                                Text("Cấu hình tự khởi chạy ${BackgroundProtectionHelper.getOemName()}", maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                                             }
                                         }
                                         Text(
@@ -1557,14 +1557,14 @@ fun SettingsScreen(
                         item {
                             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                                 SettingsLegalRow(
-                                    title = "Privacy Policy",
-                                    subtitle = "How local data and AI provider requests are handled",
+                                    title = "Chính sách bảo mật",
+                                    subtitle = "Cách dữ liệu cục bộ và yêu cầu AI được xử lý",
                                     onClick = onOpenPrivacyPolicy,
                                 )
                                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                                 SettingsLegalRow(
-                                    title = "About",
-                                    subtitle = "Version ${BuildConfig.VERSION_NAME}, build ${BuildConfig.VERSION_CODE}",
+                                    title = "Giới thiệu",
+                                    subtitle = "Phiên bản ${BuildConfig.VERSION_NAME}, bản dựng ${BuildConfig.VERSION_CODE}",
                                     onClick = { showAbout = true },
                                 )
                             }
@@ -1648,7 +1648,7 @@ fun SettingsScreen(
                     trailingIcon = {
                         if (searchQuery.isNotEmpty()) {
                             IconButton(onClick = { searchQuery = "" }) {
-                                Icon(Icons.Default.Close, contentDescription = "Clear search", modifier = Modifier.size(16.dp))
+                                Icon(Icons.Default.Close, contentDescription = "Xoá tìm kiếm", modifier = Modifier.size(16.dp))
                             }
                         }
                     },
@@ -1710,7 +1710,7 @@ fun SettingsScreen(
                         contentAlignment = Alignment.Center,
                     ) {
                         Text(
-                            if (state.securityAuditLogs.isEmpty()) "No security events recorded yet." else "No matching security events found.",
+                            if (state.securityAuditLogs.isEmpty()) "Chưa ghi nhận sự kiện bảo mật nào." else "Không tìm thấy sự kiện bảo mật khớp.",
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             fontSize = 12.sp,
                         )
@@ -1811,7 +1811,7 @@ private fun EnvironmentUpdateCenter() {
 
     fun refresh() {
         val updateManager = manager ?: run {
-            message = "Runtime is not installed yet."
+            message = "Runtime chưa được cài đặt."
             return
         }
         loading = true
@@ -1873,13 +1873,13 @@ private fun EnvironmentUpdateCenter() {
 
                 components = environmentComponents
                 componentStates = inspected
-                message = if (remoteBody != null) "Catalog up to date." else "Loaded verified environment catalog."
+                message = if (remoteBody != null) "Danh mục đã mới nhất." else "Đã tải danh mục môi trường đã xác minh."
             } catch (error: Throwable) {
                 val fallbackComponents = updateManager.defaultComponents().filterNot { it.id in setOf("claude", "deepseek", "antigravity") }
                 val inspected = withContext(Dispatchers.IO) { updateManager.inspect(fallbackComponents) }
                 components = fallbackComponents
                 componentStates = inspected
-                message = "Showing verified local catalog."
+                message = "Đang hiển thị danh mục cục bộ đã xác minh."
             } finally {
                 loading = false
             }
@@ -1913,7 +1913,7 @@ private fun EnvironmentUpdateCenter() {
             if (loading) CircularProgressIndicator(Modifier.size(17.dp), strokeWidth = 2.dp)
             else Icon(Icons.Default.Refresh, null, Modifier.size(17.dp))
             Spacer(Modifier.width(7.dp))
-            Text(if (loading) "Checking…" else "Kiểm tra cập nhật")
+            Text(if (loading) "Đang kiểm tra…" else "Kiểm tra cập nhật")
         }
         message?.let { Text(it, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         operationMessage?.let { Text(it, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant) }
@@ -1937,9 +1937,9 @@ private fun EnvironmentUpdateCenter() {
                             Text(component.label, fontWeight = FontWeight.SemiBold)
                             Text(
                                 when {
-                                    installedState?.currentVersion == null -> "Not installed · latest " + component.version
-                                    hasUpdate -> "Installed " + installedState.currentVersion + " · latest " + component.version
-                                    else -> "Up to date · v" + installedState.currentVersion
+                                    installedState?.currentVersion == null -> "Chưa cài đặt · mới nhất " + component.version
+                                    hasUpdate -> "Đã cài " + installedState.currentVersion + " · mới nhất " + component.version
+                                    else -> "Đã mới nhất · v" + installedState.currentVersion
                                 },
                                 fontSize = 11.sp,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -1977,10 +1977,10 @@ private fun EnvironmentUpdateCenter() {
                                                 }
                                             }
                                             if (!isActive) return@launch
-                                            operationMessage = component.label + if (installedState?.currentVersion == null) " installed successfully." else " updated successfully."
+                                            operationMessage = component.label + if (installedState?.currentVersion == null) " đã cài đặt thành công." else " đã cập nhật thành công."
                                         } catch (error: Throwable) {
                                             failedId = component.id
-                                            operationMessage = downloadFailureMessage(error.message, "Update")
+                                            operationMessage = downloadFailureMessage(error.message, "Cập nhật")
                                         } finally {
                                             busyId = null
                                             busyProgress = null
@@ -1997,8 +1997,8 @@ private fun EnvironmentUpdateCenter() {
                                     when {
                                         busyId == component.id -> "Đang xử lý…"
                                         failedId == component.id -> "Thử lại"
-                                        installedState?.currentVersion == null -> "Install"
-                                        else -> "Update"
+                                        installedState?.currentVersion == null -> "Cài đặt"
+                                        else -> "Cập nhật"
                                     },
                                 )
                             }
@@ -2028,7 +2028,7 @@ private fun EnvironmentUpdateCenter() {
                                                         }
                                                     }
                                                 }
-                                                operationMessage = component.label + " rollback completed."
+                                                operationMessage = component.label + " đã hoàn tác về bản cũ."
                                             } catch (error: Throwable) {
                                                 operationMessage = downloadFailureMessage(error.message, "Quay lại bản cũ")
                                             } finally {
@@ -2141,7 +2141,7 @@ private fun SettingsBackBar(title: String, onBack: () -> Unit) {
             modifier = Modifier.weight(1f),
         )
         IconButton(onClick = onBack) {
-            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Quay lại")
         }
     }
 }
@@ -2215,7 +2215,7 @@ private fun AboutScreen(
                 Column(Modifier.weight(1f)) {
                     Text("Conzyx", fontWeight = FontWeight.Bold, fontSize = 17.sp, maxLines = 1, softWrap = false)
                     Text(
-                        "Version ${BuildConfig.VERSION_NAME}, build ${BuildConfig.VERSION_CODE}",
+                        "Phiên bản ${BuildConfig.VERSION_NAME}, bản dựng ${BuildConfig.VERSION_CODE}",
                         fontSize = 12.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
@@ -2232,25 +2232,25 @@ private fun AboutScreen(
             )
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f), modifier = Modifier.padding(vertical = 8.dp))
             SettingsLegalRow(
-                title = "Release notes",
-                subtitle = "What changed in each Conzyx release",
+                title = "Ghi chú phát hành",
+                subtitle = "Những thay đổi trong từng bản phát hành Conzyx",
                 onClick = {
                     runCatching {
                         context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/sunmughan/Conzyx/releases")))
                     }.onFailure {
-                        Toast.makeText(context, "Could not open release notes", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, "Không thể mở ghi chú phát hành", Toast.LENGTH_SHORT).show()
                     }
                 },
             )
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
             SettingsLegalRow(
-                title = "Support",
-                subtitle = "Report a problem or ask for help",
+                title = "Hỗ trợ",
+                subtitle = "Báo lỗi hoặc yêu cầu trợ giúp",
                 onClick = {
                     runCatching {
                         context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/sunmughan/Conzyx/issues")))
                     }.onFailure {
-                        Toast.makeText(context, "Could not open support", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, "Không thể mở trang hỗ trợ", Toast.LENGTH_SHORT).show()
                     }
                 },
             )
@@ -2262,20 +2262,20 @@ private fun AboutScreen(
             )
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
             SettingsLegalRow(
-                title = "Privacy Policy",
-                subtitle = "How local data and AI provider requests are handled",
+                title = "Chính sách bảo mật",
+                subtitle = "Cách dữ liệu cục bộ và yêu cầu AI được xử lý",
                 onClick = onOpenPrivacyPolicy,
             )
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
             SettingsLegalRow(
-                title = "Terms of Use",
-                subtitle = "What you can do with Conzyx, and what it does not promise",
+                title = "Điều khoản sử dụng",
+                subtitle = "Những gì bạn có thể làm với Conzyx và giới hạn cam kết",
                 onClick = onOpenTermsOfUse,
             )
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
             SettingsLegalRow(
-                title = "Diagnostics",
-                subtitle = "Live app and sandbox error logs, copy or share",
+                title = "Chẩn đoán",
+                subtitle = "Nhật ký lỗi trực tiếp của ứng dụng và sandbox, sao chép hoặc chia sẻ",
                 onClick = onOpenDiagnostics,
             )
         }
@@ -2312,7 +2312,7 @@ private fun SettingsAccordion(
                 }
                 Icon(
                     if (expanded) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
-                    if (expanded) "Collapse" else "Expand",
+                    if (expanded) "Thu gọn" else "Mở rộng",
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
@@ -2434,7 +2434,7 @@ private fun GeneralPickerDialog(
                         if (option == selected) {
                             Icon(
                                 imageVector = Icons.Default.Check,
-                                contentDescription = "Selected",
+                                contentDescription = "Đã chọn",
                                 tint = MaterialTheme.colorScheme.onSurface,
                                 modifier = Modifier.size(18.dp),
                             )
@@ -2493,7 +2493,7 @@ private fun LicensesDialog(onDismiss: () -> Unit) {
                                     selected = file
                                     selectedText = runCatching {
                                         context.assets.open("licenses/$file").bufferedReader().use { it.readText() }
-                                    }.getOrNull() ?: "Could not read $file."
+                                    }.getOrNull() ?: "Không thể đọc $file."
                                 },
                                 modifier = Modifier.fillMaxWidth(),
                             ) {
@@ -2563,7 +2563,7 @@ private fun RuntimeInfoRow(label: String, value: String) {
             shape = RoundedCornerShape(6.dp),
             color = when {
                 value.startsWith("Đã cài") -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)
-                value.startsWith("Included") -> MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.6f)
+                value.startsWith("Đã kèm") -> MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.6f)
                 else -> MaterialTheme.colorScheme.surfaceVariant
             },
         ) {
@@ -2573,7 +2573,7 @@ private fun RuntimeInfoRow(label: String, value: String) {
                 fontSize = 11.sp,
                 color = when {
                     value.startsWith("Đã cài") -> MaterialTheme.colorScheme.onSurface
-                    value.startsWith("Included") -> MaterialTheme.colorScheme.onSecondaryContainer
+                    value.startsWith("Đã kèm") -> MaterialTheme.colorScheme.onSecondaryContainer
                     else -> MaterialTheme.colorScheme.onSurfaceVariant
                 },
                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
@@ -2601,8 +2601,8 @@ private fun AppUpdateChannelSection(
     var tokenVisible by rememberSaveable { mutableStateOf(false) }
 
     SettingsAccordion(
-        title = "App updates",
-        subtitle = "v${BuildConfig.VERSION_NAME} (Build ${BuildConfig.VERSION_CODE}) · ${if (isOnline) "Online" else "Offline"}",
+        title = "Cập nhật ứng dụng",
+        subtitle = "v${BuildConfig.VERSION_NAME} (Bản dựng ${BuildConfig.VERSION_CODE}) · ${if (isOnline) "Trực tuyến" else "Ngoại tuyến"}",
         icon = Icons.Default.CloudDownload,
         expanded = expanded,
         onClick = { expanded = !expanded },
@@ -2673,14 +2673,14 @@ private fun AppUpdateChannelSection(
                 Text(
                     when {
                         appUpdate != null && appUpdateStatus == AppUpdateStatus.AVAILABLE ->
-                            "Update available: v${appUpdate.versionName}"
-                        appUpdateStatus == AppUpdateStatus.DOWNLOADING -> "Downloading update…"
-                        appUpdateStatus == AppUpdateStatus.READY_TO_INSTALL -> "Update downloaded — tap Install update"
-                        appUpdateStatus == AppUpdateStatus.INSTALLING -> "Installing update…"
-                        appUpdateStatus == AppUpdateStatus.ERROR -> "Last update check failed"
-                        appUpdateStatus == AppUpdateStatus.PERMISSION_REQUIRED -> "Update needs install permission"
-                        lastCheckMillis > 0L -> "No update found at last check"
-                        else -> "Update status unknown"
+                            "Có bản cập nhật: v${appUpdate.versionName}"
+                        appUpdateStatus == AppUpdateStatus.DOWNLOADING -> "Đang tải bản cập nhật…"
+                        appUpdateStatus == AppUpdateStatus.READY_TO_INSTALL -> "Đã tải xong — nhấn Cài bản cập nhật"
+                        appUpdateStatus == AppUpdateStatus.INSTALLING -> "Đang cài bản cập nhật…"
+                        appUpdateStatus == AppUpdateStatus.ERROR -> "Kiểm tra cập nhật gần nhất thất bại"
+                        appUpdateStatus == AppUpdateStatus.PERMISSION_REQUIRED -> "Cần cấp quyền cài đặt cho bản cập nhật"
+                        lastCheckMillis > 0L -> "Không tìm thấy bản cập nhật mới"
+                        else -> "Chưa rõ trạng thái cập nhật"
                     },
                     fontWeight = FontWeight.SemiBold,
                     fontSize = 13.sp,
@@ -2712,8 +2712,8 @@ private fun AppUpdateChannelSection(
                 } else {
                     Text(
                         when {
-                            lastCheckMillis > 0L -> "Last checked " + java.text.SimpleDateFormat("d MMM yyyy, HH:mm", java.util.Locale.getDefault()).format(java.util.Date(lastCheckMillis))
-                            else -> "Tap Check now to look for a newer build."
+                            lastCheckMillis > 0L -> "Kiểm tra gần nhất " + java.text.SimpleDateFormat("d MMM yyyy, HH:mm", java.util.Locale.getDefault()).format(java.util.Date(lastCheckMillis))
+                            else -> "Nhấn Kiểm tra ngay để tìm bản dựng mới hơn."
                         },
                         fontSize = 11.5.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -2732,7 +2732,7 @@ private fun AppUpdateChannelSection(
                             colors = ButtonDefaults.buttonColors(containerColor = PocketOrange, contentColor = Color.Black),
                             modifier = Modifier.weight(1f),
                         ) {
-                            Text(if (appUpdateStatus == AppUpdateStatus.AVAILABLE) "Update now" else "Install update", fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
+                            Text(if (appUpdateStatus == AppUpdateStatus.AVAILABLE) "Cập nhật ngay" else "Cài bản cập nhật", fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
                         }
                         // Later (SE-27): collapses this accordion; the
                         // update stays available and also arrives as a
@@ -2781,7 +2781,7 @@ private fun AppUpdateChannelSection(
                 IconButton(onClick = { tokenVisible = !tokenVisible }) {
                     Icon(
                         if (tokenVisible) Icons.Default.VisibilityOff else Icons.Default.Visibility,
-                        contentDescription = if (tokenVisible) "Hide token" else "Show token",
+                        contentDescription = if (tokenVisible) "Ẩn token" else "Hiện token",
                     )
                 }
             },
@@ -2824,7 +2824,7 @@ private data class ContributorInfo(
 private val CONTRIBUTORS = listOf(
     ContributorInfo(
         name = "Sunmughan Swamy",
-        role = "Founder · Technical Architect · Software Engineer",
+        role = "Nhà sáng lập · Kiến trúc sư kỹ thuật · Kỹ sư phần mềm",
         handle = "@sunmughan",
         avatarUrl = "https://github.com/sunmughan.png?size=256",
         initials = "SS",
@@ -2836,7 +2836,7 @@ private val CONTRIBUTORS = listOf(
     ),
     ContributorInfo(
         name = "Valerio",
-        role = "Hi, I'm Valerio, but everyone calls me Massi!",
+        role = "Chào bạn, tôi là Valerio, mọi người thường gọi tôi là Massi!",
         handle = "@0xMassi",
         avatarUrl = "https://github.com/0xMassi.png?size=256",
         initials = "VM",
@@ -2847,7 +2847,7 @@ private val CONTRIBUTORS = listOf(
     ),
     ContributorInfo(
         name = "Tech Jarves",
-        role = "I break, tweak, and rebuild Android & Linux systems.",
+        role = "Tôi thích mổ xẻ, tinh chỉnh và xây dựng lại hệ thống Android & Linux.",
         handle = "@techjarves",
         avatarUrl = "https://github.com/techjarves.png?size=256",
         initials = "TJ",
@@ -2924,7 +2924,7 @@ private fun ContributorLinkButton(label: String, url: String, modifier: Modifier
             runCatching {
                 context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
             }.onFailure {
-                Toast.makeText(context, "Could not open link", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, "Không thể mở liên kết", Toast.LENGTH_SHORT).show()
             }
         },
         modifier = modifier,
@@ -3017,7 +3017,7 @@ private fun AccountSectionContent(
                     Spacer(Modifier.width(12.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            user.displayName ?: "No display name set",
+                            user.displayName ?: "Chưa đặt tên hiển thị",
                             fontWeight = FontWeight.Bold,
                             fontSize = 15.sp,
                         )
@@ -3071,7 +3071,7 @@ private fun AccountSectionContent(
                         color = if (user.emailVerified) MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f) else MaterialTheme.colorScheme.error.copy(alpha = 0.12f),
                     ) {
                         Text(
-                            if (user.emailVerified) "Verified" else "Unverified",
+                            if (user.emailVerified) "Đã xác minh" else "Chưa xác minh",
                             fontSize = 11.sp,
                             fontWeight = FontWeight.SemiBold,
                             color = if (user.emailVerified) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.error,
@@ -3122,7 +3122,7 @@ private fun AccountSectionContent(
             Column(Modifier.weight(1f).padding(end = 8.dp)) {
                 Text("Email", fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(
-                    (user.email ?: "No email registered") + if (user.emailVerified) " · verified" else " · not verified",
+                    (user.email ?: "Chưa đăng ký email") + if (user.emailVerified) " · đã xác minh" else " · chưa xác minh",
                     fontSize = 11.5.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
@@ -3149,8 +3149,8 @@ private fun AccountSectionContent(
                 Text(
                     when (githubAuthStatus) {
                         GitHubAuthStatus.CONNECTED -> "Đã kết nối"
-                        GitHubAuthStatus.STARTING, GitHubAuthStatus.AWAITING_USER -> "Connecting…"
-                        GitHubAuthStatus.ERROR -> "Connection failed"
+                        GitHubAuthStatus.STARTING, GitHubAuthStatus.AWAITING_USER -> "Đang kết nối…"
+                        GitHubAuthStatus.ERROR -> "Kết nối thất bại"
                         else -> "Chưa kết nối"
                     } + (githubLogin?.let { " · @$it" } ?: ""),
                     fontSize = 11.5.sp,
@@ -3159,7 +3159,7 @@ private fun AccountSectionContent(
                     overflow = TextOverflow.Ellipsis,
                 )
             }
-            PermissionStateChip(if (githubAuthStatus == GitHubAuthStatus.CONNECTED) "Trực tiếp" else "Off")
+            PermissionStateChip(if (githubAuthStatus == GitHubAuthStatus.CONNECTED) "Trực tiếp" else "Tắt")
         }
 
         // Change password (SE-6): a chevron row for every signed-in user,

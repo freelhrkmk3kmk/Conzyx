@@ -21,7 +21,7 @@ sealed interface ConnectionValidation {
     data class Failure(
         val message: String,
         val providerMessage: String? = null,
-        val label: String = "Failed",
+        val label: String = "Thất bại",
     ) : ConnectionValidation
 }
 
@@ -33,11 +33,11 @@ class ProviderApiClient {
         customHeaders: Map<String, String> = emptyMap(),
     ): ModelDiscoveryResult = withContext(Dispatchers.IO) {
         if (baseUrl.isBlank()) {
-            return@withContext ModelDiscoveryResult.Failure("Enter a base URL first.")
+            return@withContext ModelDiscoveryResult.Failure("Vui lòng nhập Base URL trước.")
         }
 
         var authError = false
-        var lastMessage = "This provider did not expose a model list. You can enter a custom model name."
+        var lastMessage = "Nhà cung cấp này không cung cấp danh sách model. Bạn có thể nhập tên model tùy chỉnh."
         var lastProviderMessage: String? = null
         for (endpoint in modelEndpoints(baseUrl, protocol)) {
             // OpenRouter's complete catalog is public. Fetch it anonymously even when
@@ -54,7 +54,7 @@ class ProviderApiClient {
                 response.code in 200..299 -> {
                     val models = ModelResponseParser.parse(response.body)
                     if (models.isNotEmpty()) return@withContext ModelDiscoveryResult.Success(models, endpoint)
-                    lastMessage = "The provider replied, but its model list was empty or unsupported."
+                    lastMessage = "Nhà cung cấp đã phản hồi, nhưng danh sách model trống hoặc không được hỗ trợ."
                 }
                 response.code > 0 && response.code != 404 -> {
                     lastMessage = friendlyHttpError(response.code)
@@ -64,7 +64,7 @@ class ProviderApiClient {
             }
         }
         ModelDiscoveryResult.Failure(
-            if (authError) "Check the saved API key, then try refreshing again." else lastMessage,
+            if (authError) "Kiểm tra lại API Key đã lưu rồi thử làm mới." else lastMessage,
             lastProviderMessage,
         )
     }
@@ -92,45 +92,45 @@ class ProviderApiClient {
         when {
             response.code in 200..299 -> ConnectionValidation.Success(
                 if (protocol == ProviderProtocol.ANTHROPIC || protocol == ProviderProtocol.ANTHROPIC_GATEWAY || protocol == ProviderProtocol.OPENROUTER) {
-                    "Anthropic Messages endpoint verified. Claude Code settings are ready."
+                    "Đã xác minh endpoint Anthropic Messages. Cấu hình Claude Code đã sẵn sàng."
                 } else {
-                    "Connection successful. Claude Code settings are ready."
+                    "Kết nối thành công. Cấu hình Claude Code đã sẵn sàng."
                 },
             )
             response.code == 401 || response.code == 403 -> ConnectionValidation.Failure(
-                "Check this API key or select another saved key.",
+                "Kiểm tra lại API Key này hoặc chọn key đã lưu khác.",
                 providerErrorMessage(response.body),
-                "Rejected",
+                "Bị từ chối",
             )
             response.code == 404 -> classifyNotFound(model, discoveredModels, response.body)
             response.code == 400 && response.body.contains("model", ignoreCase = true) ->
                 ConnectionValidation.Failure(
-                    "Refresh the model list or select a different model.",
+                    "Làm mới danh sách model hoặc chọn model khác.",
                     providerErrorMessage(response.body),
-                    "Model error",
+                    "Lỗi model",
                 )
             response.code == 429 -> ConnectionValidation.Failure(
-                "Wait a moment, then retry or use another API key.",
+                "Chờ một lát rồi thử lại hoặc dùng API Key khác.",
                 providerErrorMessage(response.body),
-                "Rate limited",
+                "Giới hạn tốc độ",
             )
             response.code in 500..599 -> ConnectionValidation.Failure(
-                "The provider is temporarily unavailable. Try again shortly.",
+                "Nhà cung cấp tạm thời không khả dụng. Vui lòng thử lại sau.",
                 providerErrorMessage(response.body),
-                "Provider error",
+                "Lỗi nhà cung cấp",
             )
             response.code > 0 -> ConnectionValidation.Failure(
-                "Review the model, protocol, and endpoint settings.",
+                "Kiểm tra lại model, giao thức và cấu hình endpoint.",
                 providerErrorMessage(response.body),
-                "Request failed",
+                "Yêu cầu thất bại",
             )
             response.error?.contains("timeout", ignoreCase = true) == true ||
                 response.error?.contains("timed out", ignoreCase = true) == true ->
-                ConnectionValidation.Failure("Check your connection and try again.", null, "Timed out")
+                ConnectionValidation.Failure("Kiểm tra kết nối mạng và thử lại.", null, "Hết thời gian chờ")
             else -> ConnectionValidation.Failure(
                 friendlyNetworkError(response.error),
                 null,
-                "Network error",
+                "Lỗi mạng",
             )
         }
     }
@@ -153,23 +153,23 @@ class ProviderApiClient {
         customHeaders: Map<String, String> = emptyMap(),
     ): String = withContext(Dispatchers.IO) {
         require(baseUrl.isNotBlank() && model.isNotBlank() && apiKey.isNotBlank()) {
-            "Base URL, model, and API key are required."
+            "Cần có Base URL, model và API Key."
         }
         require(protocol != ProviderProtocol.CLAUDE_LOGIN) {
-            "Subscription login providers do not expose a completion API."
+            "Nhà cung cấp đăng nhập theo gói thuê bao không hỗ trợ API hoàn thành văn bản."
         }
         val endpoint = messagesEndpoint(baseUrl, protocol)
         val body = completionBody(model, protocol, systemPrompt, userPrompt, openRouterProviderOrder, openRouterAllowFallbacks)
         val response = request(endpoint, "POST", apiKey, body, protocol, connectTimeoutMs = 15_000, readTimeoutMs = 120_000, customHeaders = customHeaders)
         when {
             response.code in 200..299 -> parseCompletionText(response.body, protocol)?.trim()?.takeIf { it.isNotEmpty() }
-                ?: throw IllegalStateException("The provider returned an empty response. Try again.")
+                ?: throw IllegalStateException("Nhà cung cấp trả về phản hồi trống. Vui lòng thử lại.")
             response.code == 401 || response.code == 403 ->
-                throw IllegalStateException("The provider rejected the saved API key. Check it in Settings.")
+                throw IllegalStateException("Nhà cung cấp đã từ chối API Key đã lưu. Kiểm tra lại trong Cài đặt.")
             response.code == 429 ->
-                throw IllegalStateException("Provider rate limit reached. Wait a moment and try again.")
+                throw IllegalStateException("Đã chạm giới hạn tốc độ của nhà cung cấp. Chờ một lát rồi thử lại.")
             response.code > 0 -> throw IllegalStateException(
-                "Provider request failed (HTTP ${response.code})." +
+                "Yêu cầu tới nhà cung cấp thất bại (HTTP ${response.code})." +
                     (providerErrorMessage(response.body)?.let { " $it" } ?: "")
             )
             else -> throw IllegalStateException(
@@ -246,15 +246,15 @@ class ProviderApiClient {
         val bodyMentionsModel = responseBody.contains("model", ignoreCase = true)
         return if (!modelDiscovered && bodyMentionsModel) {
             ConnectionValidation.Failure(
-                "That model was not found on this provider. Select a model from the available models list.",
+                "Không tìm thấy model này trên nhà cung cấp. Vui lòng chọn một model từ danh sách khả dụng.",
                 providerMessage,
-                "Model error",
+                "Lỗi model",
             )
         } else {
             ConnectionValidation.Failure(
-                "This endpoint path is not served for the selected gateway protocol. Change the gateway protocol (OpenAI-compatible endpoints use openai-completions).",
+                "Đường dẫn endpoint này không được hỗ trợ bởi giao thức cổng đã chọn. Hãy đổi giao thức cổng (endpoint tương thích OpenAI dùng openai-completions).",
                 providerMessage,
-                "Endpoint error",
+                "Lỗi endpoint",
             )
         }
     }
@@ -309,7 +309,7 @@ class ProviderApiClient {
             val result = runCatching {
                 attemptRequest(endpoint, method, apiKey, body, protocol, connectTimeoutMs, readTimeoutMs, customHeaders)
             }.getOrElse {
-                return HttpResult(0, "", it.message ?: "Network connection failed")
+                return HttpResult(0, "", it.message ?: "Kết nối mạng thất bại")
             }
             if (!HttpRetry.isRetryable(result.code) || attempt >= HttpRetry.MAX_ATTEMPTS - 1) {
                 return HttpResult(result.code, result.body)
@@ -442,17 +442,17 @@ class ProviderApiClient {
         val value = raw.orEmpty().lowercase()
         return when {
             "unable to resolve host" in value || "no address associated" in value || "unknownhost" in value ->
-                "Server not found. Check the Base URL."
-            "timeout" in value || "timed out" in value -> "Server took too long. Try again."
-            "connection refused" in value -> "Server refused the connection. Check the Base URL."
-            else -> "Could not reach the server. Check internet and Base URL."
+                "Không tìm thấy máy chủ. Kiểm tra lại Base URL."
+            "timeout" in value || "timed out" in value -> "Máy chủ phản hồi quá lâu. Vui lòng thử lại."
+            "connection refused" in value -> "Máy chủ từ chối kết nối. Kiểm tra lại Base URL."
+            else -> "Không thể kết nối máy chủ. Kiểm tra mạng và Base URL."
         }
     }
 
     private fun friendlyHttpError(code: Int): String = when (code) {
-        429 -> "The provider rate limit was reached. Wait a moment and try again."
-        in 500..599 -> "The provider is temporarily unavailable (HTTP $code)."
-        else -> "The provider returned HTTP $code. Check the URL and account access."
+        429 -> "Đã chạm giới hạn tốc độ của nhà cung cấp. Chờ một lát rồi thử lại."
+        in 500..599 -> "Nhà cung cấp tạm thời không khả dụng (HTTP $code)."
+        else -> "Nhà cung cấp trả về lỗi HTTP $code. Kiểm tra URL và quyền truy cập tài khoản."
     }
 
     private fun providerErrorMessage(body: String): String? {

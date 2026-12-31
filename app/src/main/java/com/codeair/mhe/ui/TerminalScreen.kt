@@ -236,14 +236,14 @@ fun TerminalScreen(
                     onMenuClick = onOpenDrawer,
                     title = when (subScreen) {
                         TerminalSubScreen.TERMINAL -> null
-                        TerminalSubScreen.SESSIONS -> "Sessions"
-                        TerminalSubScreen.QUICK_COMMANDS -> "Quick commands"
-                        TerminalSubScreen.KEYS -> "Keyboard map"
-                        TerminalSubScreen.LOG -> "Output log"
+                        TerminalSubScreen.SESSIONS -> "Phiên làm việc"
+                        TerminalSubScreen.QUICK_COMMANDS -> "Lệnh nhanh"
+                        TerminalSubScreen.KEYS -> "Bảng phím tắt"
+                        TerminalSubScreen.LOG -> "Nhật ký đầu ra"
                     },
                     menuItems = buildList {
                         add(
-                            HeaderMenuItem("Search terminal output") {
+                            HeaderMenuItem("Tìm trong đầu ra Terminal") {
                                 if (subScreen == TerminalSubScreen.TERMINAL) {
                                     searchOpen = !searchOpen
                                 } else {
@@ -252,7 +252,7 @@ fun TerminalScreen(
                                 }
                             },
                         )
-                        if (showThemeAction) add(HeaderMenuItem("Toggle theme") { onToggleTheme() })
+                        if (showThemeAction) add(HeaderMenuItem("Đổi giao diện") { onToggleTheme() })
                     },
                     onBack = if (subScreen != TerminalSubScreen.TERMINAL) {
                         { subScreen = TerminalSubScreen.TERMINAL }
@@ -304,7 +304,7 @@ fun TerminalScreen(
                         overflow = TextOverflow.Ellipsis,
                     )
                     Text(
-                        text = "${sessions.size} session${if (sessions.size == 1) "" else "s"}",
+                        text = "${sessions.size} phiên",
                         fontSize = 12.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
@@ -312,7 +312,7 @@ fun TerminalScreen(
                     )
                     Icon(
                         Icons.AutoMirrored.Filled.ArrowForward,
-                        contentDescription = "Open sessions",
+                        contentDescription = "Mở danh sách phiên",
                         modifier = Modifier.size(16.dp),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -395,8 +395,8 @@ fun TerminalScreen(
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text(
                                 buildString {
-                                    if (runningSinceMillis != null) append("Still running, ${stopElapsedSeconds}s elapsed — ")
-                                    append("Press Stop to end this job safely. The last completed step stays saved.")
+                                    if (runningSinceMillis != null) append("Vẫn đang chạy, đã ${stopElapsedSeconds} giây — ")
+                                    append("Nhấn Dừng để kết thúc tác vụ này an toàn. Bước hoàn tất gần nhất vẫn được lưu.")
                                 },
                                 fontSize = 13.sp,
                                 lineHeight = 18.sp,
@@ -478,7 +478,7 @@ fun TerminalScreen(
                         )
                         if (searchQuery.isNotEmpty()) {
                             Text(
-                                "${displayedLines.size} matches",
+                                "${displayedLines.size} kết quả",
                                 fontSize = 11.sp,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -490,7 +490,7 @@ fun TerminalScreen(
                             },
                             modifier = Modifier.size(48.dp),
                         ) {
-                            Icon(Icons.Default.Close, contentDescription = "Close search", modifier = Modifier.size(14.dp))
+                            Icon(Icons.Default.Close, contentDescription = "Đóng tìm kiếm", modifier = Modifier.size(14.dp))
                         }
                     }
                 }
@@ -508,7 +508,7 @@ fun TerminalScreen(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     Text(
-                        text = "Quick commands",
+                        text = "Lệnh nhanh",
                         fontSize = 12.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onSurface,
@@ -517,7 +517,7 @@ fun TerminalScreen(
                         overflow = TextOverflow.Ellipsis,
                     )
                     Text(
-                        text = "${quickCommands.size} commands",
+                        text = "${quickCommands.size} lệnh",
                         fontSize = 12.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
@@ -525,7 +525,7 @@ fun TerminalScreen(
                     )
                     Icon(
                         Icons.AutoMirrored.Filled.ArrowForward,
-                        contentDescription = "Open quick commands",
+                        contentDescription = "Mở lệnh nhanh",
                         modifier = Modifier.size(16.dp),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -565,8 +565,8 @@ fun TerminalScreen(
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             if (displayedLines.isEmpty()) {
                                 Text(
-                                    if (searchQuery.isNotEmpty()) "No matching terminal output found."
-                                    else "Conzyx Terminal ready.\nType a bash command below or tap a quick command chip above.",
+                                    if (searchQuery.isNotEmpty()) "Không tìm thấy kết quả Terminal khớp."
+                                    else "Conzyx Terminal đã sẵn sàng.\nNhập lệnh bash bên dưới hoặc mở mục Lệnh nhanh ở trên.",
                                     fontFamily = FontFamily.Monospace,
                                     fontSize = 12.sp,
                                     color = emptyStateColor,
@@ -700,19 +700,19 @@ fun TerminalScreen(
                         .padding(bottom = 10.dp),
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    TerminalKeyButton("↑", "Previous command") {
+                    TerminalKeyButton("↑", "Lệnh trước") {
                         commandHistory.getOrNull(if (historyIndex < 0) commandHistory.lastIndex else (historyIndex - 1).coerceAtLeast(0))?.let {
                             historyIndex = if (historyIndex < 0) commandHistory.lastIndex else (historyIndex - 1).coerceAtLeast(0)
                             commandInput = TextFieldValue(it, TextRange(it.length))
                         }
                     }
-                    TerminalKeyButton("↓", "Next command") {
+                    TerminalKeyButton("↓", "Lệnh tiếp theo") {
                         if (historyIndex >= 0) {
                             historyIndex = (historyIndex + 1).takeIf { it < commandHistory.size } ?: -1
                             commandInput = TextFieldValue(commandHistory.getOrNull(historyIndex) ?: "", TextRange((commandHistory.getOrNull(historyIndex) ?: "").length))
                         }
                     }
-                    TerminalIconKeyButton(Icons.AutoMirrored.Filled.ArrowBack, "Move cursor left") {
+                    TerminalIconKeyButton(Icons.AutoMirrored.Filled.ArrowBack, "Di chuyển con trỏ sang trái") {
                         // Medium: ALT was a dead control (highlighted but
                         // never consumed). It now modifies the arrows:
                         // Alt+arrow moves by word, like a real terminal.
@@ -721,14 +721,14 @@ fun TerminalScreen(
                         altActive = false
                         commandInput = commandInput.copy(selection = TextRange(target))
                     }
-                    TerminalIconKeyButton(Icons.AutoMirrored.Filled.ArrowForward, "Move cursor right") {
+                    TerminalIconKeyButton(Icons.AutoMirrored.Filled.ArrowForward, "Di chuyển con trỏ sang phải") {
                         val target = if (altActive) nextWordEnd(commandInput.text, commandInput.selection.end)
                             else (commandInput.selection.end + 1).coerceAtMost(commandInput.text.length)
                         altActive = false
                         commandInput = commandInput.copy(selection = TextRange(target))
                     }
-                    TerminalKeyButton("ALT", "Alt modifier; arrows move by word", active = altActive, fixedWidth = true) { altActive = !altActive }
-                    TerminalKeyButton("ESC", "Escape; press again on empty input to restore") {
+                    TerminalKeyButton("ALT", "Phím Alt; mũi tên di chuyển theo từ", active = altActive, fixedWidth = true) { altActive = !altActive }
+                    TerminalKeyButton("ESC", "Escape; nhấn lại khi ô trống để khôi phục") {
                         if (commandInput.text.isEmpty() && escClearedBuffer.isNotEmpty()) {
                             commandInput = TextFieldValue(escClearedBuffer, TextRange(escClearedBuffer.length))
                             escClearedBuffer = ""
@@ -737,7 +737,7 @@ fun TerminalScreen(
                             commandInput = TextFieldValue()
                         }
                     }
-                    TerminalKeyButton("CTRL", "Control modifier; press C to interrupt", active = ctrlActive, fixedWidth = true) {
+                    TerminalKeyButton("CTRL", "Phím Control; nhấn C để ngắt lệnh", active = ctrlActive, fixedWidth = true) {
                         ctrlActive = !ctrlActive
                         if (ctrlActive) openTerminalKeyboard()
                     }
@@ -807,7 +807,7 @@ fun TerminalScreen(
                                             ) {
                                                 Icon(
                                                     Icons.Default.Close,
-                                                    contentDescription = "Close session",
+                                                    contentDescription = "Đóng phiên",
                                                     modifier = Modifier.size(16.dp),
                                                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                                 )
@@ -870,11 +870,11 @@ fun TerminalScreen(
                                 fontSize = 12.sp,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
-                            TerminalKeyMapRow("Ctrl+C", "Stop a running job") {
+                            TerminalKeyMapRow("Ctrl+C", "Dừng tác vụ đang chạy") {
                                 if (isRunning) onInterrupt?.invoke() else commandInput = TextFieldValue()
                                 subScreen = TerminalSubScreen.TERMINAL
                             }
-                            TerminalKeyMapRow("Ctrl+D", "End input") {
+                            TerminalKeyMapRow("Ctrl+D", "Kết thúc nhập") {
                                 if (isRunning) {
                                     onInput("\u0004")
                                 } else {
@@ -883,7 +883,7 @@ fun TerminalScreen(
                                 }
                                 subScreen = TerminalSubScreen.TERMINAL
                             }
-                            TerminalKeyMapRow("Ctrl+Z", "Undo in shell line") {
+                            TerminalKeyMapRow("Ctrl+Z", "Hoàn tác trên dòng lệnh") {
                                 val previous = undoStack.lastOrNull()
                                 if (previous != null) {
                                     undoStack = undoStack.dropLast(1)
@@ -891,32 +891,32 @@ fun TerminalScreen(
                                 }
                                 subScreen = TerminalSubScreen.TERMINAL
                             }
-                            TerminalKeyMapRow("Ctrl+L", "Clear screen") {
+                            TerminalKeyMapRow("Ctrl+L", "Xoá màn hình") {
                                 onClear()
                                 subScreen = TerminalSubScreen.TERMINAL
                             }
-                            TerminalKeyMapRow("Ctrl+R", "Search history") {
+                            TerminalKeyMapRow("Ctrl+R", "Tìm trong lịch sử") {
                                 reverseHistorySearch(commandHistory, commandInput.text, historyIndex)?.let { found ->
                                     historyIndex = found
                                     commandInput = TextFieldValue(commandHistory[found], TextRange(commandHistory[found].length))
                                 }
                                 subScreen = TerminalSubScreen.TERMINAL
                             }
-                            TerminalKeyMapRow("Ctrl+A", "Move to line start") {
+                            TerminalKeyMapRow("Ctrl+A", "Về đầu dòng") {
                                 commandInput = commandInput.copy(selection = TextRange(0))
                                 subScreen = TerminalSubScreen.TERMINAL
                             }
-                            TerminalKeyMapRow("Ctrl+E", "Move to line end") {
+                            TerminalKeyMapRow("Ctrl+E", "Tới cuối dòng") {
                                 commandInput = commandInput.copy(selection = TextRange(commandInput.text.length))
                                 subScreen = TerminalSubScreen.TERMINAL
                             }
-                            TerminalKeyMapRow("Tab", "Autocomplete") {
+                            TerminalKeyMapRow("Tab", "Tự động hoàn thành") {
                                 completeCommand(commandInput.text, commandInput.selection.start, commandHistory, quickCommands)?.let { completed ->
                                     commandInput = TextFieldValue(completed, TextRange(completed.length))
                                 }
                                 subScreen = TerminalSubScreen.TERMINAL
                             }
-                            TerminalKeyMapRow("Up", "Previous command") {
+                            TerminalKeyMapRow("Up", "Lệnh trước") {
                                 commandHistory.getOrNull(if (historyIndex < 0) commandHistory.lastIndex else (historyIndex - 1).coerceAtLeast(0))?.let {
                                     historyIndex = if (historyIndex < 0) commandHistory.lastIndex else (historyIndex - 1).coerceAtLeast(0)
                                     commandInput = TextFieldValue(it, TextRange(it.length))
@@ -1026,7 +1026,7 @@ internal fun formatTerminalLog(lines: List<TerminalOutputLine>): String = buildS
         if (time.isNotEmpty()) append("[$time] ")
         append("$ ${line.command}\n")
         if (line.output.isNotBlank()) append(line.output.trimEnd()).append("\n")
-        append("Exit code ${line.exitCode}\n")
+        append("Mã thoát ${line.exitCode}\n")
     }
 }.trimEnd()
 
@@ -1092,7 +1092,7 @@ private fun TerminalLogScreen(
                 }
                 if (currentCommand != null) {
                     Text(
-                        "$ $currentCommand — still running…",
+                        "$ $currentCommand — vẫn đang chạy…",
                         fontFamily = FontFamily.Monospace,
                         fontSize = 12.sp,
                         color = PocketOrange,
@@ -1113,7 +1113,7 @@ private fun TerminalLogScreen(
                 // command's real exit code.
                 lines.lastOrNull()?.let { last ->
                     Text(
-                        "Exit code ${last.exitCode}",
+                        "Mã thoát ${last.exitCode}",
                         fontFamily = FontFamily.Monospace,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
@@ -1143,7 +1143,7 @@ private fun TerminalLogScreen(
             if (onShareLogToChat != null) {
                 Button(
                     onClick = {
-                        onShareLogToChat("Terminal log\n$logText")
+                        onShareLogToChat("Nhật ký Terminal\n$logText")
                         onBack()
                     },
                     colors = ButtonDefaults.buttonColors(
@@ -1294,17 +1294,17 @@ fun EmbeddedTerminalPanel(
                 )
                 Text(
                     when {
-                        isRunning -> "Running"
-                        exitCode == 0 -> "Done"
+                        isRunning -> "Đang chạy"
+                        exitCode == 0 -> "Hoàn tất"
                         exitCode != null -> "Thất bại"
-                        else -> "Ready"
+                        else -> "Sẵn sàng"
                     },
                     color = if (isRunning) PocketOrange else PocketGreen,
                     fontSize = 12.sp,
                 )
                 if (otherRunning > 0) {
                     Text(
-                        "+$otherRunning running",
+                        "+$otherRunning đang chạy",
                         color = Color.White.copy(alpha = 0.7f),
                         fontSize = 12.sp,
                     )
@@ -1318,7 +1318,7 @@ fun EmbeddedTerminalPanel(
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
-                    if (expanded) "Close" else "Mở",
+                    if (expanded) "Đóng" else "Mở",
                     color = Color.White,
                     fontSize = 12.sp,
                     fontWeight = FontWeight.SemiBold,

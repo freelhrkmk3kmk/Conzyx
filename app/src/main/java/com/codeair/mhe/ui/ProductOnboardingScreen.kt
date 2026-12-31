@@ -126,40 +126,40 @@ fun ProductOnboardingScreen(
     val notificationsNeedRequest = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
     val slides = listOf(
         OnboardingTourSlide(
-            title = "Welcome to Conzyx",
-            subtitle = "Your pocket AI coding workspace.",
+            title = "Chào mừng đến với Conzyx",
+            subtitle = "Không gian lập trình AI bỏ túi của bạn.",
             icon = Icons.Default.AutoAwesome,
             highlights = listOf(
-                "Chat with AI that writes, runs, and fixes code on your phone",
-                "Preview real apps instantly in the built-in browser",
-                "Commit, push, and open pull requests from your phone",
+                "Trò chuyện với AI có thể viết, chạy và sửa mã ngay trên điện thoại",
+                "Xem trước ứng dụng thực tế tức thì trong trình duyệt tích hợp",
+                "Commit, push và mở pull request ngay từ điện thoại",
             ),
-            badges = listOf("On-device", "Live preview", "Battery ready"),
-            quote = "Your pocket pair programmer, available 24/7.",
+            badges = listOf("Trên thiết bị", "Xem trước trực tiếp", "Sẵn sàng pin"),
+            quote = "Lập trình viên cặp AI bỏ túi, sẵn sàng 24/7.",
         ),
         OnboardingTourSlide(
-            title = "Permissions",
-            subtitle = "A few permissions keep Conzyx working at its best.",
+            title = "Quyền truy cập",
+            subtitle = "Một vài quyền giúp Conzyx hoạt động tốt nhất.",
             icon = Icons.Default.Notifications,
             highlights = listOf(
-                "Notifications: task results and approval requests reach you",
-                "Battery: unrestricted, so long tasks keep running when the screen locks",
-                "Storage: your projects live privately on this device",
+                "Thông báo: kết quả tác vụ và yêu cầu phê duyệt gửi tới bạn",
+                "Pin: không giới hạn, để tác vụ dài tiếp tục chạy khi khóa màn hình",
+                "Bộ nhớ: các dự án được lưu riêng tư ngay trên thiết bị này",
             ),
-            badges = listOf("Thông báo", "Battery", "Bộ nhớ"),
-            quote = "Nothing leaves this phone unless you send it.",
+            badges = listOf("Thông báo", "Pin", "Bộ nhớ"),
+            quote = "Không có dữ liệu nào rời khỏi điện thoại trừ khi bạn gửi.",
         ),
         OnboardingTourSlide(
-            title = "Setup complete",
-            subtitle = "You're ready to build.",
+            title = "Hoàn tất thiết lập",
+            subtitle = "Bạn đã sẵn sàng xây dựng.",
             icon = Icons.Default.CheckCircle,
             highlights = listOf(
-                "Pick an agent and open a project to start",
-                "Checkpoints are saved automatically before each agent task",
-                "Everything runs locally on your phone",
+                "Chọn một tác nhân và mở dự án để bắt đầu",
+                "Điểm lưu được tạo tự động trước mỗi tác vụ của tác nhân",
+                "Mọi thứ chạy cục bộ ngay trên điện thoại của bạn",
             ),
-            badges = listOf("Pick an agent", "Tự động tạo điểm lưu", "Local first"),
-            quote = "From idea to pull request, entirely from your pocket.",
+            badges = listOf("Chọn tác nhân", "Tự động tạo điểm lưu", "Ưu tiên cục bộ"),
+            quote = "Từ ý tưởng đến pull request, hoàn toàn ngay trong túi bạn.",
         ),
     )
 
@@ -191,7 +191,7 @@ fun ProductOnboardingScreen(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        text = "Permissions",
+                        text = "Quyền truy cập",
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                     )
@@ -344,7 +344,7 @@ private fun WelcomeSlide(slide: OnboardingTourSlide) {
             textAlign = TextAlign.Center,
         )
         Text(
-            text = "Build with agents that use your real tools: repos, terminal, skills and checkpoints, right from your phone.",
+            text = "Xây dựng cùng các tác nhân sử dụng công cụ thực tế: kho mã, terminal, kỹ năng và điểm lưu ngay trên điện thoại.",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
@@ -376,15 +376,15 @@ private fun PermissionsSlide(
             contentScale = ContentScale.Fit,
         )
         Text(
-            text = "Allow what Conzyx needs. You can change any of this later in Settings.",
+            text = "Cho phép các quyền Conzyx cần. Bạn có thể thay đổi sau trong Cài đặt.",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
         )
         OnboardingPermissionRow(
             icon = Icons.Default.Mic,
-            title = "Microphone",
-            subtitle = "For voice commands",
+            title = "Micrô",
+            subtitle = "Dùng cho lệnh giọng nói",
             granted = micGranted,
             actionLabel = "Cho phép",
             onAction = onAllowMic,
@@ -392,9 +392,9 @@ private fun PermissionsSlide(
         OnboardingPermissionRow(
             icon = Icons.Default.Notifications,
             title = "Thông báo",
-            subtitle = "For run finished alerts",
+            subtitle = "Báo khi tác vụ hoàn thành",
             granted = notificationsGranted,
-            actionLabel = if (notificationsNeedRequest) "Cho phép" else "Allowed",
+            actionLabel = if (notificationsNeedRequest) "Cho phép" else "Đã cho phép",
             onAction = onAllowNotifications,
         )
         val context = LocalContext.current
@@ -404,10 +404,10 @@ private fun PermissionsSlide(
         }
         OnboardingPermissionRow(
             icon = Icons.Default.BatterySaver,
-            title = "Battery",
-            subtitle = "Set app battery usage to Unrestricted",
+            title = "Pin",
+            subtitle = "Đặt mức dùng pin sang Không giới hạn",
             granted = batteryUnrestricted,
-            grantedLabel = "Unrestricted",
+            grantedLabel = "Không giới hạn",
             actionLabel = "Mở",
             onAction = {
                 context.startActivity(
@@ -416,7 +416,7 @@ private fun PermissionsSlide(
             },
         )
         Text(
-            text = "Nothing is required to look around. Each feature asks again at the moment it needs access.",
+            text = "Không bắt buộc cấp quyền để xem trước. Mỗi tính năng sẽ hỏi lại khi cần truy cập.",
             fontSize = 12.sp,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
@@ -431,7 +431,7 @@ private fun OnboardingPermissionRow(
     title: String,
     subtitle: String,
     granted: Boolean,
-    grantedLabel: String = "Allowed",
+    grantedLabel: String = "Đã cho phép",
     actionLabel: String,
     onAction: () -> Unit,
 ) {
@@ -489,13 +489,13 @@ private fun SetupCompleteSlide() {
             contentScale = ContentScale.Fit,
         )
         Text(
-            text = "Setup complete",
+            text = "Hoàn tất thiết lập",
             style = MaterialTheme.typography.headlineSmall,
             fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center,
         )
         Text(
-            text = "Your workspace is ready. Start with a project, or ask the agent to set one up for you.",
+            text = "Không gian làm việc đã sẵn sàng. Bắt đầu với một dự án hoặc nhờ tác nhân thiết lập giúp bạn.",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,

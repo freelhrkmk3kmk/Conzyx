@@ -141,7 +141,7 @@ private data class KeyConnectionStatus(
     val message: String,
     val successful: Boolean? = null,
     val providerMessage: String? = null,
-    val label: String = if (successful == true) "Verified" else "Thất bại",
+    val label: String = if (successful == true) "Đã xác minh" else "Thất bại",
 )
 
 /** Fallback Antigravity CLI model slugs, shown only when the live `agy models` refresh returns nothing. Bare model slugs only: effort is selected separately and never baked into the slug; the live refresh stays the source of truth. */
@@ -160,10 +160,10 @@ internal fun formatAntigravityModelName(id: String): String = when (id) {
 /** Returns tier classification badges for Antigravity models. */
 internal fun formatAntigravityModelTier(id: String): String = when {
     id.contains("3.8") -> "Khuyên dùng"
-    id.contains("3.6") -> "Stable"
-    id.contains("3.1-pro") -> "Pro Reasoning"
+    id.contains("3.6") -> "Ổn định"
+    id.contains("3.1-pro") -> "Suy luận Pro"
     id.contains("claude") -> "Anthropic"
-    id.contains("gpt") -> "Open Source"
+    id.contains("gpt") -> "Mã nguồn mở"
     else -> ""
 }
 
@@ -193,10 +193,10 @@ internal fun formatRunElapsed(startedAtMillis: Long, nowMillis: Long): String {
 
 /** Session-history status as the artifact's run labels. */
 internal fun sessionRunLabel(status: AgentSessionStatus): String = when (status) {
-    AgentSessionStatus.RUNNING -> "Running"
-    AgentSessionStatus.COMPLETED -> "Done"
+    AgentSessionStatus.RUNNING -> "Đang chạy"
+    AgentSessionStatus.COMPLETED -> "Hoàn tất"
     AgentSessionStatus.FAILED -> "Thất bại"
-    AgentSessionStatus.INTERRUPTED -> "Stopped"
+    AgentSessionStatus.INTERRUPTED -> "Đã dừng"
 }
 
 /**
@@ -208,12 +208,12 @@ internal fun sessionRunLabel(status: AgentSessionStatus): String = when (status)
 internal fun recentRunSubtitle(session: PersistedAgentSession): String {
     val elapsed = formatRunElapsed(session.startedAt, session.updatedAt)
     return when (session.status) {
-        AgentSessionStatus.COMPLETED -> "Passed, $elapsed"
+        AgentSessionStatus.COMPLETED -> "Đạt, $elapsed"
         AgentSessionStatus.INTERRUPTED ->
-            if (session.summary?.contains("timed out", ignoreCase = true) == true) "Stopped, $elapsed"
-            else "Stopped by user at $elapsed"
-        AgentSessionStatus.FAILED -> "Failed, $elapsed"
-        AgentSessionStatus.RUNNING -> "Running, $elapsed"
+            if (session.summary?.contains("timed out", ignoreCase = true) == true) "Đã dừng, $elapsed"
+            else "Người dùng đã dừng lúc $elapsed"
+        AgentSessionStatus.FAILED -> "Thất bại, $elapsed"
+        AgentSessionStatus.RUNNING -> "Đang chạy, $elapsed"
     }
 }
 
@@ -354,7 +354,7 @@ fun AgentScreen(
         val supportsPublicDiscovery = selectedKind == ProviderKind.LLM_ROUTER ||
             selectedKind == ProviderKind.OPENCODE_ZEN
         if (effectiveKey.isBlank() && !supportsPublicDiscovery) {
-            status = "Please enter or save an API key first to discover models."
+            status = "Vui lòng nhập hoặc lưu API Key trước để quét danh sách mô hình."
             statusOk = false
             statusProviderMessage = null
             newKeyVisible = true
@@ -363,7 +363,7 @@ fun AgentScreen(
         }
         scope.launch {
             isDiscovering = true
-            status = "Discovering models from ${selectedKind.title}…"
+            status = "Đang quét mô hình từ ${selectedKind.title}…"
             statusOk = true
             statusProviderMessage = null
             val kind = selectedKind
@@ -388,7 +388,7 @@ fun AgentScreen(
                         newApiKey = ""
                         newKeyVisible = false
                     }
-                    status = "Discovered ${result.models.size} models from ${selectedKind.title}."
+                    status = "Đã tìm thấy ${result.models.size} mô hình từ ${selectedKind.title}."
                     statusOk = true
                     statusProviderMessage = null
                     showModels = true
@@ -421,7 +421,7 @@ fun AgentScreen(
                     Column(Modifier.weight(1f)) {
                         Text("Chọn mô hình", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                         Text(
-                            "${filteredAntigravityModels.size} available for Antigravity",
+                            "${filteredAntigravityModels.size} mô hình khả dụng cho Antigravity",
                             fontSize = 12.sp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -533,7 +533,7 @@ fun AgentScreen(
                     Column(Modifier.weight(1f)) {
                         Text("Các mô hình khả dụng", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                         Text(
-                            if (models.isEmpty()) selectedKind.title else "${filteredModels.size} of ${models.size}",
+                            if (models.isEmpty()) selectedKind.title else "${filteredModels.size} / ${models.size}",
                             fontSize = 12.sp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -597,7 +597,7 @@ fun AgentScreen(
                             }
                             statusProviderMessage?.let { providerMessage ->
                                 Text(
-                                    "Provider: $providerMessage",
+                                    "Nhà cung cấp: $providerMessage",
                                     fontSize = 10.sp,
                                     lineHeight = 14.sp,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -620,7 +620,7 @@ fun AgentScreen(
                             CircularProgressIndicator(Modifier.size(32.dp), color = PocketOrange, strokeWidth = 3.dp)
                             Spacer(Modifier.height(14.dp))
                             Text(
-                                "Discovering models from ${selectedKind.title}…",
+                                "Đang quét mô hình từ ${selectedKind.title}…",
                                 fontSize = 13.sp,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -943,7 +943,7 @@ fun AgentScreen(
                                     Column(Modifier.padding(12.dp)) {
                                         DownloadProgressCard(
                                             message = state.agentMessage
-                                                ?: "Installing ${state.agentInstalling?.title}…",
+                                                ?: "Đang cài đặt ${state.agentInstalling?.title}…",
                                             fraction = state.agentProgress,
                                             downloadedBytes = state.agentDownloadedBytes,
                                             totalBytes = state.agentTotalBytes,
@@ -1066,7 +1066,7 @@ fun AgentScreen(
                                 ) {
                                     Column(Modifier.padding(16.dp)) {
                                         Text(
-                                            "${viewedAgent.title} is installed",
+                                            "${viewedAgent.title} đã được cài đặt",
                                             fontSize = 15.sp,
                                             fontWeight = FontWeight.Bold,
                                         )
@@ -1087,7 +1087,7 @@ fun AgentScreen(
                                             modifier = Modifier.fillMaxWidth(),
                                             shape = RoundedCornerShape(12.dp),
                                         ) {
-                                            Text("Make ${viewedAgent.title} active", fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                                            Text("Đặt ${viewedAgent.title} làm chính", fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                                         }
                                     }
                                 }
@@ -1164,20 +1164,20 @@ fun AgentScreen(
                                     newKeyName = ""
                                     newApiKey = ""
                                     apiKey = getSavedApiKey(selectedKind)
-                                    status = "API key added for ${selectedKind.title}."
+                                    status = "Đã thêm API Key cho ${selectedKind.title}."
                                     statusOk = true
                                 },
                                 onActivateKey = { keyId ->
                                     savedKeys = onActivateApiKey(selectedKind, keyId)
                                     apiKey = getSavedApiKey(selectedKind)
-                                    status = "Active API key changed for ${selectedKind.title}."
+                                    status = "Đã đổi API Key đang dùng cho ${selectedKind.title}."
                                     statusOk = true
                                 },
                                 onRemoveKey = { keyId ->
                                     savedKeys = onRemoveApiKey(selectedKind, keyId)
                                     apiKey = getSavedApiKey(selectedKind)
                                     keyConnectionStatuses = keyConnectionStatuses - keyId
-                                    status = "API key removed from ${selectedKind.title}."
+                                    status = "Đã xóa API Key khỏi ${selectedKind.title}."
                                     statusOk = true
                                 },
                                 onOpenModelSheet = {
@@ -1190,10 +1190,10 @@ fun AgentScreen(
                                         val activeKeyId = savedKeys.firstOrNull { it.isActive }?.id
                                         if (activeKeyId != null) {
                                             keyConnectionStatuses = keyConnectionStatuses +
-                                                (activeKeyId to KeyConnectionStatus("Checking connection…"))
+                                                (activeKeyId to KeyConnectionStatus("Đang kiểm tra kết nối…"))
                                             status = null
                                         } else {
-                                            status = "Checking connection…"
+                                            status = "Đang kiểm tra kết nối…"
                                             statusOk = true
                                         }
                                         val kind = selectedKind
@@ -1209,18 +1209,18 @@ fun AgentScreen(
                                         )
                                         if (kind == ProviderKind.CLAUDE) {
                                             onSaveProvider(profile, apiKey.trim())
-                                            status = "Claude subscription token saved securely. Send a message to verify your subscription."
+                                            status = "Đã lưu an toàn token đăng ký Claude. Gửi một tin nhắn để xác minh gói đăng ký."
                                             statusOk = true
                                             activeKeyId?.let {
                                                 keyConnectionStatuses = keyConnectionStatuses +
-                                                    (it to KeyConnectionStatus("Subscription token saved", true, label = "Đã lưu"))
+                                                    (it to KeyConnectionStatus("Đã lưu token đăng ký", true, label = "Đã lưu"))
                                             }
                                         } else when (val result = onValidateProvider(profile, apiKey.trim(), models)) {
                                             is ConnectionValidation.Success -> {
                                                 onSaveProvider(profile, apiKey.trim())
                                                 if (activeKeyId != null) {
                                                     keyConnectionStatuses = keyConnectionStatuses +
-                                                        (activeKeyId to KeyConnectionStatus(result.message, true, label = "Verified"))
+                                                        (activeKeyId to KeyConnectionStatus(result.message, true, label = "Đã xác minh"))
                                                 } else {
                                                     status = result.message
                                                     statusOk = true
@@ -1328,7 +1328,7 @@ private fun AgentAntigravityCard(
             // Multiple Connected Google Accounts List
             if (auth.accounts.isNotEmpty()) {
                 Text(
-                    "Connected Google Accounts (${auth.accounts.size})",
+                    "Tài khoản Google đã kết nối (${auth.accounts.size})",
                     fontSize = 13.sp,
                     fontWeight = FontWeight.SemiBold,
                 )
@@ -1373,7 +1373,7 @@ private fun AgentAntigravityCard(
                                         if (account.isActive) {
                                             Icon(
                                                 imageVector = Icons.Default.Check,
-                                                contentDescription = "Active account",
+                                                contentDescription = "Tài khoản đang hoạt động",
                                                 tint = PocketOrange,
                                                 modifier = Modifier.size(16.dp),
                                             )
@@ -1429,7 +1429,7 @@ private fun AgentAntigravityCard(
                                     ) {
                                         Icon(
                                             Icons.Default.Close,
-                                            contentDescription = "Remove account",
+                                            contentDescription = "Xóa tài khoản",
                                             modifier = Modifier.size(14.dp),
                                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                         )
@@ -1486,7 +1486,7 @@ private fun AgentAntigravityCard(
                     Column(Modifier.weight(1f)) {
                         val email = auth.accountEmail
                         Text(
-                            email ?: if (auth.status == AntigravityAuthStatus.SIGNED_IN) "Đã kết nối" else "Not signed in",
+                            email ?: if (auth.status == AntigravityAuthStatus.SIGNED_IN) "Đã kết nối" else "Chưa đăng nhập",
                             fontWeight = FontWeight.SemiBold,
                             fontSize = 13.sp,
                             color = MaterialTheme.colorScheme.onSurface,
@@ -1495,7 +1495,7 @@ private fun AgentAntigravityCard(
                             modifier = email?.let { Modifier.clickable { clipboard.setText(AnnotatedString(it)) } } ?: Modifier,
                         )
                         Text(
-                            if (auth.status == AntigravityAuthStatus.SIGNED_IN) "Connected with Google" else "Required for Antigravity",
+                            if (auth.status == AntigravityAuthStatus.SIGNED_IN) "Đã kết nối với Google" else "Cần cho Antigravity",
                             fontSize = 11.sp,
                             color = if (auth.status == AntigravityAuthStatus.SIGNED_IN) PocketOrange else MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -1696,7 +1696,7 @@ private fun AgentAntigravityCard(
                             }
                             Spacer(Modifier.width(10.dp))
                             Column(Modifier.weight(1f)) {
-                                val currentModel = state.antigravityModel.ifBlank { "Select model" }
+                                val currentModel = state.antigravityModel.ifBlank { "Chọn mô hình" }
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Text(
                                         formatAntigravityModelName(currentModel),
@@ -1718,7 +1718,7 @@ private fun AgentAntigravityCard(
                             Spacer(Modifier.width(6.dp))
                             Icon(
                                 Icons.Default.KeyboardArrowDown,
-                                contentDescription = "Choose model",
+                                contentDescription = "Chọn mô hình",
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
@@ -1730,10 +1730,10 @@ private fun AgentAntigravityCard(
                 // Reasoning Depth (Effort) Segmented Capsule
                 Column(modifier = Modifier.fillMaxWidth()) {
                     val effortCaption = when (state.antigravityEffort) {
-                        "low" -> "Fast response · light reasoning"
-                        "medium" -> "Balanced speed & logic"
-                        "high" -> "Maximum reasoning depth"
-                        else -> "Balanced speed & logic"
+                        "low" -> "Phản hồi nhanh · suy luận nhẹ"
+                        "medium" -> "Cân bằng tốc độ & logic"
+                        "high" -> "Độ sâu suy luận tối đa"
+                        else -> "Cân bằng tốc độ & logic"
                     }
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -1807,7 +1807,7 @@ private fun AgentAntigravityCard(
                         Spacer(Modifier.width(8.dp))
                     }
                     Text(
-                        if (state.apiPingStatus == ApiPingStatus.PINGING) "Testing connection…" else "Test connection",
+                        if (state.apiPingStatus == ApiPingStatus.PINGING) "Đang kiểm tra kết nối…" else "Kiểm tra kết nối",
                         color = PocketOrange,
                         fontWeight = FontWeight.SemiBold,
                         maxLines = 1,
@@ -1891,7 +1891,7 @@ private fun GeminiApiModeSection(
                 OutlinedTextField(
                     value = keyInput,
                     onValueChange = { keyInput = it },
-                    label = { Text(if (keySaved) "Replace API key" else "Gemini API key") },
+                    label = { Text(if (keySaved) "Thay thế API Key" else "Gemini API Key") },
                     placeholder = { Text("Dán API key vào đây") },
                     visualTransformation = PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
@@ -2110,9 +2110,9 @@ private fun AgentProviderCard(
 
                 PremiumSummaryRow(
                     icon = Icons.Default.Info,
-                    title = if (selectedKind == ProviderKind.CUSTOM) "Custom API settings" else "Endpoint & protocol",
+                    title = if (selectedKind == ProviderKind.CUSTOM) "Cài đặt API tùy chỉnh" else "Endpoint & giao thức",
                     subtitle = buildString {
-                        append(baseUrl.ifBlank { "Base URL required" })
+                        append(baseUrl.ifBlank { "Cần nhập Base URL" })
                         if (state.agentKind == AgentKind.DEEPSEEK_HARNESS && selectedKind in DSH_PROTOCOL_PROVIDERS) {
                             append(" · ")
                             append(if (selectedKind.fixedProtocol) defaultDshApiForProvider(selectedKind) else dshApi)
@@ -2139,7 +2139,7 @@ private fun AgentProviderCard(
                             value = baseUrl,
                             onValueChange = { if (!selectedKind.fixedBaseUrl) onBaseUrl(it) },
                             label = { Text("Base URL") },
-                            supportingText = if (selectedKind.fixedBaseUrl) ({ Text("Fixed by ${selectedKind.title}") }) else null,
+                            supportingText = if (selectedKind.fixedBaseUrl) ({ Text("Cố định bởi ${selectedKind.title}") }) else null,
                             readOnly = selectedKind.fixedBaseUrl,
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth(),
@@ -2221,7 +2221,7 @@ private fun AgentProviderCard(
                 ) {
                     Text("Mô hình & quyền truy cập", fontSize = 20.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                     Text(
-                        if (isDiscovering) "Discovering…" else if (models.isEmpty()) "Quét danh sách mô hình" else "${models.size} models",
+                        if (isDiscovering) "Đang quét…" else if (models.isEmpty()) "Quét danh sách mô hình" else "${models.size} mô hình",
                         fontSize = 11.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = PocketOrange,
@@ -2231,8 +2231,8 @@ private fun AgentProviderCard(
 
                 PremiumSummaryRow(
                     icon = Icons.Default.AutoAwesome,
-                    title = "AI model",
-                    subtitle = model.ifBlank { "Select or type a model ID" },
+                    title = "Mô hình AI",
+                    subtitle = model.ifBlank { "Chọn hoặc nhập ID mô hình" },
                     expanded = false,
                     onClick = onOpenModelSheet,
                 )
@@ -2254,7 +2254,7 @@ private fun AgentProviderCard(
                         Text(status, fontSize = 10.sp, lineHeight = 14.sp, color = if (statusOk) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error, modifier = Modifier.weight(1f))
                     }
                     statusProviderMessage?.let { providerMessage ->
-                        Text("Provider: $providerMessage", fontSize = 10.sp, lineHeight = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = 21.dp, top = 4.dp))
+                        Text("Nhà cung cấp: $providerMessage", fontSize = 10.sp, lineHeight = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = 21.dp, top = 4.dp))
                     }
                 }
             }
@@ -2263,13 +2263,13 @@ private fun AgentProviderCard(
 
             PremiumSummaryRow(
                 icon = Icons.Default.Key,
-                title = if (selectedKind == ProviderKind.CLAUDE) "Subscription token" else "Credentials",
+                title = if (selectedKind == ProviderKind.CLAUDE) "Token đăng ký" else "Thông tin xác thực",
                 subtitle = buildString {
                     append(activeKey?.name ?: if (selectedKind == ProviderKind.CLAUDE) "Chưa lưu token đăng ký" else "Chưa lưu API key")
-                    if (activeKey != null) append(" · Active")
+                    if (activeKey != null) append(" · Đang dùng")
                     activeKeyStatus?.let {
                         append(" · ")
-                        append(when (it.successful) { true -> "Verified"; false -> it.label; null -> "Checking" })
+                        append(when (it.successful) { true -> "Đã xác minh"; false -> it.label; null -> "Đang kiểm tra" })
                     }
                 },
                 positive = activeKeyStatus?.successful == true,
@@ -2293,7 +2293,7 @@ private fun AgentProviderCard(
                     )
                     keyStatus.providerMessage?.let { providerMessage ->
                         Text(
-                            "Provider: $providerMessage",
+                            "Nhà cung cấp: $providerMessage",
                             fontSize = 10.sp,
                             lineHeight = 14.sp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -2309,7 +2309,7 @@ private fun AgentProviderCard(
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        Text(if (selectedKind == ProviderKind.CLAUDE) "Saved tokens (${savedKeys.size})" else "Saved keys (${savedKeys.size})", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+                        Text(if (selectedKind == ProviderKind.CLAUDE) "Token đã lưu (${savedKeys.size})" else "Key đã lưu (${savedKeys.size})", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
                         Text(
                             if (addKeyExpanded) "Huỷ" else "+ Thêm key",
                             fontSize = 11.sp,
@@ -2328,11 +2328,11 @@ private fun AgentProviderCard(
                                 ) {
                                     Column(Modifier.weight(1f)) {
                                         Text(key.name, fontWeight = FontWeight.Medium, fontSize = 13.sp)
-                                        Text(if (key.isActive) "Đang hoạt động" else "Tap to activate", fontSize = 10.sp, color = if (key.isActive) PocketOrange else MaterialTheme.colorScheme.onSurfaceVariant)
+                                        Text(if (key.isActive) "Đang hoạt động" else "Chạm để kích hoạt", fontSize = 10.sp, color = if (key.isActive) PocketOrange else MaterialTheme.colorScheme.onSurfaceVariant)
                                     }
                                     AgentSelectionDot(key.isActive)
                                     IconButton(onClick = { onRemoveKey(key.id) }) {
-                                        Icon(Icons.Default.DeleteSweep, "Remove", Modifier.size(17.dp))
+                                        Icon(Icons.Default.DeleteSweep, "Xóa", Modifier.size(17.dp))
                                     }
                                 }
                                 keyStatus?.let {
@@ -2343,7 +2343,7 @@ private fun AgentProviderCard(
                                         Column(Modifier.weight(1f)) {
                                             Text(it.message, fontSize = 10.sp, lineHeight = 14.sp, color = if (it.successful == false) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant)
                                             it.providerMessage?.let { providerMessage ->
-                                                Text("Provider: $providerMessage", fontSize = 10.sp, lineHeight = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                                Text("Nhà cung cấp: $providerMessage", fontSize = 10.sp, lineHeight = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                             }
                                         }
                                     }
@@ -2362,7 +2362,7 @@ private fun AgentProviderCard(
                                         onNewKeyName("${selectedKind.title} Key")
                                     } else onNewKeyName(input)
                                 },
-                                label = { Text(if (selectedKind == ProviderKind.CLAUDE) "Token name" else "Key name") },
+                                label = { Text(if (selectedKind == ProviderKind.CLAUDE) "Tên token" else "Tên key") },
                                 singleLine = true,
                                 modifier = Modifier.fillMaxWidth(),
                                 shape = RoundedCornerShape(12.dp),
@@ -2374,7 +2374,7 @@ private fun AgentProviderCard(
                                 singleLine = true,
                                 visualTransformation = if (newKeyVisible) VisualTransformation.None else PasswordVisualTransformation(),
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                                trailingIcon = { IconButton(onClick = onToggleNewKey) { Icon(if (newKeyVisible) Icons.Default.VisibilityOff else Icons.Default.Visibility, "Toggle visibility") } },
+                                trailingIcon = { IconButton(onClick = onToggleNewKey) { Icon(if (newKeyVisible) Icons.Default.VisibilityOff else Icons.Default.Visibility, "Ẩn/hiện") } },
                                 modifier = Modifier.fillMaxWidth(),
                                 shape = RoundedCornerShape(12.dp),
                             )
@@ -2383,7 +2383,7 @@ private fun AgentProviderCard(
                                 enabled = newKeyName.isNotBlank() && newApiKey.isNotBlank(),
                                 modifier = Modifier.fillMaxWidth(),
                                 shape = RoundedCornerShape(12.dp),
-                            ) { Text(if (selectedKind == ProviderKind.CLAUDE) "Save token" else "Save key", maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis) }
+                            ) { Text(if (selectedKind == ProviderKind.CLAUDE) "Lưu token" else "Lưu key", maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis) }
                         }
                     }
                 }
@@ -2407,10 +2407,10 @@ private fun AgentProviderCard(
                 }
                 Text(
                     when {
-                        isValidating && selectedKind == ProviderKind.CLAUDE -> "Saving token…"
-                        isValidating -> "Testing connection…"
-                        selectedKind == ProviderKind.CLAUDE -> "Save subscription token"
-                        else -> "Test connection"
+                        isValidating && selectedKind == ProviderKind.CLAUDE -> "Đang lưu token…"
+                        isValidating -> "Đang kiểm tra kết nối…"
+                        selectedKind == ProviderKind.CLAUDE -> "Lưu token đăng ký"
+                        else -> "Kiểm tra kết nối"
                     },
                     color = PocketOrange,
                     fontWeight = FontWeight.SemiBold,
@@ -2462,7 +2462,7 @@ private fun PremiumSummaryRow(
         }
         Icon(
             if (expanded) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
-            contentDescription = if (expanded) "Collapse" else "Expand",
+            contentDescription = if (expanded) "Thu gọn" else "Mở rộng",
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
@@ -2529,7 +2529,7 @@ private fun AgentCodexCard(
             value = model,
             onValueChange = { model = it; savedTick = false },
             label = { Text("Mô hình (tùy chọn)") },
-            placeholder = { Text("gpt-6.2-sol (blank = Codex default)") },
+            placeholder = { Text("gpt-6.2-sol (để trống = mặc định Codex)") },
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(12.dp),
@@ -2548,7 +2548,7 @@ private fun AgentCodexCard(
                     // actual save outcome; a failure shows its reason.
                     val result = runCatching { onSaveProvider(profile, apiKey.trim()) }
                     savedTick = result.isSuccess
-                    saveError = result.exceptionOrNull()?.let { it.message ?: "Could not save the API key" }
+                    saveError = result.exceptionOrNull()?.let { it.message ?: "Không thể lưu API Key" }
                 }
             },
             enabled = apiKey.isNotBlank(),
@@ -2908,7 +2908,7 @@ private fun AgentUpdateBlock(
                     }
                     if (updating) {
                         DownloadProgressCard(
-                            message = state.agentUpdateMessage ?: "Updating ${agent.title}…",
+                            message = state.agentUpdateMessage ?: "Đang cập nhật ${agent.title}…",
                             fraction = state.agentUpdateProgress,
                             downloadedBytes = state.agentUpdateDownloadedBytes,
                             totalBytes = state.agentUpdateTotalBytes,
@@ -2922,7 +2922,7 @@ private fun AgentUpdateBlock(
                     } else {
                         if (state.agentUpdateFailedKind == agent) {
                             Text(
-                                state.agentUpdateMessage ?: "Update failed. Tap Try again.",
+                                state.agentUpdateMessage ?: "Cập nhật thất bại. Nhấn Thử lại.",
                                 fontSize = 12.sp,
                                 color = MaterialTheme.colorScheme.error,
                             )
@@ -2933,7 +2933,7 @@ private fun AgentUpdateBlock(
                             enabled = state.agentUpdating == null && state.agentInstalling == null,
                             shape = RoundedCornerShape(10.dp),
                         ) {
-                            Text(if (state.agentUpdateFailedKind == agent) "Thử lại" else "Update", fontSize = 12.sp, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                            Text(if (state.agentUpdateFailedKind == agent) "Thử lại" else "Cập nhật", fontSize = 12.sp, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                         }
                     }
                 }
