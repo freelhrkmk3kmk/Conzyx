@@ -8,8 +8,12 @@
     <string name="create_backup">Tạo bản sao lưu</string>
     <string name="restore_backup">Khôi phục</string>
     <string name="backup_done">Đã lưu bản sao lưu</string>
-    <string name="restore_done">Khôi phục hoàn tất</string>
+    <string name="restore_done">Đã khôi phục %1$d dự án, %2$d tệp, %3$d API key. Mở lại ứng dụng để xem đầy đủ.</string>
     <string name="restore_from_backup">Khôi phục từ sao lưu</string>
     <string name="whats_new">Có gì mới</string>
     <string name="got_it">Đã hiểu</string>
+    <string name="language">Ngôn ngữ</string>
+    <string name="general">Cài đặt chung</string>
+    <string name="settings">Cài đặt</string>
+    <string name="skip_setup">Để sau</string>
 </resources>

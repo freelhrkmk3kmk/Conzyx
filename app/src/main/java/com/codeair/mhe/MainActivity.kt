@@ -18,8 +18,12 @@ import com.codeair.mhe.ui.theme.PocketTheme
 
 class MainActivity : ComponentActivity() {
     override fun attachBaseContext(newBase: Context) {
-        val language = runCatching { AppPreferences(newBase).appLanguage }.getOrDefault("en")
-        val locale = if (language == "hi") Locale("hi") else Locale.ENGLISH
+        val language = runCatching { AppPreferences(newBase).appLanguage }.getOrDefault("vi")
+        val locale = when (language) {
+            "hi" -> Locale("hi")
+            "en" -> Locale.ENGLISH
+            else -> Locale("vi")
+        }
         Locale.setDefault(locale)
         val config = Configuration(newBase.resources.configuration)
         config.setLocale(locale)

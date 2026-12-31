@@ -428,7 +428,7 @@ fun AgentScreen(
                     }
                     IconButton(onClick = onRefreshAntigravityModels, enabled = !state.antigravityModelsLoading) {
                         if (state.antigravityModelsLoading) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
-                        else Icon(Icons.Default.Refresh, "Refresh models")
+                        else Icon(Icons.Default.Refresh, "Làm mới mô hình")
                     }
                 }
                 Spacer(Modifier.height(12.dp))
@@ -542,7 +542,7 @@ fun AgentScreen(
                         if (isDiscovering) {
                             CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp, color = PocketOrange)
                         } else {
-                            Icon(Icons.Default.Refresh, "Refresh models")
+                            Icon(Icons.Default.Refresh, "Làm mới mô hình")
                         }
                     }
                 }
@@ -827,7 +827,7 @@ fun AgentScreen(
                 // Menu matches the screen showing. The list has no
                 // extra actions; setup only checks for updates.
                 menuItems = listOf(
-                    HeaderMenuItem("Check for updates") { onCheckAgentUpdates() },
+                    HeaderMenuItem("Kiểm tra cập nhật") { onCheckAgentUpdates() },
                 ),
                 isWorking = state.isRunning,
                 onBack = onOpenDrawer,
@@ -907,9 +907,9 @@ fun AgentScreen(
                                                     // selected tile it stays readable in
                                                     // either theme.
                                                     Text(
-                                                        "API của bạn",
+                                                        "API riêng",
                                                         fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                                                        fontSize = 11.sp,
+                                                        fontSize = 10.sp,
                                                         color = if (isHeroTab) PocketOrange else if (isSelected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
                                                         maxLines = 1,
                                                     )
@@ -967,13 +967,13 @@ fun AgentScreen(
                                 ) {
                                     Column(Modifier.padding(16.dp)) {
                                         Text(
-                                            "${viewedAgent.title} is not installed",
+                                            "${viewedAgent.title} chưa được cài đặt",
                                             fontSize = 15.sp,
                                             fontWeight = FontWeight.Bold,
                                         )
                                         Spacer(Modifier.height(4.dp))
                                         Text(
-                                            "Install its ${viewedAgent.downloadNote} agent package to use it with your existing projects.",
+                                            "Cài gói tác nhân ${viewedAgent.downloadNote} để dùng với các dự án hiện có.",
                                             fontSize = 12.sp,
                                             lineHeight = 17.sp,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -981,7 +981,7 @@ fun AgentScreen(
                                         if (state.agentInstallFailedKind == viewedAgent) {
                                             Spacer(Modifier.height(8.dp))
                                             Text(
-                                                state.agentMessage ?: "Install failed. Tap Try again.",
+                                                state.agentMessage ?: "Cài đặt thất bại. Nhấn Thử lại.",
                                                 fontSize = 12.sp,
                                                 color = MaterialTheme.colorScheme.error,
                                             )
@@ -997,7 +997,7 @@ fun AgentScreen(
                                             modifier = Modifier.fillMaxWidth(),
                                             shape = RoundedCornerShape(12.dp),
                                         ) {
-                                            Text(if (state.agentInstallFailedKind == viewedAgent) "Thử lại" else "Install", fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                                            Text(if (state.agentInstallFailedKind == viewedAgent) "Thử lại" else "Cài đặt", fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                                         }
                                     }
                                 }
@@ -1006,7 +1006,7 @@ fun AgentScreen(
                     }
                     item {
                         Text(
-                            viewedAgent.title,
+                            if (viewedAgent == AgentKind.CUSTOM) "API riêng" else viewedAgent.title,
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold,
                             maxLines = 1,
@@ -2265,7 +2265,7 @@ private fun AgentProviderCard(
                 icon = Icons.Default.Key,
                 title = if (selectedKind == ProviderKind.CLAUDE) "Subscription token" else "Credentials",
                 subtitle = buildString {
-                    append(activeKey?.name ?: if (selectedKind == ProviderKind.CLAUDE) "No subscription token saved" else "No API key saved")
+                    append(activeKey?.name ?: if (selectedKind == ProviderKind.CLAUDE) "Chưa lưu token đăng ký" else "Chưa lưu API key")
                     if (activeKey != null) append(" · Active")
                     activeKeyStatus?.let {
                         append(" · ")
@@ -2311,7 +2311,7 @@ private fun AgentProviderCard(
                     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Text(if (selectedKind == ProviderKind.CLAUDE) "Saved tokens (${savedKeys.size})" else "Saved keys (${savedKeys.size})", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
                         Text(
-                            if (addKeyExpanded) "Cancel" else "+ Add key",
+                            if (addKeyExpanded) "Huỷ" else "+ Thêm key",
                             fontSize = 11.sp,
                             color = PocketOrange,
                             fontWeight = FontWeight.SemiBold,
@@ -2518,7 +2518,7 @@ private fun AgentCodexCard(
                 IconButton(onClick = { keyVisible = !keyVisible }) {
                     Icon(
                         if (keyVisible) Icons.Default.VisibilityOff else Icons.Default.Visibility,
-                        contentDescription = if (keyVisible) "Hide key" else "Show key",
+                        contentDescription = if (keyVisible) "Ẩn key" else "Hiện key",
                     )
                 }
             },
@@ -2559,7 +2559,7 @@ private fun AgentCodexCard(
                 Icon(Icons.Default.Check, null, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(8.dp))
             }
-            Text(if (savedTick) "Đã lưu" else "Save", fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+            Text(if (savedTick) "Đã lưu" else "Lưu", fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
         }
         saveError?.let {
             Text(it, fontSize = 11.sp, color = MaterialTheme.colorScheme.error)
@@ -2600,13 +2600,99 @@ private fun AgentCustomCard(
         Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Text("API của bạn", fontWeight = FontWeight.Bold, fontSize = 15.sp)
+        Text("API riêng của bạn", fontWeight = FontWeight.Bold, fontSize = 15.sp)
         Text(
-            "Gắn API key của bất kỳ nhà cung cấp nào để dùng ngay.",
+            "Dùng 14 model Kilo Free (không cần API key) hoặc gắn API key riêng của bất kỳ nhà cung cấp nào.",
             fontSize = 12.sp,
             lineHeight = 17.sp,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+
+        // 1-tap Kilo Free preset (keyless, 14 live free models)
+        val kiloModels = remember {
+            listOf(
+                "kilo-auto/free" to "Kilo Auto Free",
+                "openrouter/free" to "OpenRouter Free",
+                "nvidia/nemotron-3.5-super-vl:free" to "Nemotron 3.5 Super VL",
+                "nvidia/nemotron-3.5-lightning:free" to "Nemotron 3.5 Lightning",
+                "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free" to "Nemotron 3 Nano Omni 30B",
+                "prime-intellect/intellect-4:free" to "Intellect 4",
+                "upstage/solar-mini-4-5-free" to "Solar Mini 4.5",
+                "recursive/flint-v1.1:free" to "Recursive Flint v1.1",
+                "~recursive/flint-latest:free" to "Recursive Flint Latest",
+                "scaledown/toolcall:free" to "ScaleDown ToolCall",
+                "liquid/lfm-3-1.7b:free" to "Liquid LFM 3 1.7B",
+                "particle-ai/particle-1:free" to "Particle 1",
+                "reflection/beam-contributor" to "Beam Contributor",
+                "stealth/glyph-cluster" to "Glyph Cluster",
+            )
+        }
+        var showKiloPicker by rememberSaveable { mutableStateOf(false) }
+        OutlinedButton(
+            onClick = {
+                apiType = "openai-completions"
+                baseUrl = "https://api.kilo.ai/api/gateway"
+                apiKey = ""
+                if (model.isBlank()) model = "kilo-auto/free"
+                savedTick = false
+                saveError = null
+                showKiloPicker = !showKiloPicker
+            },
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(12.dp),
+            border = BorderStroke(1.dp, PocketOrange.copy(alpha = 0.6f)),
+        ) {
+            Text(
+                "Chọn nhanh Kilo Free (14 model · không cần key)",
+                fontSize = 12.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = PocketOrange,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        if (showKiloPicker) {
+            Surface(
+                shape = RoundedCornerShape(12.dp),
+                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.25f),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Column(Modifier.padding(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    kiloModels.forEach { (id, label) ->
+                        val selected = model == id
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable {
+                                    apiType = "openai-completions"
+                                    baseUrl = "https://api.kilo.ai/api/gateway"
+                                    apiKey = ""
+                                    model = id
+                                    savedTick = false
+                                    saveError = null
+                                    showKiloPicker = false
+                                }
+                                .padding(horizontal = 10.dp, vertical = 7.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                label,
+                                modifier = Modifier.weight(1f),
+                                fontSize = 12.sp,
+                                fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+                                color = if (selected) PocketOrange else MaterialTheme.colorScheme.onSurface,
+                            )
+                            Text(
+                                "MIỄN PHÍ",
+                                fontSize = 9.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = PocketOrange,
+                            )
+                        }
+                    }
+                }
+            }
+        }
 
         // API type selector
         Surface(
@@ -2616,8 +2702,8 @@ private fun AgentCustomCard(
         ) {
             Row(Modifier.padding(4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 listOf(
-                    "openai-completions" to "OpenAI-compatible",
-                    "anthropic-messages" to "Claude-compatible",
+                    "openai-completions" to "Chuẩn OpenAI",
+                    "anthropic-messages" to "Chuẩn Claude",
                 ).forEach { (value, label) ->
                     val selected = apiType == value
                     Surface(
@@ -2661,14 +2747,14 @@ private fun AgentCustomCard(
         OutlinedTextField(
             value = apiKey,
             onValueChange = { apiKey = it; savedTick = false; saveError = null },
-            label = { Text("API Key") },
+            label = { Text("API Key (để trống nếu dùng Kilo Free / local)") },
             singleLine = true,
             visualTransformation = if (keyVisible) VisualTransformation.None else PasswordVisualTransformation(),
             trailingIcon = {
                 IconButton(onClick = { keyVisible = !keyVisible }) {
                     Icon(
                         if (keyVisible) Icons.Default.VisibilityOff else Icons.Default.Visibility,
-                        contentDescription = if (keyVisible) "Hide key" else "Show key",
+                        contentDescription = if (keyVisible) "Ẩn key" else "Hiện key",
                     )
                 }
             },
@@ -2677,12 +2763,12 @@ private fun AgentCustomCard(
         )
         OutlinedTextField(
             value = model,
-            onValueChange = { model = it },
+            onValueChange = { model = it; savedTick = false; saveError = null },
             label = { Text("Mô hình") },
             placeholder = {
                 Text(
                     if (apiType == "anthropic-messages") "claude-sonnet-4-6"
-                    else "gpt-4o-mini"
+                    else "kilo-auto/free"
                 )
             },
             singleLine = true,
@@ -2690,24 +2776,25 @@ private fun AgentCustomCard(
             shape = RoundedCornerShape(12.dp),
         )
 
+        val isKeylessEndpoint = baseUrl.contains("api.kilo.ai", ignoreCase = true) ||
+            baseUrl.contains("localhost", ignoreCase = true) ||
+            baseUrl.contains("127.0.0.1")
         Button(
             onClick = {
+                val cleanUrl = baseUrl.trim().trimEnd('/')
+                val isKilo = cleanUrl.contains("api.kilo.ai", ignoreCase = true)
                 val profile = ProviderProfile(
-                    kind = ProviderKind.CUSTOM,
-                    baseUrl = baseUrl.trim(),
+                    kind = if (isKilo) ProviderKind.KILO_FREE else ProviderKind.CUSTOM,
+                    baseUrl = cleanUrl,
                     model = model.trim(),
                     dshApi = apiType,
+                    hasSecret = isKilo || isKeylessEndpoint || apiKey.isNotBlank(),
                 )
-                if (apiKey.isNotBlank()) {
-                    // Medium: "Đã lưu" used to show unconditionally, even if
-                    // the Keystore write threw. The tick now reflects the
-                    // actual save outcome; a failure shows its reason.
-                    val result = runCatching { onSaveProvider(profile, apiKey.trim()) }
-                    savedTick = result.isSuccess
-                    saveError = result.exceptionOrNull()?.let { it.message ?: "Could not save the API key" }
-                }
+                val result = runCatching { onSaveProvider(profile, if (isKilo) "" else apiKey.trim()) }
+                savedTick = result.isSuccess
+                saveError = result.exceptionOrNull()?.let { it.message ?: "Không thể lưu cấu hình API" }
             },
-            enabled = baseUrl.isNotBlank() && model.isNotBlank() && apiKey.isNotBlank(),
+            enabled = baseUrl.isNotBlank() && model.isNotBlank() && (isKeylessEndpoint || apiKey.isNotBlank()),
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(12.dp),
         ) {
@@ -2715,7 +2802,7 @@ private fun AgentCustomCard(
                 Icon(Icons.Default.Check, null, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(8.dp))
             }
-            Text(if (savedTick) "Đã lưu" else "Save", fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+            Text(if (savedTick) "Đã lưu" else "Lưu cấu hình", fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
         }
         saveError?.let {
             Text(it, fontSize = 11.sp, color = MaterialTheme.colorScheme.error)
@@ -2764,14 +2851,14 @@ private fun AgentUpdateBlock(
                     state.installedAgentVersions.containsKey(viewedAgent)
                 Text(
                     when {
-                        viewedAgent == AgentKind.CUSTOM -> "Custom uses your API directly — no runtime to update"
-                        update != null -> "1 update available for ${viewedAgent.title}"
-                        !isInstalled -> "${viewedAgent.title} is not installed — install it first, then check for updates"
-                        state.agentUpdatesChecking -> state.agentUpdateMessage?.takeIf { it.isNotBlank() } ?: "Checking for updates…"
-                        state.agentUpdatesCheckError != null -> "Could not check updates: ${state.agentUpdatesCheckError}"
-                        !canCheck -> "Update check unavailable while a task, install, or update is running"
-                        !state.agentUpdatesChecked -> "Tap Check updates to see if a newer version is available"
-                        else -> "${viewedAgent.title} is up to date"
+                        viewedAgent == AgentKind.CUSTOM -> "API riêng gọi trực tiếp API của bạn — không cần cập nhật môi trường"
+                        update != null -> "Có 1 bản cập nhật mới cho ${viewedAgent.title}"
+                        !isInstalled -> "${viewedAgent.title} chưa được cài đặt — cài đặt trước rồi kiểm tra cập nhật"
+                        state.agentUpdatesChecking -> state.agentUpdateMessage?.takeIf { it.isNotBlank() } ?: "Đang kiểm tra cập nhật…"
+                        state.agentUpdatesCheckError != null -> "Không kiểm tra được cập nhật: ${state.agentUpdatesCheckError}"
+                        !canCheck -> "Không thể kiểm tra cập nhật khi đang chạy tác vụ, cài đặt hoặc cập nhật"
+                        !state.agentUpdatesChecked -> "Nhấn Kiểm tra cập nhật để xem có phiên bản mới không"
+                        else -> "${viewedAgent.title} đã ở bản mới nhất"
                     },
                     fontSize = 10.5.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,

@@ -8,12 +8,12 @@ enum class CustomApiType(
     val description: String,
 ) {
     OPENAI_COMPATIBLE(
-        "OpenAI-compatible",
-        "Chat Completions API (/v1/chat/completions, /v1/models)",
+        "Chuẩn OpenAI",
+        "API Chat Completions (/v1/chat/completions, /v1/models)",
     ),
     CLAUDE_COMPATIBLE(
-        "Claude-compatible",
-        "Anthropic Messages API (/v1/messages, /v1/models)",
+        "Chuẩn Claude",
+        "API Anthropic Messages (/v1/messages, /v1/models)",
     ),
 }
 

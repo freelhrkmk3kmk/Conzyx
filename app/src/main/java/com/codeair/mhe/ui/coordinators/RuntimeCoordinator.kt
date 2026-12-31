@@ -655,15 +655,21 @@ class RuntimeCoordinator(
         // A secure-storage failure must never force-stop the setup screen:
         // stay on the configure-AI page with a visible error so the user can
         // retry, instead of crashing on the Continue tap (issues #6, #7).
+        val isKeyless = profile.kind == ProviderKind.KILO_FREE ||
+            profile.baseUrl.contains("api.kilo.ai", ignoreCase = true) ||
+            profile.baseUrl.contains("localhost", ignoreCase = true) ||
+            profile.baseUrl.contains("127.0.0.1")
         val saved = try {
-            vault.put(profile.kind.name, secret)
+            if (secret.isNotBlank()) {
+                vault.put(profile.kind.name, secret)
+            }
             profile.copy(
-                hasSecret = secret.isNotBlank() || vault.contains(profile.kind.name),
+                hasSecret = isKeyless || secret.isNotBlank() || vault.contains(profile.kind.name),
             )
         } catch (error: Exception) {
             if (error is CancellationException) throw error
             host.updateState {
-                it.copy(toastMessage = "Could not save the API key securely on this device. Please try again.")
+                it.copy(toastMessage = "Không thể lưu API key an toàn trên thiết bị này. Vui lòng thử lại.")
             }
             return
         }

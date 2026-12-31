@@ -324,7 +324,7 @@ class AppPreferences(private val context: Context) {
 
     /** Settings → General: app language code, "en" or "hi". */
     var appLanguage: String
-        get() = preferences.getString("app_language", "en") ?: "en"
+        get() = preferences.getString("app_language", "vi") ?: "vi"
         set(value) { preferences.edit().putString("app_language", value).commit() }
 
     /**

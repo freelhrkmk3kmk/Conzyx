@@ -77,22 +77,30 @@ class CustomAgentBridge(
     ): String = withContext(Dispatchers.IO) {
         val sessionId = clientSessionId ?: UUID.randomUUID().toString()
         eventBus.emit(RuntimeEvent.SessionStarted(sessionId))
-        val secret = secretFor(provider).orEmpty()
-        if (secret.isBlank()) {
-            eventBus.emit(
-                RuntimeEvent.SessionFailed(
-                    sessionId,
-                    "No API key is saved. Add your key in Agent → Custom.",
-                ),
-            )
-            return@withContext sessionId
-        }
         val baseUrl = provider.resolvedBaseUrl.trim().trimEnd('/')
         if (baseUrl.isBlank()) {
             eventBus.emit(
                 RuntimeEvent.SessionFailed(
                     sessionId,
-                    "No API endpoint is configured. Set the base URL in Agent → Custom.",
+                    "Chưa cấu hình địa chỉ API (Base URL). Vui lòng thiết lập trong Cài đặt tác nhân → API riêng.",
+                ),
+            )
+            return@withContext sessionId
+        }
+        val isKeyless = provider.kind == ProviderKind.KILO_FREE ||
+            baseUrl.contains("api.kilo.ai", ignoreCase = true) ||
+            baseUrl.contains("localhost", ignoreCase = true) ||
+            baseUrl.contains("127.0.0.1")
+        val secret = if (isKeyless && baseUrl.contains("api.kilo.ai", ignoreCase = true)) {
+            ""
+        } else {
+            secretFor(provider).orEmpty()
+        }
+        if (secret.isBlank() && !isKeyless) {
+            eventBus.emit(
+                RuntimeEvent.SessionFailed(
+                    sessionId,
+                    "Chưa lưu API key. Vui lòng thêm key (hoặc chọn Kilo Free không cần key) trong Cài đặt tác nhân → API riêng.",
                 ),
             )
             return@withContext sessionId
@@ -102,7 +110,7 @@ class CustomAgentBridge(
             eventBus.emit(
                 RuntimeEvent.SessionFailed(
                     sessionId,
-                    "No model is configured. Set the model in Agent → Custom.",
+                    "Chưa chọn mô hình (Model). Vui lòng thiết lập trong Cài đặt tác nhân → API riêng.",
                 ),
             )
             return@withContext sessionId
@@ -114,7 +122,9 @@ class CustomAgentBridge(
             // to a single full response, which is then emitted chunked as before.
             val apiType = resolveApiType(provider)
             val messages = JSONArray()
-            messages.put(JSONObject().put("role", "system").put("content", BASH_TOOL_INSTRUCTION))
+            if (BASH_TOOL_INSTRUCTION.isNotBlank()) {
+                messages.put(JSONObject().put("role", "system").put("content", BASH_TOOL_INSTRUCTION))
+            }
             historyMessages(conversationHistory).let { history ->
                 for (i in 0 until history.length()) messages.put(history.get(i))
             }
@@ -152,7 +162,7 @@ class CustomAgentBridge(
                 )
             }
             if (lastText.isBlank()) {
-                eventBus.emit(RuntimeEvent.SessionFailed(sessionId, "The API returned an empty response."))
+                eventBus.emit(RuntimeEvent.SessionFailed(sessionId, "API trả về phản hồi rỗng."))
             } else {
                 eventBus.emit(RuntimeEvent.SessionCompleted(sessionId))
             }
@@ -165,7 +175,7 @@ class CustomAgentBridge(
                 eventBus.emit(
                     RuntimeEvent.SessionFailed(
                         sessionId,
-                        "Custom API error: ${e.message?.take(200) ?: "unknown error"}",
+                        "Lỗi API riêng: ${e.message?.take(200) ?: "không xác định"}",
                     ),
                 )
             }
@@ -338,9 +348,11 @@ class CustomAgentBridge(
                 setRequestProperty("Content-Type", "application/json")
                 setRequestProperty("Accept", "text/event-stream")
                 if (anthropic) {
-                    setRequestProperty("x-api-key", currentSecret)
+                    if (currentSecret.isNotBlank()) {
+                        setRequestProperty("x-api-key", currentSecret)
+                    }
                     setRequestProperty("anthropic-version", "2023-06-01")
-                } else {
+                } else if (currentSecret.isNotBlank() && !url.contains("api.kilo.ai", ignoreCase = true)) {
                     setRequestProperty("Authorization", "Bearer $currentSecret")
                 }
             }
@@ -571,12 +583,7 @@ class CustomAgentBridge(
         const val MAX_BASH_ROUNDS = 12
         const val SHELL_TIMEOUT_SECONDS = 120L
         const val MAX_TOOL_OUTPUT_BYTES = 32 * 1024
-        const val BASH_TOOL_INSTRUCTION =
-            "You are the coding agent inside Conzyx on Android. You have a real bash terminal " +
-                "in the project Linux workspace. To run a command, emit exactly one fenced bash " +
-                "code block and stop. Conzyx runs it by itself, shows the output in chat and " +
-                "returns it to you. Never ask the user to run a command or press Enter. " +
-                "After the output returns, continue the task."
+        const val BASH_TOOL_INSTRUCTION = ""
     }
 }
 
