@@ -4313,9 +4313,9 @@ main().catch((err) => {
         private const val CLAUDE_GUEST_PATH = "/usr/local/bin/claude"
         private val CLAUDE_BUNDLE = RuntimeBundle(
             label = "Claude Code",
-            fileName = "conzyx-claude-arm64-2026.09.1.tar.zst",
-            sha256 = "0f68e15630e8c0fc941afe3f61ab5a3eb4407b334018de6dbdabfa5eca627724",
-            compressedBytes = 75_289_800L,
+            fileName = "conzyx-claude-arm64-2026.11.1.tar.zst",
+            sha256 = "26316a6481983e5f42d362b4b6fdfa0441a1c27e9ddc74eb33fd4fcbba4fe3eb",
+            compressedBytes = 116_997_995L,
         )
         private val PYTHON_BUNDLE = RuntimeBundle(
             label = "Python",

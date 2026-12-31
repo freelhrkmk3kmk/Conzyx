@@ -113,20 +113,20 @@ class DownloadSpeedTracker {
 fun downloadFailureMessage(raw: String?, what: String = "Download"): String {
     val value = raw.orEmpty().lowercase()
     return when {
-        "cancel" in value -> "$what stopped. Tap Try again to restart."
-        // A slow network is not a dead download: say exactly that,
-        // never the raw "Timed out waiting for 60000 ms".
+        "cancel" in value -> "Đã dừng tải. Nhấn Thử lại để bắt đầu lại."
         "timeout" in value || "timed out" in value ->
-            "Download is slow. Please wait or try again."
+            "Tải xuống chậm (quá thời gian chờ). Vui lòng đợi hoặc nhấn Thử lại."
         "unknownhost" in value || "unable to resolve" in value || "network" in value ||
             "connection" in value || "offline" in value || "unreachable" in value ->
-            "$what failed. Check internet, then tap Try again."
+            "Lỗi mạng khi tải. Kiểm tra Wi-Fi/4G rồi nhấn Thử lại."
         "sha-256" in value || "checksum" in value || "verification" in value ||
             "incomplete" in value || "corrupt" in value ->
-            "$what file was incomplete. Tap Try again to download it again."
+            "Tệp tải về bị thiếu hoặc hỏng (sai SHA-256). Nhấn Thử lại để tải lại."
         "no space" in value || "storage" in value ->
-            "$what failed. Free up storage, then tap Try again."
-        else -> "$what failed. Tap Try again."
+            "Không đủ dung lượng bộ nhớ. Giải phóng dung lượng rồi nhấn Thử lại."
+        "http " in value ->
+            "Tải thất bại (${raw?.trim()?.take(80)}). Nhấn Thử lại."
+        else -> "Tải thất bại. Nhấn Thử lại."
     }
 }
 
